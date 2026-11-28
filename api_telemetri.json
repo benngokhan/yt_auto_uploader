@@ -1,12 +1,12 @@
 {
-  "zaman": "2026-11-28T07:56:43+00:00",
+  "zaman": "2026-11-28T20:12:29+00:00",
   "servisler": [
     {
       "ad": "Pexels",
       "durum": "ok",
-      "kalan": 24442,
+      "kalan": 24411,
       "limit": 25000,
-      "kullanilan": 558,
+      "kullanilan": 589,
       "birim": "istek/ay",
       "reset_iso": "2026-12-12T13:51:48+00:00",
       "yenilenme": "aylık kota · saatlik 200 istek penceresi",
@@ -16,8 +16,8 @@
       "ad": "Gemini · Charon",
       "durum": "ok",
       "limit": 1500,
-      "kalan": 1498,
-      "kullanilan": 2,
+      "kalan": 1479,
+      "kullanilan": 21,
       "birim": "istek/gün",
       "model_sayisi": 50,
       "yenilenme": "günlük · her gün TR 10:00 (00:00 Pasifik) sıfırlanır",
@@ -31,7 +31,7 @@
       "kullanilan": 1,
       "birim": "istek/gün",
       "yenilenme": "günlük kota · her gece 00:00 UTC sıfırlanır",
-      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-120b"
+      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-20b"
     },
     {
       "ad": "Pixabay (Yedek)",
@@ -53,13 +53,13 @@
       "kirilim": [
         {
           "ad": "Video + Kapak Kuyruğu (video kapak)",
-          "boyut": 124061194,
+          "boyut": 123987792,
           "dosya": 14,
           "sahip": "active.sav81@gmail.com, galtundal81@gmail.com"
         },
         {
           "ad": "Ana Klasör & baslik.xlsx (Bilgi_Dozu_Yeni_Shorts)",
-          "boyut": 381847212,
+          "boyut": 381773810,
           "dosya": 74,
           "sahip": "active.sav81@gmail.com, galtundal81@gmail.com"
         },
@@ -88,14 +88,14 @@
     {
       "ad": "GitHub Actions",
       "durum": "ok",
-      "kalan": 1442.3,
+      "kalan": 1403.8,
       "limit": 2000,
-      "kullanilan": 557.7,
+      "kullanilan": 596.2,
       "birim": "dk/ay",
-      "actions_dakika": 557.7,
+      "actions_dakika": 596.2,
       "actions_kosu": 500,
       "actions_limit": 2000,
-      "actions_kalan": 1442.3,
+      "actions_kalan": 1403.8,
       "api_kalan": 4999,
       "api_limit": 5000,
       "yenilenme": "aylık 2.000 dk ücretsiz · her ayın 1'inde sıfırlanır",
