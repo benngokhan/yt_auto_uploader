@@ -166,9 +166,9 @@ def _kelimeler(metin: str, sus_at: bool = True) -> set[str]:
 
 
 def _record_score_passes(record: dict) -> bool:
-    """Only a live Gemini Vision score is sufficient to select a production image."""
+    """Only scores from an actual live Gemini or Groq vision judge can pass."""
     return (
-        record.get("score_origin") == "live_gemini_vision"
+        record.get("score_origin") in ("live_gemini_vision", "live_groq_qwen3.8_vision")
         and semantic_score_passes(record.get("semantic_similarity"))
     )
 
