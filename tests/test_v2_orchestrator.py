@@ -44,7 +44,7 @@ class V2OrchestratorTests(unittest.TestCase):
                  mock.patch.object(uret, "_baslik_denetimi"), \
                  mock.patch.object(uret, "_senaryo_son_kapi"), \
                  mock.patch.object(uret, "_baslik_anlam_denetimi"), \
-                 mock.patch.object(uret, "_copy_arena_voice_audio", side_effect=no_audio_or_render), \
+                 mock.patch.object(uret, "_generate_gemini_voice_audio", side_effect=no_audio_or_render), \
                  mock.patch.object(uret.subprocess, "run", side_effect=no_audio_or_render):
                 result = uret._sablon_v2_uret(args, {"sahne_sayisi": 7}, 7)
             self.assertEqual(result, 0)
@@ -54,6 +54,39 @@ class V2OrchestratorTests(unittest.TestCase):
             self.assertTrue(plan["plan_only"])
             self.assertEqual(plan["voice_speed_factor"], 1.0)
             self.assertFalse((motor_root / "cikti" / "son" / "v2" / "vo_raw.wav").exists())
+
+    def test_gemini_charon_audio_is_generated_and_bound_to_script(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
+            root = Path(temp)
+            output = root / "v2"
+            lines = [f"Sahne {i}." for i in range(1, 8)]
+            ayar = {"ses": {
+                "saglayici": "gemini_tts", "voice_id": "Charon",
+                "model": "gemini-2.5-flash-preview-tts", "dil": "tr",
+            }}
+            import tts
+            def fake_tts(metin, hedef, config):
+                hedef.write_bytes(b"gemini-charon-wave")
+            with mock.patch.object(tts, "uret", side_effect=fake_tts):
+                raw = uret._generate_gemini_voice_audio(lines, output, ayar)
+            manifest = json.loads((output / "voice_provenance_v2.json").read_text(encoding="utf-8"))
+            narration = " ".join(lines)
+            self.assertEqual(raw.read_bytes(), b"gemini-charon-wave")
+            self.assertEqual(manifest["provider"], "gemini.generateContent")
+            self.assertEqual(manifest["generation"], "generated")
+            self.assertEqual(manifest["provenance_status"], "provider_response_received")
+            self.assertEqual(manifest["voice_id"], "Charon")
+            self.assertEqual(manifest["model"], "gemini-2.5-flash-preview-tts")
+            self.assertEqual(manifest["narration_sha256"], hashlib.sha256(narration.encode()).hexdigest())
+            self.assertEqual(manifest["audio_sha256"], shorts_acceptance.sha256_file(raw))
+
+    def test_gemini_v2_rejects_non_charon_without_fallback(self):
+        ayar = {"ses": {"saglayici": "gemini_tts", "voice_id": "Other", "model": "gemini-2.5-flash-preview-tts", "dil": "tr"}}
+        with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
+            with mock.patch("tts.uret") as synth:
+                with self.assertRaisesRegex(SystemExit, "Gemini Charon"):
+                    uret._generate_gemini_voice_audio(["voice text"], Path(temp) / "v2", ayar)
+            synth.assert_not_called()
 
     def test_arena_import_fails_closed_when_voice_asset_is_missing(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp, \
