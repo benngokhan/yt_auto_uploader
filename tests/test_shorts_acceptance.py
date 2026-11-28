@@ -98,6 +98,27 @@ class ShortsV2GateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
             self.assertIsNone(acceptance.validate_v2_production_context(temp, legacy))
 
+    def test_ai_generated_scene_images_with_live_vision_are_accepted(self):
+        for provider, score_origin in (
+            ("cloudflare", "live_gemini_vision"),
+            ("pollinations", "live_groq_qwen3.8_vision"),
+        ):
+            with self.subTest(provider=provider), tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
+                root = Path(temp)
+                config, _ = self._valid_context(root)
+                report = json.loads((root / "visual_validation.json").read_text(encoding="utf-8"))
+                for index, row in enumerate(report["scenes"], start=1):
+                    row["selected"] = {
+                        "provider": provider,
+                        "uid": f"{provider}:scene:{index}",
+                        "source_page_url": "",
+                        "semantic_similarity": 0.81,
+                        "score_origin": score_origin,
+                    }
+                (root / "visual_validation.json").write_text(json.dumps(report), encoding="utf-8")
+                result = acceptance.validate_v2_production_context(root, config)
+                self.assertEqual(result["scene_count"], 7)
+
     def test_audio_and_image_hashes_bind_the_v2_render_context(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
             root = Path(temp)
