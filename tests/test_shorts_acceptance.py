@@ -110,6 +110,50 @@ class ShortsV2GateTests(unittest.TestCase):
             with self.assertRaisesRegex(acceptance.ShortsAcceptanceError, "SHA256"):
                 acceptance.validate_v2_production_context(root, config)
 
+    def test_gemini_charon_voice_manifest_is_accepted_and_bound_to_render(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
+            root = Path(temp)
+            config, _ = self._valid_context(root)
+            voice_path = root / "voice_provenance_v2.json"
+            voice = json.loads(voice_path.read_text(encoding="utf-8"))
+            voice.update({
+                "provider": "gemini.generateContent",
+                "generation": "generated",
+                "provenance_status": "provider_response_received",
+                "voice_id": "Charon",
+                "model": "gemini-2.5-flash-preview-tts",
+            })
+            voice_path.write_text(json.dumps(voice), encoding="utf-8")
+            result = acceptance.validate_v2_production_context(root, config)
+            self.assertEqual(result["voice_provider"], "gemini.generateContent")
+            self.assertEqual(result["voice_provenance_status"], "provider_response_received")
+
+            for name, content in (("vo_final.wav", b"final-voice"),
+                                  ("mix.wav", b"mixed-audio"),
+                                  ("video.mp4", b"rendered-mp4")):
+                (root / name).write_bytes(content)
+            render = {
+                "version": 2,
+                "production_mode": "production_v2",
+                "shorts_version": acceptance.SHORTS_VERSION,
+                "template_version": acceptance.TEMPLATE_VERSION,
+                "voice_provider": "gemini.generateContent",
+                "voice_provenance_status": "provider_response_received",
+                "voice_speed_factor": 1.0,
+                "voice_raw_sha256": acceptance.sha256_file(root / "vo_raw.wav"),
+                "voice_render_sha256": acceptance.sha256_file(root / "vo_final.wav"),
+                "mix_sha256": acceptance.sha256_file(root / "mix.wav"),
+                "mp4_sha256": acceptance.sha256_file(root / "video.mp4"),
+                "images": [
+                    {"file": name, "sha256": acceptance.sha256_file(root / name)}
+                    for name in config["scenes"]
+                ],
+                "mp4_duration_seconds": 17.5,
+            }
+            (root / "render_manifest_v2.json").write_text(json.dumps(render), encoding="utf-8")
+            checked = acceptance.validate_render_manifest_v2(root, config, 17.5)
+            self.assertEqual(checked["voice_provider"], "gemini.generateContent")
+
     def test_voice_manifest_records_caller_attestation_not_verified_live_origin(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
             root = Path(temp)
