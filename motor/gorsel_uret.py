@@ -538,11 +538,15 @@ def _ai_gorsel_uret(provider: str, scene: dict, scene_index: int, klasor: Path) 
     scene_prompt = " ".join(str(scene.get(k) or "").strip() for k in ("gorsel_anahtar", "gorsel", "gorsel_alternatif") if str(scene.get(k) or "").strip())
     narration = str(scene.get("ses") or "").strip()
     prompt = (
-        "Create one photorealistic, historically accurate cinematic documentary still for this exact scene. "
-        "Show the described subject and action clearly; do not substitute a generic concept. "
-        "Vertical portrait 9:16 composition, detailed natural textures, realistic lighting, editorial documentary photography. "
-        "No text, letters, captions, logos, watermark, collage, borders, or graphic design. "
-        f"Visual brief: {scene_prompt}. Narration context: {narration}"
+        "Create a photorealistic cinematic documentary photograph of the exact scene, not a poster or studio product shot. "
+        "MANDATORY ENVIRONMENT: show a believable real location with rich contextual surroundings that explain where the action happens. "
+        "Build clear foreground, middle ground, and background layers with visible depth, perspective, spatial detail, and multiple environmental objects. "
+        "The background must be a detailed part of the location, not a plain solid color, empty wall, seamless backdrop, smooth gradient, blank studio, or empty void. "
+        "Compose a visually rich 9:16 vertical frame; the scene should fill the frame edge-to-edge with natural environmental detail. "
+        "Show the exact subject, action, and physical result clearly; preserve historically appropriate objects, clothing, architecture, and materials. "
+        "Use natural motivated lighting, realistic shadows, documentary photojournalism, tactile textures, and environmental depth. "
+        "Never isolate the subject or place it against an empty background. No text, letters, captions, logos, watermark, collage, borders, illustration, or graphic design. "
+        f"Exact visual brief: {scene_prompt}. Narration context: {narration}"
     )
     if len(prompt) > 1900:
         prompt = prompt[:1900]
@@ -605,7 +609,7 @@ def _groq_visual_fallback(scene_text: str, parts: list[dict], valid_indices: lis
     if not image_parts or not valid_indices:
         return scores, "groq_no_images"
     batch_indices = valid_indices[:3]
-    content = [{"type": "text", "text": "Sahne: " + scene_text + "\nHer fotoğrafı sahnedeki somut nesne/eylem/mekanı gerçekten gösterme derecesine göre puanla. Genel atmosfer yeterli değildir. 0 ilgisiz, 0.5 kısmi, 1 doğrudan eşleşme. Sadece JSON döndür: {\"scores\":[0.0,0.0,0.0]}. Sıra görsellerle aynı olmalı."}]
+    content = [{"type": "text", "text": "Sahne: " + scene_text + "\nHer fotoğrafı iki zorunlu koşula göre puanla: (1) anlatılan somut nesne/eylem/mekan doğru mu, (2) sahne gerçek ve ayrıntılı bir ortamda mı geçiyor? Düz renk fon, boş duvar, stüdyo fonu, pürüzsüz gradyan, izole nesne/kes-yapıştır görünümü veya bağlamsız boş arka plan varsa puan 0.30'u GEÇEMEZ. Fotoğrafta belirgin ön plan-orta plan-arka plan derinliği ve konumu anlatan çevresel ayrıntılar bulunmalı. Sadece sinematik renk veya genel atmosfer yeterli değildir. 0 ilgisiz/boş fon, 0.5 kısmi, 1 doğru sahne + zengin gerçek mekan. Sadece JSON döndür: {\"scores\":[0.0,0.0,0.0]}. Sıra görsellerle aynı olmalı."}]
     for encoded in image_parts[:len(batch_indices)]:
         content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + encoded}})
     request_body = {"model": "qwen/qwen3.8-27b", "messages": [{"role": "user", "content": content}], "temperature": 0, "max_completion_tokens": 256, "response_format": {"type": "json_object"}}
@@ -645,9 +649,11 @@ def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float |
 
     parts: list[dict] = [{"text": (
         "Sahne metni: " + scene_text + "\n"
-        "Her numaralı fotoğrafı, sahne metninde anlatılan somut nesne/eylem/mekanizmayı gerçekten gösterip göstermediğine göre puanla. "
+        "Her numaralı fotoğrafı iki zorunlu koşula göre puanla: sahnedeki somut nesne/eylem doğru olmalı VE sahne gerçek, ayrıntılı bir mekanda geçmeli. "
+        "Düz renk fon, boş duvar, stüdyo/seamless fon, pürüzsüz gradyan, izole nesne, kes-yapıştır veya bağlamsız boş arka plan varsa puan 0.30'u GEÇEMEZ. "
+        "Belirgin ön plan, orta plan, arka plan derinliği; perspektif ve mekanı anlatan çevresel nesneler aranmalı. "
         "Renk, sinematik görünüm veya yalnızca genel bilim havası alaka değildir. "
-        "0 = ilgisiz/yanıltıcı, 0.5 = kısmi veya yalnızca dolaylı, 1 = sahneyi doğrudan ve açıkça gösteriyor. "
+        "0 = yanlış sahne veya düz/boş fon, 0.5 = kısmi, 1 = doğru eylem + zengin ve derin gerçek mekan. "
         "Sadece geçerli JSON döndür: {\"scores\":[0.0, ...]} ; sıra görsellerin numarasıyla aynı ve her puan 0 ile 1 arasında olsun."
     )}]
     valid_indices: list[int] = []
