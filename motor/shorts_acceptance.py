@@ -86,7 +86,7 @@ LOCKED_MIX_TIMING = {
 }
 # Cümle arası nefes, 38–45 sn hedefine göre ses uzunluğundan dinamik hesaplanır.
 MIN_SENTENCE_PAUSE = 0.54
-MAX_SENTENCE_PAUSE = 3.2
+MAX_SENTENCE_PAUSE = 4.0
 
 
 def validate_final_size(width: object, height: object) -> tuple[int, int]:

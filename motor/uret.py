@@ -1644,7 +1644,9 @@ def _sablon_v2_uret(a, ayar: dict, sahne_sayisi: int, calisma=None) -> int:
     import wave
     with wave.open(str(raw_wav), "rb") as wf:
         konusma_suresi = wf.getnframes() / float(wf.getframerate())
-    hedef_sure = min(45.0, max(38.0, float(os.getenv("V2_HEDEF_SURE", "41.0"))))
+    # Hedefe ~2 sn pay bırakılır: Whisper cümle arası doğal boşlukları düşüldüğünde
+    # nihai MP4 hedefin altına düşmesin.
+    hedef_sure = min(45.0, max(38.0, float(os.getenv("V2_HEDEF_SURE", "43.0"))))
     nefes_sn = round(max(0.54, (hedef_sure - konusma_suresi - 2.90) / 6.0), 3)
     print(f"V2 süre hedefi: {hedef_sure:.1f} sn (konuşma {konusma_suresi:.2f} sn, nefes {nefes_sn:.3f} sn)")
 

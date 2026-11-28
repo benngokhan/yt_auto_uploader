@@ -112,6 +112,15 @@ class ShortsV2GateTests(unittest.TestCase):
         with self.assertRaisesRegex(acceptance.ShortsAcceptanceError, "1080x1920"):
             acceptance.validate_final_size(1080, 1921)
 
+    def test_sentence_pause_allows_dynamic_breathing_but_stays_bounded(self):
+        config = {"intro_lead": 1.45, "outro_hold": 1.45, "sentence_pause": 0.54}
+        acceptance.validate_locked_mix_timing(config)
+        config["sentence_pause"] = 3.5
+        acceptance.validate_locked_mix_timing(config)
+        config["sentence_pause"] = 5.0
+        with self.assertRaisesRegex(acceptance.ShortsAcceptanceError, "sentence_pause"):
+            acceptance.validate_locked_mix_timing(config)
+
     def test_version_mismatch_fails_closed_but_legacy_mix_is_not_overlocked(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
             root = Path(temp)
