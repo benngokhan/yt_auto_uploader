@@ -253,7 +253,10 @@ class PexelsGorselPipelineTests(unittest.TestCase):
             def fake_search(query, key, adet=8):
                 return hits[query]
             def fake_judge(scene_text, candidates):
-                return [score_by_scene[scene_text]] * len(candidates)
+                matched_scene = next((scene for scene in score_by_scene if scene in scene_text), None)
+                if matched_scene is None:
+                    raise AssertionError(f"Scene text did not include any fixture narration: {scene_text!r}")
+                return [score_by_scene[matched_scene]] * len(candidates)
             def fake_download(url, path):
                 path.write_bytes(source.read_bytes())
             scene_inputs = [{"gorsel": f"fixture query {i}", "ses": scene}
