@@ -172,7 +172,7 @@ def validate_v2_production_context(work_dir: str | Path, config: dict) -> dict |
     validate_locked_mix_timing(config)
     speed = _finite_float(config.get("voice_speed_factor", 1.0), "voice_speed_factor")
     if abs(speed - 1.0) > 1e-9:
-        raise ShortsAcceptanceError("Arena sesinde tempo değişimi yasak; v2 yalnız 1.00x biçim dönüştürmesi kullanır")
+        raise ShortsAcceptanceError("V2 sesinde tempo değişimi yasak; yalnız 1.00x biçim dönüştürmesi kullanılır")
 
     script_path = work / "script.txt"
     raw_wav = work / "vo_raw.wav"
@@ -194,16 +194,29 @@ def validate_v2_production_context(work_dir: str | Path, config: dict) -> dict |
     manifest = json.loads(voice_manifest_path.read_text(encoding="utf-8"))
     if not isinstance(manifest, dict):
         raise ShortsAcceptanceError("Ses manifest'i JSON nesnesi değil")
+    provider = manifest.get("provider")
+    if provider == "arena.generate_speech":
+        provider_fields_valid = (
+            manifest.get("generation") == "caller_supplied"
+            and manifest.get("provenance_status") == "caller_attested_unverified"
+            and str(manifest.get("voice_id") or "").startswith("voice-")
+        )
+    elif provider == "gemini.generateContent":
+        provider_fields_valid = (
+            manifest.get("generation") == "generated"
+            and manifest.get("provenance_status") == "provider_response_received"
+            and manifest.get("voice_id") == "Charon"
+            and bool(str(manifest.get("model") or "").strip())
+        )
+    else:
+        provider_fields_valid = False
     if (
-        manifest.get("provider") != "arena.generate_speech"
-        or manifest.get("generation") != "caller_supplied"
-        or manifest.get("provenance_status") != "caller_attested_unverified"
-        or not str(manifest.get("voice_id") or "").startswith("voice-")
+        not provider_fields_valid
         or manifest.get("language") not in {"tr", "tr-TR"}
         or manifest.get("narration_sha256") != narration_hash
         or manifest.get("audio_sha256") != voice_hash
     ):
-        raise ShortsAcceptanceError("Arena ses manifest'i WAV/script SHA256 veya kaynakla eşleşmiyor")
+        raise ShortsAcceptanceError("V2 ses manifest'i sağlayıcı/voice/script/WAV doğrulamasından geçmedi")
 
     report = json.loads(visual_report_path.read_text(encoding="utf-8"))
     rows = _validate_visual_report(report)
@@ -262,13 +275,23 @@ def validate_render_manifest_v2(
         raise ShortsAcceptanceError("V2 render manifest'i okunamıyor") from exc
     if not isinstance(manifest, dict):
         raise ShortsAcceptanceError("V2 render manifest'i JSON nesnesi değil")
+    try:
+        voice_source = json.loads((work / "voice_provenance_v2.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ShortsAcceptanceError("V2 ses kaynak manifest'i render doğrulamasında okunamıyor") from exc
+    voice_identity = (voice_source.get("provider"), voice_source.get("provenance_status"))
+    allowed_voice_identities = {
+        ("arena.generate_speech", "caller_attested_unverified"),
+        ("gemini.generateContent", "provider_response_received"),
+    }
     if (
         manifest.get("version") != 2
         or manifest.get("production_mode") != "production_v2"
         or manifest.get("shorts_version") != SHORTS_VERSION
         or manifest.get("template_version") != TEMPLATE_VERSION
-        or manifest.get("voice_provider") != "arena.generate_speech"
-        or manifest.get("voice_provenance_status") != "caller_attested_unverified"
+        or voice_identity not in allowed_voice_identities
+        or manifest.get("voice_provider") != voice_identity[0]
+        or manifest.get("voice_provenance_status") != voice_identity[1]
         or _finite_float(manifest.get("voice_speed_factor"), "manifest voice_speed_factor") != 1.0
         or _finite_float(config.get("voice_speed_factor", 1.0), "voice_speed_factor") != 1.0
     ):
