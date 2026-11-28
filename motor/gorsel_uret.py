@@ -771,7 +771,7 @@ def sahneler_icin_gorseller(
         "version": 1,
         "semantic_model": SEMANTIC_MODEL,
         "threshold": SEMANTIC_THRESHOLD,
-        "provider_order": [p[0] for p in providers],
+        "provider_order": (["cloudflare"] if os.getenv("CLOUDFLARE_ACCOUNT_ID") and os.getenv("CLOUDFLARE_API_TOKEN") else []) + (["pollinations"] if os.getenv("POLLINATIONS_API_KEY") else []) + [p[0] for p in providers],
         "scenes": [],
     }
 
