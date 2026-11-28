@@ -1216,6 +1216,49 @@ def _gorsel_aramalari(konu: str, cumleler: list, ayar: dict) -> tuple[list[dict]
     return sahneler_q, yedekler
 
 
+def _generate_gemini_voice_audio(scene_lines: list[str], work_dir: Path, ayar: dict) -> Path:
+    """Generate the complete v2 narration with the configured Gemini Charon voice; never fall back."""
+    import hashlib
+    from shorts_acceptance import sha256_file
+
+    ses = ayar.get("ses", {})
+    provider = str(ses.get("saglayici") or "").lower()
+    voice_id = str(ses.get("voice_id") or "").strip()
+    language = str(ses.get("dil") or "tr").strip()
+    model = str(ses.get("model") or "").strip()
+    if provider not in {"gemini", "gemini_tts", "gemini_natural"} or voice_id != "Charon":
+        raise SystemExit("Shorts v2 ses ayarı Gemini Charon olmalı; başka sese geçiş yasak.")
+    if language not in {"tr", "tr-TR"} or not model:
+        raise SystemExit("Gemini Charon ses dili/model ayarı geçersiz; üretim durduruldu.")
+
+    work_dir.mkdir(parents=True, exist_ok=True)
+    raw_wav = work_dir / "vo_raw.wav"
+    narration = " ".join(" ".join(str(line).split()) for line in scene_lines)
+    import tts
+    try:
+        tts.uret(narration, raw_wav, ayar)
+    except Exception as exc:  # noqa: BLE001 — Gemini hatasında başka sese geçilmez
+        raise SystemExit(f"Gemini Charon ses üretimi başarısız; üretim durduruldu: {str(exc)[:180]}") from exc
+    if not raw_wav.is_file() or raw_wav.stat().st_size == 0:
+        raise SystemExit("Gemini Charon ses üretimi WAV oluşturmadı; üretim durduruldu.")
+
+    manifest = {
+        "provider": "gemini.generateContent",
+        "generation": "generated",
+        "provenance_status": "provider_response_received",
+        "voice_id": voice_id,
+        "model": model,
+        "language": language,
+        "narration_sha256": hashlib.sha256(narration.encode("utf-8")).hexdigest(),
+        "audio_sha256": sha256_file(raw_wav),
+        "source_filename": raw_wav.name,
+    }
+    (work_dir / "voice_provenance_v2.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return raw_wav
+
+
 def _copy_arena_voice_audio(scene_lines: list[str], work_dir: Path) -> Path:
     """Copy caller-supplied Arena audio and bind its declared source to the narration.
 
@@ -1329,12 +1372,18 @@ def _sablon_v2_uret(a, ayar: dict, sahne_sayisi: int, calisma=None) -> int:
     vdir = calisma / "v2"
     vdir.mkdir(parents=True, exist_ok=True)
     (vdir / "script.txt").write_text("\n".join(script_lines) + "\n", encoding="utf-8")
-    raw_wav = _copy_arena_voice_audio(script_lines, vdir)
+    saglayici = str(ayar.get("ses", {}).get("saglayici") or "").lower()
+    if saglayici in {"gemini", "gemini_tts", "gemini_natural"}:
+        raw_wav = _generate_gemini_voice_audio(script_lines, vdir, ayar)
+    elif saglayici == "arena":
+        raw_wav = _copy_arena_voice_audio(script_lines, vdir)
+    else:
+        raise SystemExit(f"Shorts v2 desteklenmeyen ses sağlayıcısı: {saglayici!r}")
 
     if getattr(a, "sadece_ses", False):
         ses_onay = calisma / "ses_onay.wav"
         shutil.copyfile(raw_wav, ses_onay)
-        print(f"Yalnızca Arena sesi kopyalandı; sentez/render yapılmadı: {ses_onay}")
+        print(f"Yalnızca yapılandırılmış ses üretildi; render yapılmadı: {ses_onay}")
         return 0
 
     # 2) GÖRSELLER (v2 fail-closed: all seven scenes require live Pexels + Gemini Vision)
