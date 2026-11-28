@@ -554,7 +554,7 @@ def _ai_gorsel_uret(provider: str, scene: dict, scene_index: int, klasor: Path) 
             raise RuntimeError("Cloudflare account/token secret missing")
         url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         headers["Authorization"] = f"Bearer {token}"
-        body = json.dumps({"prompt": prompt, "width": 1024, "height": 1792, "steps": 4}).encode("utf-8")
+        body = json.dumps({"prompt": prompt, "steps": 4}).encode("utf-8")
     elif provider == "pollinations":
         token = (os.getenv("POLLINATIONS_API_KEY") or "").strip()
         if not token:
@@ -593,6 +593,42 @@ def _ai_gorsel_uret(provider: str, scene: dict, scene_index: int, klasor: Path) 
         "preview_url": "",
         "source_page_url": "",
     }
+
+
+def _groq_visual_fallback(scene_text: str, parts: list[dict], valid_indices: list[int], candidate_count: int) -> tuple[list[float | None], str | None]:
+    """Gemini kotası/hatasında Groq Qwen Vision ile en fazla üç adayı doğrular."""
+    key = (os.getenv("GROQ_API_KEY") or "").strip()
+    scores: list[float | None] = [None] * candidate_count
+    if not key:
+        return scores, "groq_key_missing"
+    image_parts = [part["inline_data"]["data"] for part in parts if isinstance(part, dict) and isinstance(part.get("inline_data"), dict) and part["inline_data"].get("data")]
+    if not image_parts or not valid_indices:
+        return scores, "groq_no_images"
+    batch_indices = valid_indices[:3]
+    content = [{"type": "text", "text": "Sahne: " + scene_text + "\nHer fotoğrafı sahnedeki somut nesne/eylem/mekanı gerçekten gösterme derecesine göre puanla. Genel atmosfer yeterli değildir. 0 ilgisiz, 0.5 kısmi, 1 doğrudan eşleşme. Sadece JSON döndür: {\"scores\":[0.0,0.0,0.0]}. Sıra görsellerle aynı olmalı."}]
+    for encoded in image_parts[:len(batch_indices)]:
+        content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + encoded}})
+    request_body = {"model": "qwen/qwen3.8-27b", "messages": [{"role": "user", "content": content}], "temperature": 0, "max_completion_tokens": 256, "response_format": {"type": "json_object"}}
+    req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps(request_body).encode("utf-8"), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=90) as response:
+            answer = json.load(response)["choices"][0]["message"]["content"]
+        parsed = json.loads(answer)
+        raw = parsed.get("scores") if isinstance(parsed, dict) else None
+        if not isinstance(raw, list) or len(raw) != len(batch_indices):
+            return scores, "groq_invalid_score_payload"
+        for index, value in zip(batch_indices, raw):
+            try:
+                score = float(value)
+            except (TypeError, ValueError):
+                continue
+            if np.isfinite(score) and 0.0 <= score <= 1.0:
+                scores[index] = score
+        return scores, None
+    except urllib.error.HTTPError as exc:
+        return scores, "groq_http_" + str(exc.code)
+    except Exception as exc:
+        return scores, "groq_" + type(exc).__name__
 
 
 def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float | None]:
@@ -673,7 +709,7 @@ def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float |
             parsed = json.loads(answer)
             raw = parsed.get("scores") if isinstance(parsed, dict) else None
             if not isinstance(raw, list) or len(raw) != len(valid_indices):
-                return [None] * len(candidates)
+                raise ValueError("Gemini Vision returned an invalid score payload")
             scores: list[float | None] = [None] * len(candidates)
             for i, val in zip(valid_indices, raw):
                 try:
@@ -719,9 +755,17 @@ def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float |
                 summary = json.dumps(safe_error, ensure_ascii=False, separators=(",", ":"))[:1800]
             else:
                 summary = type(exc).__name__
+            fallback_scores, fallback_error = _groq_visual_fallback(scene_text, parts, valid_indices, len(candidates))
+            if any(score is not None for score in fallback_scores):
+                for hit, score in zip(candidates, fallback_scores):
+                    if score is not None:
+                        hit["_vision_provider"] = "groq_qwen3.8_vision"
+                    else:
+                        hit["_vision_error"] = f"gemini:{summary};groq:{fallback_error or 'not_scored'}"
+                return fallback_scores
             for hit in candidates:
-                hit["_vision_error"] = f"vision_judge:{summary}"
-            return [None] * len(candidates)
+                hit["_vision_error"] = f"gemini:{summary};groq:{fallback_error or 'no_score'}"
+            return fallback_scores
 
 
 def _provider_page_url_ok(provider: str, url: str) -> bool:
@@ -776,8 +820,9 @@ def sahneler_icin_gorseller(
     }
 
     for scene_index, scene in enumerate(sahneler, start=1):
-        scene_text = str(scene.get("ses") or "").strip()
         queries = _sorgu_adaylari(scene)
+        visual_brief = " ".join(str(scene.get(key) or "").strip() for key in ("gorsel_anahtar", "gorsel", "gorsel_alternatif") if str(scene.get(key) or "").strip())
+        scene_text = " | ".join(part for part in (visual_brief, " / ".join(queries[:2]), str(scene.get("ses") or "").strip()) if part)
         scene_log = {
             "scene_index": scene_index,
             "scene_text": scene_text,
@@ -813,7 +858,7 @@ def sahneler_icin_gorseller(
                     "candidate_tags": str(hit.get("tags") or ""),
                     "heuristic_tag_score": 0.0,
                     "semantic_similarity": None if vision_score is None else round(float(vision_score), 4),
-                    "score_origin": "live_gemini_vision" if vision_score is not None else None,
+                    "score_origin": ("live_groq_qwen3.8_vision" if hit.get("_vision_provider") else "live_gemini_vision") if vision_score is not None else None,
                     "image_url": "", "source_page_url": "",
                     "selected": False, "rejection_reason": None,
                 }
@@ -873,7 +918,7 @@ def sahneler_icin_gorseller(
                 scored = []
                 for hit, vision_score in zip(hits, scores):
                     heuristic = float(_puanla(hit, query))
-                    score_origin = "live_gemini_vision" if vision_score is not None else None
+                    score_origin = ("live_groq_qwen3.8_vision" if hit.get("_vision_provider") else "live_gemini_vision") if vision_score is not None else None
                     record = {
                         "uid": str(hit.get("uid") or f"{provider}:{hit.get('id','') }"),
                         "provider": provider,
