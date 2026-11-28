@@ -533,6 +533,68 @@ def _adaylardan_indir_ve_dogrula(
     return None
 
 
+def _ai_gorsel_uret(provider: str, scene: dict, scene_index: int, klasor: Path) -> dict:
+    """Cloudflare Workers AI veya Pollinations ile sahneye özel görsel üretir."""
+    scene_prompt = " ".join(str(scene.get(k) or "").strip() for k in ("gorsel_anahtar", "gorsel", "gorsel_alternatif") if str(scene.get(k) or "").strip())
+    narration = str(scene.get("ses") or "").strip()
+    prompt = (
+        "Create one photorealistic, historically accurate cinematic documentary still for this exact scene. "
+        "Show the described subject and action clearly; do not substitute a generic concept. "
+        "Vertical portrait 9:16 composition, detailed natural textures, realistic lighting, editorial documentary photography. "
+        "No text, letters, captions, logos, watermark, collage, borders, or graphic design. "
+        f"Visual brief: {scene_prompt}. Narration context: {narration}"
+    )
+    if len(prompt) > 1900:
+        prompt = prompt[:1900]
+    headers = {"User-Agent": _UA, "Accept": "image/jpeg,image/png,application/json"}
+    if provider == "cloudflare":
+        account = (os.getenv("CLOUDFLARE_ACCOUNT_ID") or "").strip()
+        token = (os.getenv("CLOUDFLARE_API_TOKEN") or "").strip()
+        if not account or not token:
+            raise RuntimeError("Cloudflare account/token secret missing")
+        url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        headers["Authorization"] = f"Bearer {token}"
+        body = json.dumps({"prompt": prompt, "width": 1024, "height": 1792, "steps": 4}).encode("utf-8")
+    elif provider == "pollinations":
+        token = (os.getenv("POLLINATIONS_API_KEY") or "").strip()
+        if not token:
+            raise RuntimeError("Pollinations API key secret missing")
+        url = "https://gen.pollinations.ai/image/" + urllib.parse.quote(prompt, safe="") + "?" + urllib.parse.urlencode({
+            "model": "black-forest-labs/flux.1-schnell", "width": 1024, "height": 1792, "nologo": "true"
+        })
+        headers["Authorization"] = f"Bearer {token}"
+        body = None
+    else:
+        raise ValueError(f"Unknown image provider: {provider}")
+
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST" if body is not None else "GET")
+    with urllib.request.urlopen(request, timeout=180) as response:
+        payload = response.read()
+        content_type = response.headers.get("Content-Type", "").lower()
+    if "json" in content_type or payload[:1] == b"{":
+        data = json.loads(payload.decode("utf-8"))
+        result = data.get("result") or data
+        encoded = result.get("image") if isinstance(result, dict) else None
+        if not encoded:
+            raise RuntimeError(f"{provider} response did not contain image data")
+        payload = base64.b64decode(encoded)
+    if not payload or payload[:3] not in (b"\xff\xd8\xff",) and payload[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError(f"{provider} returned an invalid image payload")
+    ext = ".png" if payload[:8] == b"\x89PNG\r\n\x1a\n" else ".jpg"
+    target = klasor / f"ai_{provider}_{scene_index:02d}{ext}"
+    target.write_bytes(payload)
+    return {
+        "uid": f"{provider}:scene:{scene_index}",
+        "kaynak": provider,
+        "tags": f"{scene_prompt} {narration}",
+        "type": "photo",
+        "local_path": str(target),
+        "indir_url": "",
+        "preview_url": "",
+        "source_page_url": "",
+    }
+
+
 def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float | None]:
     """Gemini Vision ile gerçek aday piksellerini sahne cümlesine göre 0..1 puanlar.
 
@@ -555,12 +617,16 @@ def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float |
     valid_indices: list[int] = []
     with tempfile.TemporaryDirectory(prefix="visual-fit-", dir=workspace_temp_dir()) as td:
         for i, hit in enumerate(candidates):
+            local_path = str(hit.get("local_path") or "")
             url = str(hit.get("preview_url") or hit.get("indir_url") or "")
-            if not url:
+            if not local_path and not url:
                 continue
             tmp = Path(td) / f"candidate_{i + 1}.img"
             try:
-                _indir(url, tmp)
+                if local_path:
+                    tmp.write_bytes(Path(local_path).read_bytes())
+                else:
+                    _indir(url, tmp)
                 with Image.open(tmp) as im:
                     im = im.convert("RGB")
                     im.thumbnail((384, 384), Image.Resampling.LANCZOS)
@@ -724,7 +790,66 @@ def sahneler_icin_gorseller(
         selected_query = ""
         selected_provider = ""
 
-        for query in queries:
+        # AI görsel üretimi önce denenir; üretilen her görsel aynı canlı Gemini Vision
+        # ve piksel kalite kapısından geçmek zorundadır. Başarısızsa sonraki sağlayıcı denenir.
+        ai_provider_errors = []
+        for ai_provider in ("cloudflare", "pollinations"):
+            secret_present = (
+                bool((os.getenv("CLOUDFLARE_ACCOUNT_ID") or "").strip() and (os.getenv("CLOUDFLARE_API_TOKEN") or "").strip())
+                if ai_provider == "cloudflare" else bool((os.getenv("POLLINATIONS_API_KEY") or "").strip())
+            )
+            if not secret_present:
+                continue
+            provider_log = {"provider": ai_provider, "returned_candidate_count": 0, "candidates": []}
+            ai_query_log = {"query": "scene-specific AI generation", "provider_results": [provider_log]}
+            try:
+                hit = _ai_gorsel_uret(ai_provider, scene, scene_index, klasor)
+                provider_log["returned_candidate_count"] = 1
+                scores = _visual_text_scores(scene_text, [hit])
+                vision_score = scores[0] if scores else None
+                record = {
+                    "uid": hit["uid"], "provider": ai_provider,
+                    "search_query": str(hit.get("tags") or ""),
+                    "candidate_tags": str(hit.get("tags") or ""),
+                    "heuristic_tag_score": 0.0,
+                    "semantic_similarity": None if vision_score is None else round(float(vision_score), 4),
+                    "score_origin": "live_gemini_vision" if vision_score is not None else None,
+                    "image_url": "", "source_page_url": "",
+                    "selected": False, "rejection_reason": None,
+                }
+                if vision_score is None:
+                    record["rejection_reason"] = hit.get("_vision_error") or "semantic_score_unavailable_fail_closed"
+                elif not semantic_score_passes(vision_score):
+                    record["rejection_reason"] = "semantic_similarity_below_threshold"
+                else:
+                    raw = Path(hit["local_path"])
+                    with Image.open(raw) as im:
+                        im.load()
+                        defective, reason = _ham_kusurlu_mu(im)
+                    if defective:
+                        record["rejection_reason"] = f"pixel_filter:{reason}"
+                    else:
+                        with Image.open(raw) as im:
+                            processed = sinematik_isle(dikey_kirp(im.convert("RGB")), tohum=20261100 + scene_index)
+                        brightness = average_image_brightness(processed)
+                        if brightness < MIN_AVG_BRIGHTNESS:
+                            record["rejection_reason"] = f"processed_dark_image:{brightness:.1f}/255"
+                        else:
+                            selected_path = klasor / f"sahne_{scene_index:02d}.png"
+                            processed.save(selected_path, format="PNG")
+                            record["average_brightness"] = round(brightness, 2)
+                            record["selected"] = True
+                            selected_hit, selected_query, selected_provider = hit, "AI image generation", ai_provider
+                            used.add(hit["uid"])
+                provider_log["candidates"].append(record)
+            except Exception as exc:  # noqa: BLE001
+                provider_log["error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
+                ai_provider_errors.append(f"{ai_provider}:{type(exc).__name__}")
+            scene_log["queries"].append(ai_query_log)
+            if selected_path:
+                break
+
+        for query in ([] if selected_path else queries):
             query_log = {"query": query, "provider_results": []}
             for provider, api_key, search_fn in providers:
                 provider_log = {"provider": provider, "returned_candidate_count": 0, "candidates": []}
@@ -833,6 +958,7 @@ def sahneler_icin_gorseller(
                      if c.get("selected") and c.get("average_brightness") is not None), None),
                 "image_url": str(selected_hit.get("indir_url") or selected_hit.get("fullHDURL") or selected_hit.get("largeImageURL") or ""),
                 "source_page_url": str(selected_hit.get("source_page_url") or ""),
+                "local_path": str(selected_hit.get("local_path") or "") or None,
             }
             scene_log["fallback"] = None
             display_score = scene_log["selected"]["semantic_similarity"]
@@ -845,7 +971,7 @@ def sahneler_icin_gorseller(
         report["scenes"].append(scene_log)
         _gorsel_kalite_logunu_yaz(klasor, report)
 
-    if not providers:
-        report["provider_error"] = "PEXELS_API_KEY and PIXABAY_API_KEY are both missing"
+    if not providers and not (os.getenv("CLOUDFLARE_ACCOUNT_ID") and os.getenv("CLOUDFLARE_API_TOKEN")) and not os.getenv("POLLINATIONS_API_KEY"):
+        report["provider_error"] = "No image provider credentials are configured"
         _gorsel_kalite_logunu_yaz(klasor, report)
     return paths
