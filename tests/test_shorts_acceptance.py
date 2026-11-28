@@ -247,7 +247,7 @@ class ShortsV2GateTests(unittest.TestCase):
                 root = Path(temp)
                 config, _ = self._valid_context(root)
                 config["voice_speed_factor"] = value
-                with self.assertRaisesRegex(acceptance.ShortsAcceptanceError, "Arena sesinde tempo"):
+                with self.assertRaisesRegex(acceptance.ShortsAcceptanceError, "V2 sesinde tempo"):
                     acceptance.validate_v2_production_context(root, config)
         self.assertEqual(acceptance.validate_duration(18.0), 18.0)
         with self.assertRaises(acceptance.ShortsAcceptanceError):
