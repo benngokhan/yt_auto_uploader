@@ -210,7 +210,7 @@ def _yazim_denetimi(sahneler: list, ayar: dict) -> int:
     basliklar = [[str(x.get("baslik1", "")), str(x.get("baslik2", ""))] for x in sahneler]
     istem = (
         "Aşağıdaki Türkçe video metninde YALNIZCA yazım hatalarını düzelt: harfi eksik/fazla ya da uydurma kelimeleri "
-        "doğru Türkçe kelimeyle değiştir (ör. 'tütücen' -> 'tüten', 'ZERRCİKLER' -> 'ZERRECİKLER'). "
+        "doğru Türkçe kelimeyle değiştir (ör. 'tütcen' -> 'tüten', 'ZERRCİKLER' -> 'ZERRECİKLER'). Özellikle 'tütcen' yazımı yanlıştır; doğru biçim 'tüten' olmalıdır. "
         "Anlamı, kelime sırasını, cümle sayısını ve uzunluğu DEĞİŞTİRME; doğru olan hiçbir şeye dokunma; yeni bilgi ekleme. "
         "Başlıklar TAM BÜYÜK HARF kalır.\n"
         f"cumleler: {json.dumps(cumleler, ensure_ascii=False)}\n"
