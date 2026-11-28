@@ -250,104 +250,101 @@ def _satirlar(draw, satirlar, punto, ust, alt) -> list[tuple[ImageFont.FreeTypeF
 def kapak_uret(arka_plan: str | Path, cikti: str | Path, *,
                satirlar: list[str], vurgu_satiri: int | None = None,
                kategori: str = "FİZİK & BİLİM", alt_aciklama: str = "") -> Path:
-    """Tek kapak üretir. `vurgu_satiri` verilmezse son satır sarı olur."""
+    """Bilgi Dozu branded poster cover: bulb logo, bold central title, yellow hook ribbon."""
     cikti = Path(cikti)
     cikti.parent.mkdir(parents=True, exist_ok=True)
-    satirlar = uc_satir_baslik(satirlar)
 
     bg = Image.open(arka_plan).convert("RGB")
     bg = ImageOps.fit(bg, (W, H), Image.LANCZOS, centering=(0.5, 0.5))
-    bg = ImageEnhance.Color(bg).enhance(1.12)
-    bg = ImageEnhance.Contrast(bg).enhance(1.10)
+    bg = ImageEnhance.Color(bg).enhance(1.10)
+    bg = ImageEnhance.Contrast(bg).enhance(1.12)
     tuval = bg.convert("RGBA")
 
-    tuval.alpha_composite(_gradyan(0, 920, 0.92, 0.0))
-    tuval.alpha_composite(_gradyan(1320, H, 0.0, 0.88))
-    tuval.alpha_composite(_vignette(108))
-
+    # Readable cinematic poster treatment: retain the source art, darken only behind text.
+    tuval.alpha_composite(_gradyan(0, 690, 0.62, 0.08, renk=(12, 7, 3)))
+    tuval.alpha_composite(_gradyan(760, 1320, 0.12, 0.58, renk=(12, 7, 3)))
+    tuval.alpha_composite(_gradyan(1580, H, 0.30, 0.76, renk=(12, 7, 3)))
+    tuval.alpha_composite(_vignette(58))
     d = ImageDraw.Draw(tuval)
 
-    # --- 1) Logo kapsülü (sol üst — kapak_176..196 ile birebir)
-    logo = "B İ L G İ   D O Z U"
-    lf = _font("Poppins-SemiBold.ttf", 33)
-    kutu = d.textbbox((0, 0), logo, font=lf)
-    lw, lh = kutu[2] - kutu[0], kutu[3] - kutu[1]
-    px, py = MARGIN_X, 78
-    pill_w, pill_h = lw + 52, lh + 28
-    d.rounded_rectangle([px, py, px + pill_w, py + pill_h], radius=pill_h // 2,
-                        fill=(4, 16, 20, 195), outline=TURKUAZ + (185,), width=2)
-    d.text((px + 26, py + 14 - kutu[1]), logo, font=lf, fill=TURKUAZ)
+    # Top-left bulb mark and wordmark.
+    gold = (255, 198, 0, 255)
+    d.ellipse((38, 52, 126, 140), outline=gold, width=7)
+    d.arc((55, 68, 109, 123), 195, 345, fill=gold, width=5)
+    d.line((62, 124, 102, 124), fill=gold, width=6)
+    d.line((66, 135, 98, 135), fill=gold, width=6)
+    d.line((72, 145, 92, 145), fill=gold, width=5)
+    for x1,y1,x2,y2 in [(82,24,82,8),(42,48,29,36),(122,48,136,36),(31,91,14,91),(133,91,150,91)]:
+        d.line((x1,y1,x2,y2),fill=gold,width=6)
+    logo_font = _font("Poppins-SemiBold.ttf", 48)
+    d.text((158, 53), "BİLGİ", font=logo_font, fill=BEYAZ, stroke_width=2, stroke_fill=(0,0,0,190))
+    d.text((158, 105), "DOZU", font=logo_font, fill=gold, stroke_width=2, stroke_fill=(0,0,0,190))
 
-    # --- 2) Kategori (sağ üst — Türkçe büyük harf, aralıklı)
+    # Category is a small supporting label, not a competing headline.
     if kategori:
-        kf = _font("Poppins-Medium.ttf", 30)
-        kat = " ".join(tr_upper(kategori))
-        kw = d.textbbox((0, 0), kat, font=kf)[2]
-        d.text((W - MARGIN_X - kw, 100), kat, font=kf, fill=(230, 244, 244, 212))
+        kf = _font("Poppins-Medium.ttf", 25)
+        kat = tr_upper(kategori)
+        kw = d.textbbox((0,0), kat, font=kf)[2]
+        d.text((W-48-kw, 84), kat, font=kf, fill=(255,255,255,225))
 
-    # --- 3) 3 satır kalın başlık bloğu (1-2 beyaz, 3 sarı)
-    vurgu = vurgu_satiri if vurgu_satiri is not None else len(satirlar) - 1
-    yerlesim = _satirlar(d, satirlar, PUNTO_SABIT, BLOCK_TOP, BLOCK_BOTTOM)
-    son_alt_y = BLOCK_TOP
-    for i, (f, s, (x, y), punto) in enumerate(yerlesim):
-        renk = SARI if i == vurgu else BEYAZ
-        stroke = max(2, int(punto * KONTUR_ORANI))
-        golge = Image.new("RGBA", tuval.size, (0, 0, 0, 0))
-        ImageDraw.Draw(golge).text((x, y + 8), s, font=f, fill=(0, 0, 0, 175))
-        tuval.alpha_composite(golge.filter(ImageFilter.GaussianBlur(14)))
-        d = ImageDraw.Draw(tuval)
-        d.text((x, y), s, font=f, fill=renk, stroke_width=stroke, stroke_fill=(3, 10, 14, 240))
-        bb_real = d.textbbox((x, y), s, font=f)
-        son_alt_y = max(son_alt_y, bb_real[3])
+    # Large centered headline, with strong white/yellow hierarchy.
+    lines = [tr_upper(x) for x in satirlar if str(x or "").strip()][:3]
+    if not lines:
+        lines = ["GİZEMLİ", "BİR", "KEŞİF!"]
+    vurgu = vurgu_satiri if vurgu_satiri is not None and 0 <= vurgu_satiri < len(lines) else len(lines)-1
+    title_top, title_bottom = 500, 1040
+    punto = 190
+    while punto >= 88:
+        fnt = _font("Anton-Regular.ttf", punto)
+        boxes = [d.textbbox((0,0), line, font=fnt) for line in lines]
+        heights = [bb[3]-bb[1] for bb in boxes]
+        widths = [bb[2]-bb[0] for bb in boxes]
+        if max(widths) <= 970 and sum(heights)+18*(len(lines)-1) <= title_bottom-title_top:
+            break
+        punto -= 4
+    fnt = _font("Anton-Regular.ttf", punto)
+    boxes = [d.textbbox((0,0), line, font=fnt) for line in lines]
+    heights = [bb[3]-bb[1] for bb in boxes]
+    total_h = sum(heights)+18*(len(lines)-1)
+    y = title_top + max(0,(title_bottom-title_top-total_h)//2)
+    for i,(line,bb,h) in enumerate(zip(lines,boxes,heights)):
+        x = (W-(bb[2]-bb[0]))//2-bb[0]
+        color = gold if i == vurgu else BEYAZ
+        d.text((x+5,y+9),line,font=fnt,fill=(0,0,0,220),stroke_width=8,stroke_fill=(0,0,0,210))
+        d.text((x,y),line,font=fnt,fill=color,stroke_width=3,stroke_fill=(0,0,0,230))
+        y += h+18
 
-    # --- 4) Ortalanmış ayırıcı (başlığın hemen altında: [• turkuaz] [━━ sarı ━━] [• turkuaz])
-    cy = min(940, son_alt_y + 58)
-    bar_w = 132
-    bar_x0 = W // 2 - bar_w // 2
-    dot_r = 7
-    gap = 20
-    # Sol turkuaz nokta (x=440..454)
-    lx = bar_x0 - gap - dot_r * 2
-    d.ellipse([lx, cy - 3, lx + dot_r * 2, cy + 11], fill=TURKUAZ + (220,))
-    # Orta sarı çubuk (x=474..606)
-    d.rounded_rectangle([bar_x0, cy, bar_x0 + bar_w, cy + 7], radius=4, fill=SARI + (242,))
-    # Sağ turkuaz nokta (x=626..640)
-    rx = bar_x0 + bar_w + gap
-    d.ellipse([rx, cy - 3, rx + dot_r * 2, cy + 11], fill=TURKUAZ + (220,))
+    # Yellow hook ribbon uses the existing concise cover summary.
+    hook = alt_aciklama_hazirla(alt_aciklama)
+    if hook:
+        ribbon_y = 1110
+        ribbon = (52, ribbon_y, W-52, ribbon_y+164)
+        d.rounded_rectangle(ribbon, radius=24, fill=(255,198,0,245), outline=(255,225,90,255), width=3)
+        hook_font = _font("Poppins-SemiBold.ttf", 43)
+        hook_lines = _sar(d, hook, hook_font, W-140)
+        while len(hook_lines) > 2 and hook_font.size > 28:
+            hook_font = _font("Poppins-SemiBold.ttf", hook_font.size-2)
+            hook_lines = _sar(d, hook, hook_font, W-140)
+        if len(hook_lines) > 2:
+            hook_lines = hook_lines[:2]
+            hook_lines[-1] = hook_lines[-1].rstrip(" .,!?:;") + "…"
+        line_h = int(hook_font.size*1.28)
+        total = line_h*len(hook_lines)
+        yy = ribbon_y+(164-total)//2
+        for line in hook_lines:
+            bb=d.textbbox((0,0),line,font=hook_font)
+            xx=(W-(bb[2]-bb[0]))//2
+            d.text((xx,yy),line,font=hook_font,fill=(20,15,5,255))
+            yy += line_h
 
-    # --- 5) Alt açıklama (en fazla 2-3 satır, beyaz okunaklı özet)
-    if alt_aciklama:
-        punto = 39
-        satirlar_c = []
-        while punto >= 27:
-            cf = _font("Poppins-SemiBold.ttf", punto)
-            satirlar_c = _sar(d, alt_aciklama, cf, MAX_TEXT_W)
-            if len(satirlar_c) <= 2 or (punto <= 31 and len(satirlar_c) <= 3):
-                break
-            punto -= 2
-        cf = _font("Poppins-SemiBold.ttf", punto)
-        satir_h = int(punto * 1.44)
-        toplam = satir_h * len(satirlar_c)
-        ust = CAPTION_ALT - toplam + punto
+    # Footer topic label, clear of the hook ribbon.
+    footer_font = _font("Poppins-SemiBold.ttf", 38)
+    footer = "BİLGİ DOZU  •  " + (tr_upper(kategori) if kategori else "GİZEMLİ TARİH")
+    bb=d.textbbox((0,0),footer,font=footer_font)
+    d.text(((W-(bb[2]-bb[0]))//2, H-112), footer, font=footer_font,
+           fill=(255,255,255,245), stroke_width=2, stroke_fill=(0,0,0,210))
 
-        kutu_kat = Image.new("RGBA", tuval.size, (0, 0, 0, 0))
-        kd = ImageDraw.Draw(kutu_kat)
-        for i, s in enumerate(satirlar_c):
-            w = kd.textbbox((0, 0), s, font=cf)[2]
-            x = W // 2 - w // 2
-            y = ust + i * satir_h
-            kd.text((x, y), s, font=cf, fill=(3, 12, 16, 150),
-                    stroke_width=max(8, punto // 3), stroke_fill=(3, 12, 16, 150))
-        tuval.alpha_composite(kutu_kat.filter(ImageFilter.GaussianBlur(10)))
-
-        d = ImageDraw.Draw(tuval)
-        for i, s in enumerate(satirlar_c):
-            w = d.textbbox((0, 0), s, font=cf)[2]
-            d.text((W // 2 - w // 2, ust + i * satir_h), s, font=cf,
-                   fill=(240, 249, 249, 246), stroke_width=2, stroke_fill=(0, 0, 0, 185))
-
-    sonuc = tuval.convert("RGB")
-    sonuc.save(cikti, "JPEG", quality=90, subsampling=0, optimize=True, progressive=False)
+    tuval.convert("RGB").save(cikti, "JPEG", quality=92, subsampling=0, optimize=True, progressive=False)
     return cikti
 
 
