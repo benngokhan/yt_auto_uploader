@@ -1,36 +1,10 @@
 {
- "total": 43861,
- "day_gain": 108,
- "updated": 65,
- "baseline_count": 29,
- "compared_count": 48,
- "unavailable_count": 4,
+ "total": 213,
+ "day_gain": 0,
+ "updated": 1,
+ "baseline_count": 1,
+ "compared_count": 0,
+ "unavailable_count": 0,
  "dry_run": false,
- "top": [
-  {
-   "delta": 15,
-   "title": "Baldır Kasların Aslında İkinci Kalbin! Kanı Kalbe Nasıl Taşı",
-   "file": "video_132.mp4"
-  },
-  {
-   "delta": 6,
-   "title": "Sabah Uyandığında Boyun Geceye Göre Neden 2 Santim Daha Uzun",
-   "file": "video_150.mp4"
-  },
-  {
-   "delta": 6,
-   "title": "Karanlıkta Gözümüz Gece Görüşünü Nasıl Açar? Korsan Bandı ve",
-   "file": "uzun_video_17.mp4"
-  },
-  {
-   "delta": 5,
-   "title": "Utandığında Neden Sadece Yüzün ve Kulakların Kızarır? 😳 #bil",
-   "file": "video_100.mp4"
-  },
-  {
-   "delta": 5,
-   "title": "Kışın Kalbi Durup Buz Tutan, Baharda Çözülüp Canlanan Kurbağ",
-   "file": "video_40.mp4"
-  }
- ]
+ "top": []
 }
