@@ -125,6 +125,9 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         self.assertTrue(gorsel_uret._record_score_passes({
             "score_origin": "live_gemini_vision", "semantic_similarity": 0.62,
         }))
+        self.assertTrue(gorsel_uret._record_score_passes({
+            "score_origin": "live_groq_qwen3.8_vision", "semantic_similarity": 0.62,
+        }))
         for record in (
             {"score_origin": "live_gemini_vision", "semantic_similarity": 0.6199},
             {"score_origin": "live_gemini_vision", "semantic_similarity": float("nan")},
