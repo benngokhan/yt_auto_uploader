@@ -808,8 +808,8 @@ def render_subtitle_state(chunk: dict, active_tok_idx: int) -> Image.Image:
 # ---------------------------------------------------------------- AŞAMA 1: PLATES (sablon_v2 prepare_fullscreen_plate)
 def prepare_fullscreen_plate(img_path: str | Path, is_closing: bool = False) -> Image.Image:
     """sablon_v2/build_v2_shorts.py birebir tam ekran 1440x2560 plaka:
-    doğal renk (1.06) + net kontrast (1.07) + üst %26 ve alt %42 temiz #0A0C10 okuma vinyeti.
-    Orta kadraj (%32..%74) %100 parlak, net ve doğal kalır."""
+    doğal renk (1.06) + net kontrast (1.07) + hafifletilmiş üst/alt #0A0C10 okuma vinyeti.
+    Orta kadraj korunur; üst/alt görsel alanları daha az karartılır."""
     PW, PH = S_(1440), S_(2560)
     src = Image.open(img_path).convert("RGB")
     img = ImageOps.fit(src, (PW, PH), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
@@ -828,11 +828,13 @@ def prepare_fullscreen_plate(img_path: str | Path, is_closing: bool = False) -> 
     arr = np.asarray(img, dtype=np.float32)
     ov = np.zeros((PH, 1, 1), dtype=np.float32)
     ytop = int(PH * 0.26)
-    ov[:ytop, 0, 0] = (np.linspace(1.0, 0.0, ytop, dtype=np.float32) ** 1.50) * 0.82
+    # Keep text-safe areas readable without heavily suppressing the source image.
+    ov[:ytop, 0, 0] = (np.linspace(1.0, 0.0, ytop, dtype=np.float32) ** 1.50) * 0.42
 
     ybot_frac = 0.46 if is_closing else 0.42
     ybot = int(PH * ybot_frac)
-    bot_curve = (np.linspace(0.0, 1.0, ybot, dtype=np.float32) ** 1.35) * (0.95 if is_closing else 0.91)
+    bot_strength = 0.62 if is_closing else 0.55
+    bot_curve = (np.linspace(0.0, 1.0, ybot, dtype=np.float32) ** 1.35) * bot_strength
     ov[PH - ybot:, 0, 0] = np.maximum(ov[PH - ybot:, 0, 0], bot_curve)
 
     dark_bg = np.array([10.0, 12.0, 16.0], dtype=np.float32).reshape((1, 1, 3))
