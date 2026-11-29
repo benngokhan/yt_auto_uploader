@@ -41,6 +41,16 @@ class SlotGuardTests(unittest.TestCase):
         with self.assertRaises(ValueError): g.parse_slot('2026-10-30T16:30Z',now,recovery=True)
         with self.assertRaises(ValueError): g.parse_slot('2026-10-23T09:30Z',now,recovery=True)
 
+    def test_new_publication_is_blocked_at_night_but_allowed_near_slot(self):
+        key='2026-11-29T16:30Z'
+        g.require_publication_window(key,datetime(2026,11,29,16,30,tzinfo=UTC))
+        g.require_publication_window(key,datetime(2026,11,29,16,39,tzinfo=UTC))
+        g.require_publication_window(key,datetime(2026,11,29,16,12,tzinfo=UTC),allow_early=True)
+        with self.assertRaisesRegex(RuntimeError,'geç yayın yapılmadı'):
+            g.require_publication_window(key,datetime(2026,11,29,22,39,tzinfo=UTC))
+        with self.assertRaises(RuntimeError):
+            g.require_publication_window(key,datetime(2026,11,29,16,12,tzinfo=UTC))
+
     def test_slot_marker_is_matched_by_slot_and_type(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/'uploaded.txt'

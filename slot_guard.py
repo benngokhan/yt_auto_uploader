@@ -75,6 +75,16 @@ def parse_slot(key, now=None, recovery=False):
     return stamp, kind
 
 
+# Direct uploads may start only from the planned time until ten minutes later.
+# A late notification is allowed to verify a prior publication; only new uploads are blocked.
+def require_publication_window(key, now=None, allow_early=False):
+    stamp, _ = parse_slot(key)
+    age = _utc(now) - stamp
+    earliest = -timedelta(minutes=25) if allow_early else timedelta(seconds=0)
+    if age < earliest or age > timedelta(minutes=10):
+        raise RuntimeError('Yayın saati dışında: geç yayın yapılmadı')
+    return True
+
 def watchdog_slot(schedule, now=None):
     if schedule not in WATCHDOGS:
         return None
@@ -138,6 +148,8 @@ def reserve_main():
     key = os.environ.get("SLOT_KEY", "").strip()
     if key:
         parse_slot(key, recovery=True)
+        if not slot_completed("uploaded.txt",key) and not slot_claimed("slot_claims.txt",key):
+            require_publication_window(key,allow_early=True)
         allow = reserve_slot("slot_claims.txt", "uploaded.txt", key)
     else:
         allow = True  # ordinary explicit manual uploads are not assigned a schedule slot

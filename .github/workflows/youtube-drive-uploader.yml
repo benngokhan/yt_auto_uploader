@@ -257,7 +257,7 @@ jobs:
           python - <<'PY'
           import os, time
           from datetime import datetime, timezone
-          from slot_guard import parse_slot
+          from slot_guard import parse_slot, require_publication_window
           slot_key = os.getenv("BILGI_SLOT_KEY", "").strip()
           if slot_key and os.getenv("GITHUB_EVENT_NAME") == "schedule":
               slot_dt, _ = parse_slot(slot_key)
@@ -266,6 +266,8 @@ jobs:
               if 0 < wait_sec <= 1200:
                   print(f"Erken ısınma başarılı: tam {slot_key} saatinde yayında olması için {int(wait_sec)} sn bekleniyor...")
                   time.sleep(wait_sec)
+          if slot_key:
+              require_publication_window(slot_key)
           PY
           FILE_ARG=""
           if [ -n "$INPUT_FORCE_FILE" ]; then
@@ -364,6 +366,7 @@ jobs:
               reasons = [
                   ("yayınlanacak yeni video, başlık ve eşleşen tek kapak bulunamadı", "Klasörde yayınlanmamış, başlığı ve tek eşleşen kapağı olan video bulunamadı."),
                   ("canlı baslik.xlsx okunamadı", "Canlı başlık dosyası okunamadı; eski dosyayla yayın yapılmadı."),
+                  ("yayın saati dışında: geç yayın yapılmadı", "Yayın saati çok gecikti; gece paylaşım yapılmadı."),
                   ("quotaexceeded", "YouTube günlük kotası doldu."),
                   ("günlük yükleme kotası doldu", "YouTube günlük kotası doldu."),
                   ("bu gün için youtube’da planlı video var", "Bu güne ait önceden planlanmış bir video var; çift yayın engellendi."),
@@ -372,7 +375,7 @@ jobs:
               ]
               reason = next((value for marker,value in reasons if marker in low), "")
               if not reason:
-                  for key, text in [("TESTS_OUTCOME", "Yayın kontrolleri başarısız oldu."), ("SLOT_OUTCOME", "Yayın saati doğrulanamadı."), ("CREDENTIALS_OUTCOME", "Google bağlantı bilgileri hazırlanamadı."), ("RESERVE_OUTCOME", "Yayın sırası güvenle kaydedilemedi."), ("VERIFY_OUTCOME", "Video veya yayın bildirimi doğrulanamadı.")]:
+                  for key, text in [("TESTS_OUTCOME", "Yayın kontrolleri başarısız oldu."), ("SLOT_OUTCOME", "Yayın saati doğrulanamadı."), ("CREDENTIALS_OUTCOME", "Google bağlantı bilgileri hazırlanamadı."), ("RESERVE_OUTCOME", "Yayın sırası güvenle kaydedilemedi; yayın saati gecikmiş olabilir."), ("VERIFY_OUTCOME", "Video veya yayın bildirimi doğrulanamadı.")]:
                       if os.getenv(key) == "failure":
                           reason = text
                           break
