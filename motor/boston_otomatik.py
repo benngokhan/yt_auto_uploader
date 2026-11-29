@@ -146,6 +146,15 @@ def _safe_error(exc):
     value = re.sub(r'(?i)(key|token)=([^&\s]+)', r'\1=[GİZLİ]', value)
     return value[:500]
 
+
+def _preflight_speech_model(model):
+    """Ensure alignment dependencies/model exist before any billable TTS call."""
+    from faster_whisper import WhisperModel
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError('Ses kontrol modeli eksik')
+    instance = WhisperModel(model, device='cpu', compute_type='int8', cpu_threads=4)
+    del instance
+
 def run(plan_path, output, *, allow_provider_calls=False, whisper_model='base'):
     """Prepare a preview only. A failed stage never publishes, retries, or overwrites."""
     plan = json.loads(Path(plan_path).read_text(encoding='utf-8'))
@@ -167,6 +176,8 @@ def run(plan_path, output, *, allow_provider_calls=False, whisper_model='base'):
                               'source_review':review_status,
                               'human_video_review':False})
     try:
+        # Model availability is checked before visual providers or paid voice.
+        _preflight_speech_model(whisper_model)
         # Do all visual work before paying for speech. Insufficient visual
         # confidence stops here; do not silently switch to generic backgrounds.
         import gorsel_uret
@@ -250,6 +261,7 @@ def main():
     if args.plan:
         print(run(args.plan,args.output,allow_provider_calls=True,whisper_model=args.whisper_model))
     else:
+        _preflight_speech_model(args.whisper_model)
         from boston_arastirma import wikipedia_research, plan_from_research
         source=wikipedia_research(args.konu)
         plan=plan_from_research(args.konu,source,allow_provider_calls=True)

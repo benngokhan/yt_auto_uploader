@@ -83,11 +83,23 @@ class TestBostonAuto(unittest.TestCase):
                 folder.mkdir(); (folder/'gorsel_secim_raporu.json').write_text(json.dumps({'scenes':[{}]*8}));return [None]*8
             tts=types.SimpleNamespace(uret=mock.Mock(side_effect=AssertionError('paid call')))
             with mock.patch.dict(os.environ,{'MOTOR_VISUAL_QA_PASSED':'1'}), \
-                 mock.patch.dict(sys.modules,{'gorsel_uret':types.SimpleNamespace(sahneler_icin_gorseller=bad_visuals),'tts':tts}):
+                 mock.patch.dict(sys.modules,{'gorsel_uret':types.SimpleNamespace(sahneler_icin_gorseller=bad_visuals),'tts':tts}), \
+                 mock.patch.object(auto,'_preflight_speech_model'):
                 with self.assertRaisesRegex(ValueError,'değerlendirmesi yok'):auto.run(p,out,allow_provider_calls=True)
             tts.uret.assert_not_called()
             self.assertEqual(json.loads((out/'islem.json').read_text())['state'],'failed')
             self.assertFalse((out/'video_cikti').exists())
+
+    def test_unavailable_speech_checker_fails_before_any_provider(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'plan.json';p.write_text(json.dumps(make_plan()),encoding='utf8');out=Path(d)/'out'
+            fake_vis=types.SimpleNamespace(sahneler_icin_gorseller=mock.Mock())
+            with mock.patch.dict(os.environ,{'MOTOR_VISUAL_QA_PASSED':'1'}), \
+                 mock.patch.dict(sys.modules,{'gorsel_uret':fake_vis}), \
+                 mock.patch.object(auto,'_preflight_speech_model',side_effect=RuntimeError('model offline')):
+                with self.assertRaisesRegex(RuntimeError,'model offline'):auto.run(p,out,allow_provider_calls=True)
+            fake_vis.sahneler_icin_gorseller.assert_not_called()
+            self.assertEqual(json.loads((out/'islem.json').read_text())['state'],'failed')
 
     def test_visual_hashes_and_duplicates_are_checked(self):
         with tempfile.TemporaryDirectory() as d:
@@ -125,7 +137,8 @@ class TestBostonAuto(unittest.TestCase):
                  mock.patch('urllib.request.urlopen',side_effect=AssertionError('network prohibited')), \
                  mock.patch.object(auto.subprocess,'run',side_effect=fake_convert), \
                  mock.patch.object(auto.alignment_tools,'transcribe',return_value=recognized), \
-                 mock.patch.object(auto,'run_bundle',side_effect=fake_handoff):
+                 mock.patch.object(auto,'run_bundle',side_effect=fake_handoff), \
+                 mock.patch.object(auto,'_preflight_speech_model'):
                 with self.assertRaisesRegex(ValueError,'kodlayıcı çıktısı eksik'):
                     auto.run(p,out,allow_provider_calls=True)
             fake_tts.uret.assert_called_once();self.assertFalse((out/'video_cikti/video.mp4').exists())
