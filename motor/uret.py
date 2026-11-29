@@ -1745,16 +1745,17 @@ def main() -> int:
     if a.boston_bundle:
         if not a.boston_output:
             ap.error("--boston-bundle için --boston-output zorunlu")
-        if a.onay_verildi or a.shorts_v2 or a.plan_only or a.sadece_ses:
-            ap.error("Boston206 varlık aktarımı eski üretim/yayın bayraklarıyla birleştirilemez")
+        if a.konu or a.onay_verildi or a.shorts_v2 or a.plan_only or a.sadece_ses:
+            ap.error("Boston206 varlık aktarımı --konu veya eski üretim/yayın bayraklarıyla birleştirilemez; konu paket içinde olmalı")
         from boston206_job import run_bundle
         report = run_bundle(a.boston_bundle, a.boston_output, a.boston_mode)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     if a.boston_output or a.boston_mode != "check":
         ap.error("Boston seçenekleri --boston-bundle gerektirir")
-    if not a.konu:
-        ap.error("--konu zorunlu")
+    # Eski şablon/ses üretimi bu izole dalda devre dışıdır. Boston, yalnızca
+    # doğrulanmış bir varlık paketiyle çalışır; sessiz geri dönüş yapılmaz.
+    ap.error("Eski üretim hattı devre dışı. Yalnız --boston-bundle ile onaylı Boston206 yolu kullanılabilir; konu için paket ayrıca hazırlanmalı.")
 
     ayar = ayar_yukle()
     if a.shorts_v2 or a.plan_only:

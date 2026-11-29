@@ -10,7 +10,7 @@ import boston206_cover as cover
 from boston206_job import run_bundle
 
 class BostonContractTests(unittest.TestCase):
- def test_lock_matches_all_code_and_fonts(self):self.assertEqual(engine.verify_template_lock()['version'],'boston-v1-206.1')
+ def test_lock_matches_all_code_and_fonts(self):self.assertEqual(engine.verify_template_lock()['version'],'boston-v1-206.2')
  def test_bad_lock_fails_closed(self):
   with mock.patch.object(engine,'sha',return_value='wrong'):
    with self.assertRaisesRegex(ValueError,'changed'):engine.verify_template_lock()
