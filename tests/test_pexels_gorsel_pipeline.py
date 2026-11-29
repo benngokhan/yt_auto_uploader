@@ -68,6 +68,173 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         self.assertEqual(call.call_count, 2)
         sleep.assert_called_once_with(2.0)
 
+    @staticmethod
+    def _http_error(url, code, payload):
+        import io
+        import json
+        import urllib.error
+        return urllib.error.HTTPError(
+            url, code, f"HTTP {code}", {}, io.BytesIO(json.dumps(payload).encode("utf-8")))
+
+    @staticmethod
+    def _fake_download(_url, path):
+        Image.new("RGB", (64, 64), (35, 70, 95)).save(path, format="JPEG")
+
+    VISION_ENV = {
+        "GEMINI_API_KEY": "fixture-gemini",
+        "GROQ_API_KEY": "fixture-groq",
+        "OPENROUTER_API_KEY": "fixture-openrouter",
+        "GEMINI_VISION_MODEL": "",
+        "GROQ_VISION_MODEL": "",
+        "OPENROUTER_VISION_MODEL": "",
+    }
+
+    def test_vision_chain_falls_through_429_and_403_without_retry(self):
+        """Gemini 429 ve Groq 403'te aynı istek tekrarlanmaz; zincir doğrudan sıraya geçer."""
+        import io
+        import json
+
+        candidate = {"preview_url": "https://images.example.test/candidate.jpg"}
+        gemini_429 = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                "message": "Quota exceeded for generateContent"}}
+        groq_403 = {"error": {"code": 403, "status": "FORBIDDEN",
+                              "message": "model_permission_blocked_project"}}
+        openrouter_ok = {"choices": [{"message": {"content": "{\"scores\":[0.87]}"}}]}
+        responses = [
+            self._http_error(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+                429, gemini_429),
+            self._http_error("https://api.groq.com/openai/v1/chat/completions", 403, groq_403),
+            io.BytesIO(json.dumps(openrouter_ok).encode("utf-8")),
+        ]
+        attempts = []
+        with mock.patch.dict(os.environ, self.VISION_ENV), \
+             mock.patch.object(gorsel_uret, "_indir", side_effect=self._fake_download), \
+             mock.patch("urllib.request.urlopen", side_effect=responses) as call:
+            scores = gorsel_uret._visual_text_scores("A pressure gauge.", [candidate], attempts=attempts)
+
+        self.assertEqual(scores, [0.87])
+        # Sağlayıcı başına TEK deneme: 429/403 için retry yok.
+        self.assertEqual(call.call_count, 3)
+        self.assertEqual([a["provider"] for a in attempts], ["gemini", "groq", "openrouter"])
+        self.assertEqual([a.get("http_status") for a in attempts], [429, 403, None])
+        self.assertEqual([a["ok"] for a in attempts], [False, False, True])
+        self.assertEqual(attempts[0]["model"], gorsel_uret.SEMANTIC_MODEL)
+        self.assertEqual(attempts[1]["model"], gorsel_uret.DEFAULT_GROQ_VISION_MODEL)
+        self.assertEqual(attempts[1]["image_limit"], gorsel_uret.GROQ_VISION_IMAGE_LIMIT)
+        self.assertEqual(attempts[2]["model"], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
+        self.assertEqual(attempts[2]["scored"], 1)
+        # Teşhis kaydına hiçbir API anahtarı sızmaz.
+        self.assertNotIn("fixture", json.dumps(attempts))
+
+    def test_seven_scenes_run_exactly_one_batched_vision_call_each(self):
+        """7 sahne x 2 sorgu x 2 sağlayıcı = 7 (sahne başına 1) Vision çağrısı."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            source = root / "fixture.jpg"
+            _make_textured_photo(1080, 1620).save(source, quality=90)
+
+            hits_by_query = {}
+            scene_inputs = []
+            for scene_index in range(7):
+                primary = f"pressure gauge dial {scene_index}"
+                secondary = f"cabin window view {scene_index}"
+                for query in (primary, secondary):
+                    hits_by_query[query] = [{
+                        "uid": f"pexels:{scene_index}:{query.replace(' ', '-')}",
+                        "kaynak": "pexels", "id": scene_index,
+                        "imageWidth": 1080, "imageHeight": 1620, "tags": query,
+                        "type": "photo", "avg_color": "#334455",
+                        "indir_url": f"https://images.pexels.com/photos/{scene_index}/original.jpg",
+                        "preview_url": f"https://images.pexels.com/photos/{scene_index}/medium.jpg",
+                        "source_page_url": f"https://www.pexels.com/photo/fixture-{scene_index}/",
+                    }]
+                scene_inputs.append({"gorsel_anahtar": primary, "gorsel": secondary,
+                                     "ses": f"Sahne {scene_index} anlatımı."})
+
+            def fake_search(query, _key, adet=8):
+                return hits_by_query[query]
+
+            staged_counts = []
+
+            def fake_judge(_scene_text, candidates, attempts=None, **_kwargs):
+                staged_counts.append(len(candidates))
+                for candidate in candidates:
+                    candidate["_score_origin"] = "live_gemini_vision"
+                if isinstance(attempts, list):
+                    attempts.append({"provider": "gemini", "model": gorsel_uret.SEMANTIC_MODEL,
+                                     "images": len(candidates), "image_limit": None,
+                                     "ok": True, "scored": len(candidates)})
+                return [0.9] * len(candidates)
+
+            def fake_download(_url, path):
+                path.write_bytes(source.read_bytes())
+
+            with mock.patch.dict(os.environ, {"MOTOR_VISUAL_QA_PASSED": "1", "PEXELS_API_KEY": "fixture",
+                                              "PIXABAY_API_KEY": "fixture"}):
+                with mock.patch.object(gorsel_uret, "pexels_ara", side_effect=fake_search), \
+                     mock.patch.object(gorsel_uret, "pixabay_ara", side_effect=fake_search), \
+                     mock.patch.object(gorsel_uret, "_visual_text_scores", side_effect=fake_judge) as judge, \
+                     mock.patch.object(gorsel_uret, "_indir", side_effect=fake_download):
+                    selected = gorsel_uret.sahneler_icin_gorseller(scene_inputs, root / "out")
+                    report = __import__("json").loads(
+                        (root / "out" / "gorsel_secim_raporu.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(len(selected), 7)
+        self.assertEqual(judge.call_count, 7)
+        # Tek çağrıya giren aday sayısı sahne bütçesini aşmaz.
+        self.assertTrue(staged_counts)
+        self.assertLessEqual(max(staged_counts), gorsel_uret.MAX_VISION_CANDIDATES_PER_SCENE)
+        # Her sahne kendi Vision denemesini rapora yazar (sağlayıcı/model/durum).
+        self.assertEqual(len(report["scenes"]), 7)
+        for scene_report in report["scenes"]:
+            attempts = scene_report["vision"]
+            self.assertEqual(len(attempts), 1)
+            self.assertEqual(attempts[0]["provider"], "gemini")
+            self.assertTrue(attempts[0]["ok"])
+            self.assertEqual(attempts[0]["scored"], attempts[0]["images"])
+            # Tek çağrıdan çıkan skor seçime yetmeli (fail-closed değil, gerçek kazanım).
+            self.assertIsNotNone(scene_report["selected"])
+            self.assertEqual(scene_report["selected"]["score_origin"], "live_gemini_vision")
+
+    def test_groq_vision_request_never_exceeds_three_images(self):
+        """Groq isteği başına en fazla 3 görsel gönderilir (kod içinde uygulanır)."""
+        import io
+        import json
+
+        candidates = [{"preview_url": f"https://images.example.test/{i}.jpg"} for i in range(6)]
+        bodies = []
+
+        def fake_urlopen(request, timeout=None):  # noqa: ARG001
+            bodies.append(json.loads(request.data.decode("utf-8")))
+            payload = {"choices": [{"message": {"content": "{\"scores\":[0.7,0.8,0.9]}"}}]}
+            return io.BytesIO(json.dumps(payload).encode("utf-8"))
+
+        attempts = []
+        env = dict(self.VISION_ENV)
+        env["GEMINI_API_KEY"] = ""
+        env["OPENROUTER_API_KEY"] = ""
+        with mock.patch.dict(os.environ, env), \
+             mock.patch.object(gorsel_uret, "_indir", side_effect=self._fake_download), \
+             mock.patch("urllib.request.urlopen", side_effect=fake_urlopen) as call:
+            scores = gorsel_uret._visual_text_scores("A pressure gauge.", candidates, attempts=attempts)
+
+        self.assertEqual(call.call_count, 1)
+        self.assertEqual(len(bodies), 1)
+        body = bodies[0]
+        self.assertEqual(body["model"], gorsel_uret.DEFAULT_GROQ_VISION_MODEL)
+        self.assertEqual(body["response_format"], {"type": "json_object"})
+        image_parts = [part for message in body["messages"] for part in message["content"]
+                       if part.get("type") == "image_url"]
+        self.assertEqual(len(image_parts), 3)
+        self.assertLessEqual(len(image_parts), gorsel_uret.GROQ_VISION_IMAGE_LIMIT)
+        # Groq yalnızca ilk 3 adayı puanlar; kalan adaylar fail-closed None kalır.
+        self.assertEqual(scores, [0.7, 0.8, 0.9, None, None, None])
+        self.assertEqual(attempts[0]["provider"], "groq")
+        self.assertEqual(attempts[0]["images"], 6)
+        self.assertEqual(attempts[0]["image_limit"], gorsel_uret.GROQ_VISION_IMAGE_LIMIT)
+        self.assertEqual(attempts[0]["scored"], 3)
+
     def test_scene_own_query_always_precedes_shorter_fallbacks(self):
         adaylar = gorsel_uret._sorgu_adaylari(
             {"gorsel": "retina cell microscope", "gorsel_anahtar": "retina cell microscope"},
@@ -194,11 +361,17 @@ class PexelsGorselPipelineTests(unittest.TestCase):
                 kaynak_dosya = white_jpg if "white" in url else clean_jpg
                 yol.write_bytes(kaynak_dosya.read_bytes())
 
+            def sahte_judge(_scene_text, adaylar, **_kwargs):
+                # Fail-closed kapısı gerçek Vision kökeni ister; mock da kökeni bildirmeli.
+                for aday in adaylar:
+                    aday["_score_origin"] = "live_gemini_vision"
+                return [0.66, 0.84]
+
             with mock.patch.dict(os.environ, {"PEXELS_API_KEY": "test_pexels", "PIXABAY_API_KEY": "test_pixabay",
                                               "MOTOR_VISUAL_QA_PASSED": "1"}):
                 with mock.patch.object(gorsel_uret, "pexels_ara", return_value=sahte_pexels) as m_pex, \
-                     mock.patch.object(gorsel_uret, "pixabay_ara") as m_pix, \
-                     mock.patch.object(gorsel_uret, "_visual_text_scores", return_value=[0.66, 0.84]), \
+                     mock.patch.object(gorsel_uret, "pixabay_ara", return_value=[]) as m_pix, \
+                     mock.patch.object(gorsel_uret, "_visual_text_scores", side_effect=sahte_judge), \
                      mock.patch.object(gorsel_uret, "_indir", side_effect=sahte_indir):
                     cikti = gorsel_uret.sahneler_icin_gorseller(
                         [{"gorsel": "human hand", "gorsel_anahtar": "human hand", "ses": "Test"}],
@@ -206,8 +379,10 @@ class PexelsGorselPipelineTests(unittest.TestCase):
                     )
                     self.assertEqual(len(cikti), 1)
                     self.assertTrue(cikti[0].exists())
+                    # Puanlama sahne başına tek çağrıda toplanır; tüm stok sağlayıcıları
+                    # aynı oturumda taranır (Pixabay dahil).
                     m_pex.assert_called()
-                    m_pix.assert_not_called()
+                    m_pix.assert_called()
 
 
     def test_fixed_semantic_regressions_reject_mismatches_and_accept_gauge(self):
@@ -252,10 +427,13 @@ class PexelsGorselPipelineTests(unittest.TestCase):
                 }]
             def fake_search(query, key, adet=8):
                 return hits[query]
-            def fake_judge(scene_text, candidates):
+            def fake_judge(scene_text, candidates, **_kwargs):
                 matched_scene = next((scene for scene in score_by_scene if scene in scene_text), None)
                 if matched_scene is None:
                     raise AssertionError(f"Scene text did not include any fixture narration: {scene_text!r}")
+                # Fail-closed kapısı gerçek Vision kökeni ister; mock da kökeni bildirmeli.
+                for candidate in candidates:
+                    candidate["_score_origin"] = "live_gemini_vision"
                 return [score_by_scene[matched_scene]] * len(candidates)
             def fake_download(url, path):
                 path.write_bytes(source.read_bytes())
@@ -268,7 +446,17 @@ class PexelsGorselPipelineTests(unittest.TestCase):
                     selected = gorsel_uret.sahneler_icin_gorseller(scene_inputs, root / "out")
             self.assertEqual(selected[:5], [None] * 5)
             self.assertIsNotNone(selected[5])
-            self.assertEqual(judge.call_count, 6)
+            # Sahne başına en fazla TEK toplu Vision çağrısı (kota üst sınırı).
+            self.assertLessEqual(judge.call_count, len(scene_inputs))
+            # Yerel meta veri filresine takılan aday, çağrı bütçesini boşa harcamaz.
+            report = __import__("json").loads(
+                (root / "out" / "gorsel_secim_raporu.json").read_text(encoding="utf-8"))
+            scene_two = report["scenes"][1]
+            self.assertEqual(scene_two["selected"], None)
+            self.assertEqual(
+                scene_two["queries"][0]["provider_results"][0]["candidates"][0]["rejection_reason"],
+                "provider_metadata_or_photo_quality_filter",
+            )
 
     def test_no_scene_specific_query_produces_plain_scene_and_archived_json(self):
         with tempfile.TemporaryDirectory() as td, mock.patch.dict(os.environ, {"MOTOR_VISUAL_QA_PASSED": "1"}):
@@ -308,9 +496,14 @@ class PexelsGorselPipelineTests(unittest.TestCase):
             }
             def fake_download(url, path):
                 path.write_bytes(source.read_bytes())
+            def fake_judge(_scene_text, candidates, **_kwargs):
+                # Fail-closed kapı yalnızca canlı Vision kökenini kabul eder.
+                for candidate in candidates:
+                    candidate["_score_origin"] = "live_gemini_vision"
+                return [0.79] * len(candidates)
             with mock.patch.dict(os.environ, {"MOTOR_VISUAL_QA_PASSED": "1", "PEXELS_API_KEY": "test"}):
                 with mock.patch.object(gorsel_uret, "pexels_ara", return_value=[hit]), \
-                     mock.patch.object(gorsel_uret, "_visual_text_scores", return_value=[0.79]) as judge, \
+                     mock.patch.object(gorsel_uret, "_visual_text_scores", side_effect=fake_judge) as judge, \
                      mock.patch.object(gorsel_uret, "_indir", side_effect=fake_download):
                     selected = gorsel_uret.sahneler_icin_gorseller(
                         [{"gorsel": "pressure gauge", "ses": "A manometer measures pressure."}], root / "out")

@@ -39,6 +39,23 @@ SEMANTIC_MODEL = "gemini-3.8-flash"
 MAX_CANDIDATES_PER_QUERY = 8
 VISUAL_QA_ENV = "MOTOR_VISUAL_QA_PASSED"
 
+# --- Vision hakem zinciri: Gemini -> Groq -> OpenRouter -------------------------
+# Free-tier kotası üretimdeki çağrı sayısını doğrudan sınırlar (Gemini: 20 istek/gün),
+# bu yüzden sahne başına TEK toplu Vision çağrısı yapılır ve sağlayıcı hatalarında
+# aynı istek tekrarlanmadan doğrudan sonraki sağlayıcıya geçilir.
+# Modeller yalnızca ücretsiz/görsel destekli seçeneklerdir; ücretli otomatik geçiş YOK.
+DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b"                   # Groq'un tek pratik vision modeli
+DEFAULT_OPENROUTER_VISION_MODEL = "google/gemma-4-31b-it:free"   # input_modalities: image+text
+GROQ_VISION_IMAGE_LIMIT = 3                                      # Groq: istek başına en fazla 3 görsel
+MAX_VISION_CANDIDATES_PER_SCENE = 12                             # tek çağrıya giren aday üst sınırı
+VISION_CANDIDATES_PER_GROUP = 2                                  # (sorgu, sağlayıcı) grubundan sahnelenen aday
+LIVE_VISION_ORIGINS = ("live_gemini_vision", "live_groq_qwen3.8_vision", "live_openrouter_vision")
+VISION_ORIGIN_TOKENS = {
+    "gemini": "live_gemini_vision",
+    "groq": "live_groq_qwen3.8_vision",
+    "openrouter": "live_openrouter_vision",
+}
+
 
 def semantic_score_passes(score: float | None) -> bool:
     """Tek fail-closed eşik: yok/bozuk skor veya alt eşik, görsel seçimini engeller."""
@@ -166,9 +183,9 @@ def _kelimeler(metin: str, sus_at: bool = True) -> set[str]:
 
 
 def _record_score_passes(record: dict) -> bool:
-    """Only scores from an actual live Gemini or Groq vision judge can pass."""
+    """Only scores from a live vision judge (Gemini / Groq / OpenRouter) can pass."""
     return (
-        record.get("score_origin") in ("live_gemini_vision", "live_groq_qwen3.8_vision")
+        record.get("score_origin") in LIVE_VISION_ORIGINS
         and semantic_score_passes(record.get("semantic_similarity"))
     )
 
@@ -599,55 +616,176 @@ def _ai_gorsel_uret(provider: str, scene: dict, scene_index: int, klasor: Path) 
     }
 
 
-def _groq_visual_fallback(scene_text: str, parts: list[dict], valid_indices: list[int], candidate_count: int) -> tuple[list[float | None], str | None]:
-    """Gemini kotası/hatasında Groq Qwen Vision ile en fazla üç adayı doğrular."""
-    key = (os.getenv("GROQ_API_KEY") or "").strip()
-    scores: list[float | None] = [None] * candidate_count
-    if not key:
-        return scores, "groq_key_missing"
-    image_parts = [part["inline_data"]["data"] for part in parts if isinstance(part, dict) and isinstance(part.get("inline_data"), dict) and part["inline_data"].get("data")]
-    if not image_parts or not valid_indices:
-        return scores, "groq_no_images"
-    batch_indices = valid_indices[:3]
-    content = [{"type": "text", "text": "Sahne: " + scene_text + "\nHer fotoğrafı iki zorunlu koşula göre puanla: (1) anlatılan somut nesne/eylem/mekan doğru mu, (2) sahne gerçek ve ayrıntılı bir ortamda mı geçiyor? Düz renk fon, boş duvar, stüdyo fonu, pürüzsüz gradyan, izole nesne/kes-yapıştır görünümü veya bağlamsız boş arka plan varsa puan 0.30'u GEÇEMEZ. Fotoğrafta belirgin ön plan-orta plan-arka plan derinliği ve konumu anlatan çevresel ayrıntılar bulunmalı. Sadece sinematik renk veya genel atmosfer yeterli değildir. 0 ilgisiz/boş fon, 0.5 kısmi, 1 doğru sahne + zengin gerçek mekan. Sadece JSON döndür: {\"scores\":[0.0,0.0,0.0]}. Sıra görsellerle aynı olmalı."}]
-    for encoded in image_parts[:len(batch_indices)]:
-        content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + encoded}})
-    request_body = {"model": "qwen/qwen3.8-27b", "messages": [{"role": "user", "content": content}], "temperature": 0, "max_completion_tokens": 256, "response_format": {"type": "json_object"}}
-    req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps(request_body).encode("utf-8"), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
+def _scores_from_json(payload: object, indices: list[int]) -> dict[int, float]:
+    """Yanıt gövdesinden {aday indeksi: skor} üretir (kod bloğu/ekstra metin toleranslı)."""
+    data = payload
+    if isinstance(data, (bytes, bytearray)):
+        data = data.decode("utf-8", errors="replace")
+    if isinstance(data, str):
+        text = data.strip()
+        if text.startswith("```"):
+            text = re.sub(r"^```[A-Za-z]*\s*|\s*```$", "", text).strip()
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            found = re.search(r"\{.*\}", text, re.S)
+            if not found:
+                raise ValueError("invalid_score_json")
+            data = json.loads(found.group(0))
+    raw = data.get("scores") if isinstance(data, dict) else data
+    if not isinstance(raw, list) or len(raw) != len(indices):
+        raise ValueError("invalid_score_payload")
+    scored: dict[int, float] = {}
+    for index, value in zip(indices, raw):
+        try:
+            score = float(value)
+        except (TypeError, ValueError):
+            continue
+        if np.isfinite(score) and 0.0 <= score <= 1.0:
+            scored[index] = score
+    return scored
+
+
+def _redact_secrets(text: str) -> str:
+    """Teşhis metninde hiçbir API anahtarı/secret asla görünmesin."""
+    for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY",
+                 "CLOUDFLARE_API_TOKEN", "POLLINATIONS_API_KEY", "PEXELS_API_KEY", "PIXABAY_API_KEY"):
+        value = (os.getenv(name) or "").strip()
+        if value and value in text:
+            text = text.replace(value, "[redacted]")
+    return text
+
+
+def _vision_error_detail(exc: Exception) -> dict:
+    """Sağlayıcı hatasını güvenli teşhis kaydına çevirir (HTTP durumu + kota metni)."""
+    if not isinstance(exc, urllib.error.HTTPError):
+        return {"error": type(exc).__name__}
+    detail: dict = {"http_status": int(exc.code)}
     try:
-        with urllib.request.urlopen(req, timeout=90) as response:
-            answer = json.load(response)["choices"][0]["message"]["content"]
-        parsed = json.loads(answer)
-        raw = parsed.get("scores") if isinstance(parsed, dict) else None
-        if not isinstance(raw, list) or len(raw) != len(batch_indices):
-            return scores, "groq_invalid_score_payload"
-        for index, value in zip(batch_indices, raw):
-            try:
-                score = float(value)
-            except (TypeError, ValueError):
-                continue
-            if np.isfinite(score) and 0.0 <= score <= 1.0:
-                scores[index] = score
-        return scores, None
-    except urllib.error.HTTPError as exc:
-        return scores, "groq_http_" + str(exc.code)
-    except Exception as exc:
-        return scores, "groq_" + type(exc).__name__
+        error_data = json.loads(exc.read().decode("utf-8", errors="replace"))
+        api_error = error_data.get("error") or {}
+        if api_error.get("status"):
+            detail["status"] = api_error.get("status")
+        message = _redact_secrets(str(api_error.get("message") or ""))
+        if message:
+            detail["message"] = message[:700]
+        safe_details = []
+        for item in api_error.get("details") or []:
+            kind = str(item.get("@type") or "")
+            if "QuotaFailure" in kind:
+                violations = [{k: v[k] for k in
+                               ("quotaMetric", "quotaId", "quotaDimensions", "quotaValue", "subject", "description")
+                               if k in v} for v in item.get("violations") or []]
+                safe_details.append({"type": "QuotaFailure", "violations": violations})
+            elif "ErrorInfo" in kind:
+                metadata = item.get("metadata") or {}
+                allow = ("consumer", "service", "method", "reason", "quota_metric", "quota_limit",
+                         "quota_location", "quota_unit", "quota_value", "model")
+                safe_details.append({"type": "ErrorInfo", "reason": item.get("reason"),
+                                     "metadata": {k: metadata[k] for k in allow if k in metadata}})
+        if safe_details:
+            detail["details"] = safe_details
+    except Exception:  # noqa: BLE001 — teşhis best-effort; üretim akışını etkilemez
+        pass
+    return detail
 
 
-def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float | None]:
-    """Gemini Vision ile gerçek aday piksellerini sahne cümlesine göre 0..1 puanlar.
+def _gemini_vision_scores(prompt: str, images: list[dict], model: str, key: str) -> dict[int, float]:
+    """Gemini generateContent ile tüm adayları TEK istekte puanlar.
 
-    Bu puan CLIP cosine benzeri otomatik bir görsel-metin uygunluk puanıdır; hata halinde
-    None döner ve fail-closed davranılır (aday görsel seçilmez).
+    429/503 (kota/kapasite) hatalarında aynı istek tekrarlanmaz; hata zincire
+    yükseltilir ve doğrudan sonraki sağlayıcı denenir. Yalnızca zaman aşımı
+    (TimeoutError) sınırlı biçimde yeniden denenir.
     """
-    key = (os.getenv("GEMINI_API_KEY") or "").strip()
-    if not key:
-        return [None] * len(candidates)
+    parts: list[dict] = [{"text": prompt}]
+    for position, image in enumerate(images, start=1):
+        parts.append({"text": f"Aday fotoğraf {position}:"})
+        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": image["b64"]}})
+    body = {"contents": [{"parts": parts}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    request = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"})
+    indices = [image["index"] for image in images]
+    timeouts = 0
+    while True:
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                answer = json.load(response)["candidates"][0]["content"]["parts"][0]["text"]
+            break
+        except urllib.error.HTTPError:
+            # Kota (429) / kapasite (503) / yetki (403) → retry YOK, sonraki sağlayıcı.
+            raise
+        except TimeoutError:
+            timeouts += 1
+            if timeouts >= 3:
+                raise
+            time.sleep(min(float(2 ** timeouts), 15.0))
+    return _scores_from_json(answer, indices)
+
+
+def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str, key: str,
+                          *, image_limit: int | None = None, json_mode: bool = False) -> dict[int, float]:
+    """OpenAI-uyumlu Vision uçlarını (Groq, OpenRouter) tek istekte puanlar."""
+    batch = images if image_limit is None else images[:image_limit]
+    content: list[dict] = [{"type": "text", "text": prompt}]
+    for image in batch:
+        content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + image["b64"]}})
+    body: dict = {"model": model, "messages": [{"role": "user", "content": content}],
+                  "temperature": 0, "max_completion_tokens": 512}
+    if json_mode:
+        body["response_format"] = {"type": "json_object"}
+    request = urllib.request.Request(
+        url, data=json.dumps(body).encode("utf-8"),
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(request, timeout=90) as response:
+        answer = json.load(response)["choices"][0]["message"]["content"]
+    return _scores_from_json(answer, [image["index"] for image in batch])
+
+
+def _vision_chain() -> list[tuple[str, str, object]]:
+    """Kurulu sağlayıcılar: Gemini -> Groq -> OpenRouter.
+
+    Yalnızca ücretsiz/görsel destekli model adları kullanılır; ücretli modele
+    otomatik geçiş yapılmaz.
+    """
+    chain: list[tuple[str, str, object]] = []
+    gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if gemini_key:
+        model = (os.getenv("GEMINI_VISION_MODEL") or "").strip() or SEMANTIC_MODEL
+        chain.append(("gemini", model,
+                      lambda p, i, m=model, k=gemini_key: _gemini_vision_scores(p, i, m, k)))
+    groq_key = (os.getenv("GROQ_API_KEY") or "").strip()
+    if groq_key:
+        model = (os.getenv("GROQ_VISION_MODEL") or "").strip() or DEFAULT_GROQ_VISION_MODEL
+        chain.append(("groq", model,
+                      lambda p, i, m=model, k=groq_key: _openai_vision_scores(
+                          p, i, m, "https://api.groq.com/openai/v1/chat/completions", k,
+                          image_limit=GROQ_VISION_IMAGE_LIMIT, json_mode=True)))
+    openrouter_key = (os.getenv("OPENROUTER_API_KEY") or "").strip()
+    if openrouter_key:
+        model = (os.getenv("OPENROUTER_VISION_MODEL") or "").strip() or DEFAULT_OPENROUTER_VISION_MODEL
+        chain.append(("openrouter", model,
+                      lambda p, i, m=model, k=openrouter_key: _openai_vision_scores(
+                          p, i, m, "https://openrouter.ai/api/v1/chat/completions", k)))
+    return chain
+
+
+def _visual_text_scores(scene_text: str, candidates: list[dict],
+                        attempts: list[dict] | None = None) -> list[float | None]:
+    """Aday piksellerini sahne metnine göre Gemini -> Groq -> OpenRouter zinciriyle puanlar.
+
+    Sahne başına TEK toplu çağrı yapılır. Bir sağlayıcı 429/403/404/503 döndürürse aynı
+    istek tekrarlanmadan sonraki sağlayıcı denenir. Hiçbir sağlayıcı puan üretemezse tüm
+    skorlar None kalır ve fail-closed davranışıyla hiçbir görsel seçilmez.
+
+    ``attempts`` verilirse her denemenin sağlayıcı/model/HTTP durumu/skorlanan aday sayısı
+    kayda eklenir; API anahtarları hiçbir yere yazılmaz.
+    """
     if not candidates:
         return []
-
-    parts: list[dict] = [{"text": (
+    prompt = (
         "Sahne metni: " + scene_text + "\n"
         "Her numaralı fotoğrafı iki zorunlu koşula göre puanla: sahnedeki somut nesne/eylem doğru olmalı VE sahne gerçek, ayrıntılı bir mekanda geçmeli. "
         "Düz renk fon, boş duvar, stüdyo/seamless fon, pürüzsüz gradyan, izole nesne, kes-yapıştır veya bağlamsız boş arka plan varsa puan 0.30'u GEÇEMEZ. "
@@ -655,8 +793,9 @@ def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float |
         "Renk, sinematik görünüm veya yalnızca genel bilim havası alaka değildir. "
         "0 = yanlış sahne veya düz/boş fon, 0.5 = kısmi, 1 = doğru eylem + zengin ve derin gerçek mekan. "
         "Sadece geçerli JSON döndür: {\"scores\":[0.0, ...]} ; sıra görsellerin numarasıyla aynı ve her puan 0 ile 1 arasında olsun."
-    )}]
-    valid_indices: list[int] = []
+    )
+
+    images: list[dict] = []
     with tempfile.TemporaryDirectory(prefix="visual-fit-", dir=workspace_temp_dir()) as td:
         for i, hit in enumerate(candidates):
             local_path = str(hit.get("local_path") or "")
@@ -674,104 +813,55 @@ def _visual_text_scores(scene_text: str, candidates: list[dict]) -> list[float |
                     im.thumbnail((384, 384), Image.Resampling.LANCZOS)
                     buf = io.BytesIO()
                     im.save(buf, format="JPEG", quality=78, optimize=True)
-                parts.append({"text": f"Aday fotoğraf {i + 1}:"})
-                parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode("ascii")}})
-                valid_indices.append(i)
+                images.append({"index": i, "b64": base64.b64encode(buf.getvalue()).decode("ascii")})
             except Exception as exc:  # noqa: BLE001
                 hit["_vision_error"] = f"image_fetch:{type(exc).__name__}"
-        if not valid_indices:
+        if not images:
             return [None] * len(candidates)
 
-        body = {"contents": [{"parts": parts}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
-        req = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{SEMANTIC_MODEL}:generateContent?key={key}",
-            data=json.dumps(body).encode("utf-8"),
-            headers={"Content-Type": "application/json"})
-        try:
-            response = None
-            for attempt in range(3):
-                try:
-                    response = urllib.request.urlopen(req, timeout=90)
-                    break
-                except urllib.error.HTTPError as http_error:
-                    if http_error.code not in (429, 503) or attempt == 2:
-                        raise
-                    try:
-                        retry_after = float(http_error.headers.get("Retry-After", 2 ** (attempt + 1)))
-                    except (TypeError, ValueError):
-                        retry_after = float(2 ** (attempt + 1))
-                    time.sleep(min(max(retry_after, 1.0), 15.0))
-                except TimeoutError:
-                    if attempt == 2:
-                        raise
-                    # A timed-out scoring request has no publishing side effect; retry is bounded
-                    # to the same three-attempt ceiling already used for HTTP 429/503.
-                    time.sleep(min(float(2 ** (attempt + 1)), 15.0))
-            if response is None:
-                raise RuntimeError("Gemini Vision retry loop ended without a response")
-            with response:
-                answer = json.load(response)["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = json.loads(answer)
-            raw = parsed.get("scores") if isinstance(parsed, dict) else None
-            if not isinstance(raw, list) or len(raw) != len(valid_indices):
-                raise ValueError("Gemini Vision returned an invalid score payload")
-            scores: list[float | None] = [None] * len(candidates)
-            for i, val in zip(valid_indices, raw):
-                try:
-                    score = float(val)
-                except (TypeError, ValueError):
-                    candidates[i]["_vision_error"] = "invalid_live_vision_score"
-                    continue
-                if np.isfinite(score) and 0.0 <= score <= 1.0:
-                    scores[i] = score
-                else:
-                    candidates[i]["_vision_error"] = "invalid_live_vision_score"
-            return scores
-        except Exception as exc:  # noqa: BLE001 — fail closed
-            # Keep only safe quota metadata; never log the request URL or API key.
-            if isinstance(exc, urllib.error.HTTPError):
-                safe_error = {"http_status": int(exc.code)}
-                try:
-                    error_data = json.loads(exc.read().decode("utf-8", errors="replace"))
-                    api_error = error_data.get("error") or {}
-                    safe_error["status"] = api_error.get("status")
-                    message = str(api_error.get("message") or "").replace(key, "[redacted]")
-                    safe_error["message"] = message[:700]
-                    safe_details = []
-                    for detail in api_error.get("details") or []:
-                        kind = str(detail.get("@type") or "")
-                        if "QuotaFailure" in kind:
-                            violations = []
-                            for violation in detail.get("violations") or []:
-                                violations.append({k: violation[k] for k in
-                                    ("quotaMetric", "quotaId", "quotaDimensions", "quotaValue", "subject", "description")
-                                    if k in violation})
-                            safe_details.append({"type": "QuotaFailure", "violations": violations})
-                        elif "ErrorInfo" in kind:
-                            metadata = detail.get("metadata") or {}
-                            allow = ("consumer", "service", "method", "reason", "quota_metric", "quota_limit",
-                                     "quota_location", "quota_unit", "quota_value", "model")
-                            safe_details.append({"type": "ErrorInfo", "reason": detail.get("reason"),
-                                                 "metadata": {k: metadata[k] for k in allow if k in metadata}})
-                    if safe_details:
-                        safe_error["details"] = safe_details
-                except Exception:
-                    pass
-                summary = json.dumps(safe_error, ensure_ascii=False, separators=(",", ":"))[:1800]
-            else:
-                summary = type(exc).__name__
-            fallback_scores, fallback_error = _groq_visual_fallback(scene_text, parts, valid_indices, len(candidates))
-            if any(score is not None for score in fallback_scores):
-                for hit, score in zip(candidates, fallback_scores):
-                    if score is not None:
-                        hit["_vision_provider"] = "groq_qwen3.8_vision"
-                    else:
-                        hit["_vision_error"] = f"gemini:{summary};groq:{fallback_error or 'not_scored'}"
-                return fallback_scores
-            for hit in candidates:
-                hit["_vision_error"] = f"gemini:{summary};groq:{fallback_error or 'no_score'}"
-            return fallback_scores
+        log: list[dict] = []
+        scores: list[float | None] = [None] * len(candidates)
+        winner: str | None = None
+        for name, model, runner in _vision_chain():
+            entry: dict = {"provider": name, "model": model, "images": len(images),
+                           "image_limit": GROQ_VISION_IMAGE_LIMIT if name == "groq" else None,
+                           "ok": False, "scored": 0}
+            try:
+                by_index = runner(prompt, images)
+            except Exception as exc:  # noqa: BLE001 — fail closed, sıradaki sağlayıcı denenir
+                entry.update(_vision_error_detail(exc))
+                by_index = {}
+            entry["scored"] = len(by_index)
+            entry["ok"] = bool(by_index)
+            log.append(entry)
+            if by_index:
+                winner = name
+                for index, score in by_index.items():
+                    scores[index] = score
+                break
+        if isinstance(attempts, list):
+            attempts.extend(log)
+
+        if not log:
+            print("  [vision] kurulu vision saglayicisi yok (fail-closed)")
+        else:
+            summary = " -> ".join(
+                f"{e['provider']}/{e['model']}="
+                + (f"OK {e['scored']}/{e['images']}" if e["ok"]
+                   else f"HTTP {e.get('http_status') or e.get('error') or 'no_score'}")
+                for e in log)
+            print(f"  [vision] {summary}")
+
+        chain_summary = ";".join(
+            f"{e['provider']}:{e.get('http_status') or e.get('error') or ('scored' if e['ok'] else 'no_score')}"
+            for e in log) or "no_vision_provider"
+        origin = VISION_ORIGIN_TOKENS.get(winner) if winner else None
+        for index, hit in enumerate(candidates):
+            if scores[index] is not None:
+                hit["_score_origin"] = origin
+            elif "_vision_error" not in hit:
+                hit["_vision_error"] = f"{chain_summary};not_scored"
+        return scores
 
 
 def _provider_page_url_ok(provider: str, url: str) -> bool:
@@ -821,6 +911,10 @@ def sahneler_icin_gorseller(
         "version": 1,
         "semantic_model": SEMANTIC_MODEL,
         "threshold": SEMANTIC_THRESHOLD,
+        # Sahne başına tek toplu çağrının izlenebilirliği: kurulu Vision zinciri.
+        "vision_chain": [{"provider": ad, "model": model,
+                          "image_limit": GROQ_VISION_IMAGE_LIMIT if ad == "groq" else None}
+                         for ad, model, _runner in _vision_chain()],
         "provider_order": (["cloudflare"] if os.getenv("CLOUDFLARE_ACCOUNT_ID") and os.getenv("CLOUDFLARE_API_TOKEN") else []) + (["pollinations"] if os.getenv("POLLINATIONS_API_KEY") else []) + [p[0] for p in providers],
         "scenes": [],
     }
@@ -841,8 +935,12 @@ def sahneler_icin_gorseller(
         selected_query = ""
         selected_provider = ""
 
-        # AI görsel üretimi önce denenir; üretilen her görsel aynı canlı Gemini Vision
-        # ve piksel kalite kapısından geçmek zorundadır. Başarısızsa sonraki sağlayıcı denenir.
+        # --- Faz 1: AI aday toplama (puanlama YOK) ----------------------------
+        # AI görsel üretimi önce denenir; üretilen her görsel aynı canlı Vision
+        # ve piksel kalite kapısından geçmek zorundadır. Puanlama Faz 4'te, sahne
+        # başına TEK toplu çağrıda yapılır.
+        ai_pool: list[dict] = []
+        stock_groups: list[tuple[str, str, list[dict]]] = []
         ai_provider_errors = []
         for ai_provider in ("cloudflare", "pollinations"):
             secret_present = (
@@ -856,52 +954,28 @@ def sahneler_icin_gorseller(
             try:
                 hit = _ai_gorsel_uret(ai_provider, scene, scene_index, klasor)
                 provider_log["returned_candidate_count"] = 1
-                scores = _visual_text_scores(scene_text, [hit])
-                vision_score = scores[0] if scores else None
                 record = {
                     "uid": hit["uid"], "provider": ai_provider,
                     "search_query": str(hit.get("tags") or ""),
                     "candidate_tags": str(hit.get("tags") or ""),
                     "heuristic_tag_score": 0.0,
-                    "semantic_similarity": None if vision_score is None else round(float(vision_score), 4),
-                    "score_origin": ("live_groq_qwen3.8_vision" if hit.get("_vision_provider") else "live_gemini_vision") if vision_score is not None else None,
+                    "semantic_similarity": None,
+                    "score_origin": None,
                     "image_url": "", "source_page_url": "",
                     "selected": False, "rejection_reason": None,
                 }
-                if vision_score is None:
-                    record["rejection_reason"] = hit.get("_vision_error") or "semantic_score_unavailable_fail_closed"
-                elif not semantic_score_passes(vision_score):
-                    record["rejection_reason"] = "semantic_similarity_below_threshold"
-                else:
-                    raw = Path(hit["local_path"])
-                    with Image.open(raw) as im:
-                        im.load()
-                        defective, reason = _ham_kusurlu_mu(im)
-                    if defective:
-                        record["rejection_reason"] = f"pixel_filter:{reason}"
-                    else:
-                        with Image.open(raw) as im:
-                            processed = sinematik_isle(dikey_kirp(im.convert("RGB")), tohum=20261100 + scene_index)
-                        brightness = average_image_brightness(processed)
-                        if brightness < MIN_AVG_BRIGHTNESS:
-                            record["rejection_reason"] = f"processed_dark_image:{brightness:.1f}/255"
-                        else:
-                            selected_path = klasor / f"sahne_{scene_index:02d}.png"
-                            processed.save(selected_path, format="PNG")
-                            record["average_brightness"] = round(brightness, 2)
-                            record["selected"] = True
-                            selected_hit, selected_query, selected_provider = hit, "AI image generation", ai_provider
-                            used.add(hit["uid"])
                 provider_log["candidates"].append(record)
+                ai_pool.append({"hit": hit, "record": record, "query": "AI image generation",
+                                "provider": ai_provider, "kind": "ai", "heuristic": 0.0})
             except Exception as exc:  # noqa: BLE001
                 provider_log["error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
                 ai_provider_errors.append(f"{ai_provider}:{type(exc).__name__}")
             scene_log["queries"].append(ai_query_log)
-            if selected_path:
-                break
 
-        for query in ([] if selected_path else queries):
+        # --- Faz 2: stok aday toplama (yalnızca YEREL filtreler, Vision yok) --
+        for query in queries:
             query_log = {"query": query, "provider_results": []}
+            scene_log["queries"].append(query_log)
             for provider, api_key, search_fn in providers:
                 provider_log = {"provider": provider, "returned_candidate_count": 0, "candidates": []}
                 query_log["provider_results"].append(provider_log)
@@ -913,84 +987,148 @@ def sahneler_icin_gorseller(
                     provider_log["error"] = f"{type(exc).__name__}: {exc}"
                     continue
                 provider_log["returned_candidate_count"] = len(hits)
-                try:
-                    scores = _visual_text_scores(scene_text, hits)
-                except Exception as exc:  # noqa: BLE001 — semantic failure must fail closed
-                    scores = [None] * len(hits)
-                    for hit in hits:
-                        hit["_vision_error"] = f"vision_judge:{type(exc).__name__}"
-                if len(scores) != len(hits):
-                    scores = [None] * len(hits)
-                scored = []
-                for hit, vision_score in zip(hits, scores):
-                    heuristic = float(_puanla(hit, query))
-                    score_origin = ("live_groq_qwen3.8_vision" if hit.get("_vision_provider") else "live_gemini_vision") if vision_score is not None else None
+                entries: list[dict] = []
+                for hit in hits:
                     record = {
-                        "uid": str(hit.get("uid") or f"{provider}:{hit.get('id','') }"),
+                        "uid": str(hit.get("uid") or f"{provider}:{hit.get('id', '')}"),
                         "provider": provider,
                         "search_query": query,
                         "candidate_tags": str(hit.get("tags") or ""),
-                        "heuristic_tag_score": round(heuristic, 3),
-                        "semantic_similarity": None if vision_score is None else round(float(vision_score), 4),
-                        "score_origin": score_origin,
+                        "heuristic_tag_score": round(float(_puanla(hit, query)), 3),
+                        "semantic_similarity": None,
+                        "score_origin": None,
                         "image_url": str(hit.get("indir_url") or hit.get("fullHDURL") or hit.get("largeImageURL") or ""),
                         "source_page_url": str(hit.get("source_page_url") or ""),
                         "selected": False,
                         "rejection_reason": None,
                     }
-                    is_duplicate = record["uid"] in used
-                    if is_duplicate:
+                    if record["uid"] in used:
                         record["rejection_reason"] = "duplicate_visual_already_used"
                     elif not _yeterince_uygun(hit, query, scene_text, gevsek=True):
                         record["rejection_reason"] = "provider_metadata_or_photo_quality_filter"
-                    elif score_origin is None:
-                        record["rejection_reason"] = str(hit.get("_vision_error") or "semantic_score_unavailable_fail_closed")
-                    elif not _record_score_passes(record):
-                        record["rejection_reason"] = "semantic_similarity_below_threshold"
-                    elif not record["image_url"] or not _provider_page_url_ok(provider, record["source_page_url"]):
-                        record["rejection_reason"] = "missing_or_invalid_provider_source_url"
-                    scored.append((hit, vision_score, record))
                     provider_log["candidates"].append(record)
+                    if record["rejection_reason"] is None:
+                        entries.append({"hit": hit, "record": record, "query": query,
+                                        "provider": provider, "kind": "stock",
+                                        "heuristic": record["heuristic_tag_score"]})
+                stock_groups.append((query, provider, entries))
 
-                eligible = [x for x in scored if _record_score_passes(x[2])
-                            and x[2]["rejection_reason"] is None]
-                eligible.sort(key=lambda x: (float(x[1]), x[2]["heuristic_tag_score"]), reverse=True)
-                for hit, score, record in eligible:
-                    uid = record["uid"]
-                    raw = klasor / f"ham_{scene_index:02d}.jpg"
-                    try:
-                        _indir(record["image_url"], raw)
-                        with Image.open(raw) as im:
-                            im.load()
-                            defective, reason = _ham_kusurlu_mu(im)
-                            if defective:
-                                record["rejection_reason"] = f"pixel_filter:{reason}"
-                                raw.unlink(missing_ok=True)
-                                continue
-                        with Image.open(raw) as im:
-                            processed = sinematik_isle(dikey_kirp(im.convert("RGB")), tohum=20261100 + scene_index)
-                        processed_brightness = average_image_brightness(processed)
-                        if processed_brightness < MIN_AVG_BRIGHTNESS:
-                            record["rejection_reason"] = f"processed_dark_image:{processed_brightness:.1f}/255"
+        stock_pool = [entry for _query, _provider, group in stock_groups for entry in group]
+
+        # --- Faz 3: sahneleme — tek Vision çağısına girecek adaylar -----------
+        staged: list[dict] = list(ai_pool)
+        staged_ids: set[int] = {id(entry) for entry in staged}
+        for _query, _provider, group in stock_groups:
+            for entry in group[:VISION_CANDIDATES_PER_GROUP]:
+                if len(staged) >= MAX_VISION_CANDIDATES_PER_SCENE:
+                    break
+                staged.append(entry)
+                staged_ids.add(id(entry))
+        if len(staged) < MAX_VISION_CANDIDATES_PER_SCENE:
+            rest = sorted((entry for entry in stock_pool if id(entry) not in staged_ids),
+                          key=lambda entry: entry["heuristic"], reverse=True)
+            for entry in rest[:MAX_VISION_CANDIDATES_PER_SCENE - len(staged)]:
+                staged.append(entry)
+                staged_ids.add(id(entry))
+        for entry in stock_pool:
+            if id(entry) not in staged_ids:
+                entry["record"]["rejection_reason"] = "not_staged_vision_batch_budget"
+
+        # --- Faz 4: SAHNE BAŞINA TEK Vision değerlendirmesi --------------------
+        vision_attempts: list[dict] = []
+        vision_scores: list[float | None] = []
+        if staged:
+            try:
+                vision_scores = _visual_text_scores(scene_text, [entry["hit"] for entry in staged],
+                                                   attempts=vision_attempts)
+            except Exception as exc:  # noqa: BLE001 — semantic failure must fail closed
+                vision_scores = [None] * len(staged)
+                for entry in staged:
+                    entry["hit"]["_vision_error"] = f"vision_judge:{type(exc).__name__}"
+                vision_attempts.append({"provider": "chain", "model": "", "images": 0, "image_limit": None,
+                                        "ok": False, "scored": 0, "error": type(exc).__name__})
+            if len(vision_scores) != len(staged):
+                vision_scores = [None] * len(staged)
+        scene_log["vision"] = vision_attempts
+        for entry, vision_score in zip(staged, vision_scores):
+            record = entry["record"]
+            record["semantic_similarity"] = None if vision_score is None else round(float(vision_score), 4)
+            record["score_origin"] = entry["hit"].get("_score_origin") if vision_score is not None else None
+            if vision_score is None:
+                record["rejection_reason"] = str(
+                    entry["hit"].get("_vision_error") or "semantic_score_unavailable_fail_closed")
+            elif not _record_score_passes(record):
+                record["rejection_reason"] = "semantic_similarity_below_threshold"
+            elif (entry["kind"] == "stock"
+                  and (not record["image_url"]
+                       or not _provider_page_url_ok(entry["provider"], record["source_page_url"]))):
+                record["rejection_reason"] = "missing_or_invalid_provider_source_url"
+
+        # --- Faz 5: seçim — AI öncelik (cloudflare -> pollinations), sonra stok
+        for entry in ai_pool:
+            if entry["record"]["rejection_reason"] is not None:
+                continue
+            hit = entry["hit"]
+            try:
+                with Image.open(Path(hit["local_path"])) as im:
+                    im.load()
+                    defective, reason = _ham_kusurlu_mu(im)
+                if defective:
+                    entry["record"]["rejection_reason"] = f"pixel_filter:{reason}"
+                    continue
+                with Image.open(Path(hit["local_path"])) as im:
+                    processed = sinematik_isle(dikey_kirp(im.convert("RGB")), tohum=20261100 + scene_index)
+                brightness = average_image_brightness(processed)
+                if brightness < MIN_AVG_BRIGHTNESS:
+                    entry["record"]["rejection_reason"] = f"processed_dark_image:{brightness:.1f}/255"
+                    continue
+                selected_path = klasor / f"sahne_{scene_index:02d}.png"
+                processed.save(selected_path, format="PNG")
+                entry["record"]["average_brightness"] = round(brightness, 2)
+                entry["record"]["selected"] = True
+                selected_hit, selected_query, selected_provider = hit, entry["query"], entry["provider"]
+                used.add(hit["uid"])
+                break
+            except Exception as exc:  # noqa: BLE001
+                entry["record"]["rejection_reason"] = f"download_or_pixel_error:{type(exc).__name__}"
+
+        if not selected_path:
+            eligible = [entry for entry in stock_pool
+                        if entry["record"]["rejection_reason"] is None
+                        and _record_score_passes(entry["record"])]
+            eligible.sort(key=lambda entry: (float(entry["record"]["semantic_similarity"] or 0.0),
+                                             entry["heuristic"]), reverse=True)
+            for entry in eligible:
+                record = entry["record"]
+                raw = klasor / f"ham_{scene_index:02d}.jpg"
+                try:
+                    _indir(record["image_url"], raw)
+                    with Image.open(raw) as im:
+                        im.load()
+                        defective, reason = _ham_kusurlu_mu(im)
+                        if defective:
+                            record["rejection_reason"] = f"pixel_filter:{reason}"
                             raw.unlink(missing_ok=True)
                             continue
-                        selected_path = klasor / f"sahne_{scene_index:02d}.png"
-                        processed.save(selected_path, format="PNG")
-                        record["average_brightness"] = round(processed_brightness, 2)
+                    with Image.open(raw) as im:
+                        processed = sinematik_isle(dikey_kirp(im.convert("RGB")), tohum=20261100 + scene_index)
+                    processed_brightness = average_image_brightness(processed)
+                    if processed_brightness < MIN_AVG_BRIGHTNESS:
+                        record["rejection_reason"] = f"processed_dark_image:{processed_brightness:.1f}/255"
                         raw.unlink(missing_ok=True)
-                        record["selected"] = True
-                        record["rejection_reason"] = None
-                        selected_hit, selected_query, selected_provider = hit, query, provider
-                        used.add(uid)
-                        break
-                    except Exception as exc:  # noqa: BLE001
-                        raw.unlink(missing_ok=True)
-                        record["rejection_reason"] = f"download_or_pixel_error:{type(exc).__name__}"
-                if selected_path:
+                        continue
+                    selected_path = klasor / f"sahne_{scene_index:02d}.png"
+                    processed.save(selected_path, format="PNG")
+                    record["average_brightness"] = round(processed_brightness, 2)
+                    raw.unlink(missing_ok=True)
+                    record["selected"] = True
+                    record["rejection_reason"] = None
+                    selected_hit, selected_query, selected_provider = entry["hit"], entry["query"], entry["provider"]
+                    used.add(record["uid"])
                     break
-            scene_log["queries"].append(query_log)
-            if selected_path:
-                break
+                except Exception as exc:  # noqa: BLE001
+                    raw.unlink(missing_ok=True)
+                    record["rejection_reason"] = f"download_or_pixel_error:{type(exc).__name__}"
 
         if selected_path and selected_hit:
             scene_log["selected"] = {
@@ -1013,7 +1151,8 @@ def sahneler_icin_gorseller(
             }
             scene_log["fallback"] = None
             display_score = scene_log["selected"]["semantic_similarity"]
-            print(f"  görsel {scene_index}: {selected_provider} / sorgu={selected_query!r} / Gemini Vision={display_score} / {scene_log['selected']['source_page_url']}")
+            origin_label = str(scene_log["selected"].get("score_origin") or "vision")
+            print(f"  görsel {scene_index}: {selected_provider} / sorgu={selected_query!r} / {origin_label}={display_score} / {scene_log['selected']['source_page_url']}")
         else:
             reason = "no_scene_specific_query" if not queries else "no_candidate_passed_semantic_threshold_or_pixel_checks"
             scene_log["fallback_reason"] = reason
