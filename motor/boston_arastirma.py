@@ -82,7 +82,7 @@ def wikipedia_research(topic):
 def plan_from_research(topic, source, *, allow_provider_calls=False):
     if not allow_provider_calls:
         raise ValueError('Dış model çağrısı için açık izin gerekli')
-    model=(os.getenv('BOSTON_OPENROUTER_MODEL') or 'meta-llama/llama-3.3-70b-instruct:free').strip()
+    model=(os.getenv('BOSTON_OPENROUTER_MODEL') or 'google/gemma-4-31b-it:free').strip()
     key=(os.getenv('OPENROUTER_API_KEY') or '').strip()
     if not model.endswith(':free') or not key:
         raise ValueError('Yalnız :free OpenRouter modeli ve API anahtarı kullanılabilir')
