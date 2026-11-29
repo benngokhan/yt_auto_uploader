@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29 16:34:39",
-  "generated_at_iso": "2026-11-29T16:34:39.006758+03:00",
+  "generated_at": "2026-11-30 00:50:36",
+  "generated_at_iso": "2026-11-30T00:50:36.274418+03:00",
   "folders": {
     "youtube_otomasyon": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
     "ceo": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
@@ -31,10 +31,10 @@
     "cover_fallback_generation": false
   },
   "queue_summary": {
-    "ready_shorts": 4,
+    "ready_shorts": 5,
     "ready_longs": 0,
-    "total_ready": 4,
-    "days_of_stock": 4,
+    "total_ready": 5,
+    "days_of_stock": 5,
     "next_short": "video_190.mp4",
     "next_short_title": "Bu Tanklar Gerçek Değildi! Şişme Tanklı Hayalet Ordu #shorts",
     "next_long": null,
@@ -91,6 +91,13 @@
         "mimeType": "video/mp4",
         "size": 16468577,
         "modifiedTime": "2026-11-27T01:07:57.459Z"
+      },
+      {
+        "id": "1jdBhz5p89YiVVUSyddfJi_T1Xcl6vdUo",
+        "name": "video_197.mp4",
+        "mimeType": "video/mp4",
+        "size": 17111931,
+        "modifiedTime": "2026-11-29T15:37:19.516Z"
       }
     ],
     "shorts_covers": [
@@ -142,6 +149,13 @@
         "mimeType": "image/jpeg",
         "size": 498000,
         "modifiedTime": "2026-11-27T00:15:22.657Z"
+      },
+      {
+        "id": "1IQHQefjmA7X_1IJ6EahNvRBs-Aw-aIex",
+        "name": "kapak_197.jpg",
+        "mimeType": "image/jpeg",
+        "size": 379812,
+        "modifiedTime": "2026-11-29T15:37:21.411Z"
       }
     ],
     "long_videos": [],
@@ -152,14 +166,14 @@
         "name": "Arşiv",
         "mimeType": "application/vnd.google-apps.folder",
         "size": 0,
-        "modifiedTime": "2026-11-26T23:31:35.779Z"
+        "modifiedTime": "2026-11-29T15:01:06.211Z"
       },
       {
         "id": "13skSKKlIo1-cBJhNxqFuWD3WyN9iV_IO",
         "name": "baslik.xlsx",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "size": 40502,
-        "modifiedTime": "2026-11-28T22:29:44.539Z"
+        "size": 40847,
+        "modifiedTime": "2026-11-29T15:37:23.406Z"
       },
       {
         "id": "1FLYFfGtwQIpCa-zj9lXTkBorNQ8OTpLw",
@@ -448,9 +462,9 @@
       "file_name": "video_194.mp4",
       "number": 194,
       "type": "short",
-      "status": "YÜKLENDİ",
-      "is_ready": false,
-      "is_published": true,
+      "status": "ASKIDA_GORSEL_DUZELTME",
+      "is_ready": true,
+      "is_published": false,
       "title": "Bir Ayı Gerçekten Asker Oldu: Voytek’in Hikâyesi #shorts",
       "description": "💬 Voytek’in yalnızca bir maskot değil, askerî kayıtlara da geçen bir ayı olduğunu biliyor muydun?\nBilgi kaynağı: https://www.iwm.org.uk/history/second-world-war/animals\n\nBir askeri birlikte, gerçekten bir ayı vardı. Üstelik onun da rütbesi ve hizmet numarası bulunuyordu. Adı Voytek’ti; İkinci Dünya Savaşı sırasında Polonyalı askerler onu yavruyken sahiplendi. İran’dan geçen birlikle birlikte büyüdü ve askerlerin maskotu oldu. Birlik İtalya’ya giderken, onlarla yolculuk edebilmesi için orduya kaydedildi. Rütbesi erdi; yani hikâye yalnızca sevimli bir lakaptan ibaret değildi. Imperial War Museums, Monte Cassino’da mühimmat taşımaya da yardım ettiğini aktarıyor. Mermi taşıyan ayı görüntüsü, daha sonra birliğin armasına girdi. Savaştan sonra askerlerle İskoçya’ya gitti ve Edinburgh Hayvanat Bahçesi’nde yaşadı. Bugün hatırlanan şey yalnızca bir ayı değil, savaşın ortasındaki sıra dışı bağ.\n\nGörseller: tarihsel arşiv/eser fotoğrafları, gerektiğinde güncel müze/anıt görüntüleri ve özgün bilgi grafikleri. Görsellerin bağlamı videoda etiketlenmiştir.\n\nKaynak: https://www.iwm.org.uk/history/second-world-war/animals\n\nGörsel kaynakları ve lisansları:\nS1: Wojtek the bear.jpg / Imperial War Museum / Public domain / https://commons.wikimedia.org/wiki/File:Wojtek_the_bear.jpg / \nS2: Wojtek, the soldier bear.jpg / Pouazity3 / CC0 / https://commons.wikimedia.org/wiki/File:Wojtek,_the_soldier_bear.jpg / http://creativecommons.org/publicdomain/zero/1.0/deed.en\nS3: Wojtek junto a Piotr Maćkwiak.jpg / Fabius66 / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Wojtek_junto_a_Piotr_Ma%C4%87kwiak.jpg / https://creativecommons.org/licenses/by-sa/4.0\nS4: Wojtek meet the new friend.jpg / Unknown authorUnknown author / Public domain / https://commons.wikimedia.org/wiki/File:Wojtek_meet_the_new_friend.jpg / \nS5: Polish 22 Transport Artillery Company watch as one of their comrades play wrestles with Wojtek their mascot bear during their service in the Middle East..jpg / Unknown authorUnknown author / Public domain / https://commons.wikimedia.org/wiki/File:Polish_22_Transport_Artillery_Company_watch_as_one_of_their_comrades_play_wrestles_with_Wojtek_their_mascot_bear_during_their_service_in_the_Middle_East..jpg / \nS6: Troops of the Polish 22 Transport Artillery Company watch as one of their comrades play wrestles with Wojtek their mascot bear.jpg / Unknown authorUnknown author / Public domain / https://commons.wikimedia.org/wiki/File:Troops_of_the_Polish_22_Transport_Artillery_Company_watch_as_one_of_their_comrades_play_wrestles_with_Wojtek_their_mascot_bear.jpg / \nS7: Wojtek Polish Bear plaque.jpg / Unknown authorUnknown author / Public domain / https://commons.wikimedia.org/wiki/File:Wojtek_Polish_Bear_plaque.jpg / \nS8: Wojtek memorial statue, West Princes Street Gardens, Edinburgh, Scotland, 28th May 2022.jpg / DsMaxwell / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Wojtek_memorial_statue,_West_Princes_Street_Gardens,_Edinburgh,_Scotland,_28th_May_2022.jpg / https://creativecommons.org/licenses/by-sa/4.0\nDüzenlemeler: ölçekleme, çerçeveleme, bulanık arka plan, renk ve kamera hareketi. CC BY-SA kaynaklardan uyarlanan görsel katkılar kaynak lisansıyla sunulur.\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #tarih #voytek",
       "tags": [
@@ -479,9 +493,9 @@
       "file_name": "video_195.mp4",
       "number": 195,
       "type": "short",
-      "status": "YÜKLENDİ",
-      "is_ready": false,
-      "is_published": true,
+      "status": "ASKIDA_GORSEL_DUZELTME",
+      "is_ready": true,
+      "is_published": false,
       "title": "İsveç Bir Sabah Yolun Diğer Tarafına Geçti! #shorts",
       "description": "💬 Bütün ülke aynı sabah trafik yönünü değiştirse sen ilk gün direksiyona geçer miydin?\nBilgi kaynağı: https://www.bbc.co.uk/sounds/play/p045wh07\n\nBir sabah, koca bir ülke yolun diğer tarafına geçti. Bu, bir sürücünün hatası değil; devletin hazırladığı bir plandı. Üç Eylül bin dokuz yüz altmış yediye kadar İsveç’te trafik soldan akıyordu. Ancak komşularıyla uyum ve trafik düzeni için sağa geçme kararı alındı. Bu değişiklik, yalnızca direksiyonu başka yöne çevirmekten ibaret değildi. Yol işaretleri, kavşaklar, duraklar ve toplu taşıma önceden yeniden hazırlandı. Halka ne yapacağını anlatmak için ülke çapında büyük bir bilgilendirme yürütüldü. O sabah, izin verilen araçlar kontrollü biçimde yolun sağ tarafına alındı. Saat beşte yeni trafik düzeni başladı; yılların alışkanlığı bir gecede değişti. Fotoğraflardaki karmaşanın arkasında, aslında uzun bir hazırlık vardı.\n\nGörseller: tarihsel arşiv/eser fotoğrafları, gerektiğinde güncel müze/anıt görüntüleri ve özgün bilgi grafikleri. Görsellerin bağlamı videoda etiketlenmiştir.\n\nKaynak: https://www.bbc.co.uk/sounds/play/p045wh07\n\nGörsel kaynakları ve lisansları:\nS1: Kungsgatan 1967.jpg / Jan Collsiöö / Public domain / https://commons.wikimedia.org/wiki/File:Kungsgatan_1967.jpg / \nS2: Dagen H.svg / Umberto surbaze de la bildo de User:Anthony Ivanoff / Public domain / https://commons.wikimedia.org/wiki/File:Dagen_H.svg / \nS3: Dagen H Headlamp.jpg / Scheinwerfermann / CC BY-SA 3.0 / https://commons.wikimedia.org/wiki/File:Dagen_H_Headlamp.jpg / https://creativecommons.org/licenses/by-sa/3.0\nS5: Spårvagnar skrotas Stockholm 1967.jpg / Unknown authorUnknown author / Public domain / https://commons.wikimedia.org/wiki/File:Sp%C3%A5rvagnar_skrotas_Stockholm_1967.jpg / \nS6: Goteborg Volvo Museum 40.jpg / Andrzej Otrębski / CC BY-SA 3.0 / https://commons.wikimedia.org/wiki/File:Goteborg_Volvo_Museum_40.jpg / https://creativecommons.org/licenses/by-sa/3.0\nS7: Dagen H Högertrafik 3 september 1967.jpg / ingen uppgift / Public domain / https://commons.wikimedia.org/wiki/File:Dagen_H_H%C3%B6gertrafik_3_september_1967.jpg / \nDüzenlemeler: ölçekleme, çerçeveleme, bulanık arka plan, renk ve kamera hareketi. CC BY-SA kaynaklardan uyarlanan görsel katkılar kaynak lisansıyla sunulur.\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #isveç #tarih",
       "tags": [
@@ -509,9 +523,9 @@
       "file_name": "video_196.mp4",
       "number": 196,
       "type": "short",
-      "status": "YÜKLENDİ",
-      "is_ready": false,
-      "is_published": true,
+      "status": "ASKIDA_GORSEL_DUZELTME",
+      "is_ready": true,
+      "is_published": false,
       "title": "Mona Lisa Çalındı ve İki Yıldan Uzun Süre Saklandı! #shorts",
       "description": "💬 Mona Lisa’nın iki yıldan uzun süre bir odada saklandığını daha önce duymuş muydun?\nBilgi kaynağı: https://boutique.louvre.fr/en/products/400621-mona-lisa/\n\nMona Lisa, bir zamanlar müzede değildi; çalınmıştı. Ve kayboluşu birkaç saat değil, iki yıldan uzun sürdü. Bin dokuz yüz on birde, Louvre’la bağlantılı İtalyan çalışan Vincenzo Peruggia tabloyu çaldı. Dünyanın en tanınmış yüzlerinden biri, bir anda ortadan kaybolmuştu. Ama tablo, uzak bir şatoda ya da gizli bir müzede değildi. Peruggia onu kendi odasında saklıyordu; aradan aylar, ardından yıllar geçti. Sonunda eseri Floransa’da bir sanat satıcısına sunmaya çalıştı. Satıcı yetkililere haber verdi ve kayıp tablo yeniden bulundu. Peruggia, eserin İtalya’ya ait olduğunu düşündüğünü söylüyordu; bu, hırsızlığı haklı çıkarmıyordu. Bugün kalabalıkların izlediği o portre, bir dönem dünyanın aradığı kayıp bir eserdi.\n\nGörseller: tarihsel arşiv/eser fotoğrafları, gerektiğinde güncel müze/anıt görüntüleri ve özgün bilgi grafikleri. Görsellerin bağlamı videoda etiketlenmiştir.\n\nKaynak: https://boutique.louvre.fr/en/products/400621-mona-lisa/\n\nGörsel kaynakları ve lisansları:\nS1: Empty wall afterMonaLisatheft1911 / Unknown; published CenturyMagazineFebruary1914 / Public domain / https://commons.wikimedia.org/wiki/File:Mona_Lisa_stolen-1911.jpg / https://commons.wikimedia.org/wiki/File:Mona_Lisa_stolen-1911.jpg\nS2: Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg / Leonardo da Vinci / Public domain / https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg / \nS3: Vincenzo Perugia.jpg / Unknown authorUnknown author / Public domain / https://commons.wikimedia.org/wiki/File:Vincenzo_Perugia.jpg / \nS4: Panoramic view ofLouvreca1909 / Notman PhotoCo / Public domain / https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Louvre,_Paris,_ca._1909.jpg / \nS5: Excelsior - Vincenzo Peruggia - Vol de La Joconde - Mona Lisa.jpg / Lafitte, Pierre (1872-1938). Directeur de publication / Public domain / https://commons.wikimedia.org/wiki/File:Excelsior_-_Vincenzo_Peruggia_-_Vol_de_La_Joconde_-_Mona_Lisa.jpg / \nS7: Mona Lisa is recovered.jpg / AnonymousUnknown author / Public domain / https://commons.wikimedia.org/wiki/File:Mona_Lisa_is_recovered.jpg / \nS8: Crowd seeingMonaLisa2011 / smerikal / CC BY-SA2.0 / https://commons.wikimedia.org/wiki/File:Crowd_seeing_Mona_Lisa_(6235038447).jpg / \nDüzenlemeler: ölçekleme, çerçeveleme, bulanık arka plan, renk ve kamera hareketi. CC BY-SA kaynaklardan uyarlanan görsel katkılar kaynak lisansıyla sunulur.\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #monalisa #tarih",
       "tags": [
@@ -534,6 +548,37 @@
       "expected_cover": "kapak_196.jpg",
       "has_drive_cover": false,
       "drive_cover_id": ""
+    },
+    {
+      "row": 12,
+      "file_name": "video_197.mp4",
+      "number": 197,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "600 Yıllık Kitap Neden Hâlâ Okunamıyor? | Voynich Yazması #shorts",
+      "description": "💬 Sence Voynich Yazması bir gün çözülebilecek mi? Görseller yapay zekâ ile hazırlanmış temsili canlandırmalardır.\n\nYaklaşık 600 yıllık Voynich Yazması’nın yazısı hâlâ çözülemedi. Gizemli bitki çizimleri ve bilinmeyen işaretlerle dolu bu kitap bugün Yale Üniversitesi’nde korunuyor.\n\nGörseller gerçek el yazması sayfaları değil, yapay zekâ ile hazırlanmış temsili canlandırmalardır.\n\nKaynak: Yale Beinecke Kütüphanesi — https://beinecke.library.yale.edu/beinecke/collections/beinecke-cipher-voynich-manuscript\n#bilgidozu #shorts #voynich #tarih #gizem",
+      "tags": [
+        "bilgi dozu",
+        "Voynich Yazması",
+        "Voynich manuscript",
+        "çözülemeyen kitap",
+        "gizemli tarih",
+        "Yale",
+        "şifreli yazma",
+        "Orta Çağ",
+        "doz dışı"
+      ],
+      "category_name": "Tarih ve Arkeoloji",
+      "pinned_comment": "Sence Voynich Yazması bir gün çözülebilecek mi? Görseller yapay zekâ ile hazırlanmış temsili canlandırmalardır.",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1jdBhz5p89YiVVUSyddfJi_T1Xcl6vdUo",
+      "drive_video_size_mb": 16.32,
+      "expected_cover": "kapak_197.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1IQHQefjmA7X_1IJ6EahNvRBs-Aw-aIex"
     }
   ],
   "isciler": [
