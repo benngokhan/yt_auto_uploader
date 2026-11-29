@@ -7,7 +7,9 @@ alıntısı kontrolü, iddiaların doğru olduğunu ya da bir insanın inceleme 
 kanıtlamaz. Üretilen sonuç yalnız taslaktır ve yayın öncesi izlenmelidir.
 
 `--konu` yolunda Wikipedia sayfası getirilir, senaryo yalnız OpenRouter
-`:free` modeliyle denenir; alıntılar kaynakta yoksa durur. İkinci seçenek
+`:free` modeliyle denenir; alıntılar kaynakta yoksa durur. Ücretsiz kota
+biterse yalnız açık seçim ve ücret onayıyla Groq seçilebilir; sessiz ücretli
+geçiş yapılmaz. İkinci seçenek
 `--plan` ile açık bir editör planı almaktır. Her iki yolda sekiz görsel gerçek
 Vision tarafından konuyla değerlendirilir. Puanlanmış orijinal görsel sabitlenir,
 sonradan aynı URL tekrar indirilmez. Eksik/alakasız/tekrarlı görselde, kaynakta,

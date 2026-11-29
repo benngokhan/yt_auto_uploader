@@ -7,6 +7,14 @@ on:
         description: 'Yeni video konusu'
         required: true
         type: string
+      plan_saglayici:
+        description: 'Senaryo sağlayıcısı (Groq ücretli olabilir)'
+        required: true
+        default: openrouter
+        type: choice
+        options:
+          - openrouter
+          - groq
       provider_izin:
         description: 'Bu iş için ücret çıkabilecek sağlayıcı çağrılarını onaylıyorum'
         required: true
@@ -48,6 +56,7 @@ jobs:
       - name: Kaynaklı taslak üret (yayın yok)
         env:
           MOTOR_KONU: ${{ inputs.konu }}
+          BOSTON_PLAN_PROVIDER: ${{ inputs.plan_saglayici }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

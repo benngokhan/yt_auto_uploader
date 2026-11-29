@@ -52,9 +52,18 @@ class BostonResearchTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'alıntısı'):r.validate_evidence(plan)
   plan['source']['text']='modified'
   with self.assertRaisesRegex(ValueError,'parmak izi'):r.validate_evidence(plan)
+ def test_groq_is_used_only_when_explicitly_selected_and_authorized(self):
+  result={'model':'llama-3.3-70b-versatile','choices':[{'message':{'content':json.dumps(self.draft())}}]}
+  env={'BOSTON_PLAN_PROVIDER':'groq','GROQ_API_KEY':'x'}
+  with mock.patch.dict(os.environ,env),mock.patch.object(r,'request_json',return_value=result) as api:
+   with self.assertRaises(ValueError):r.plan_from_research('Voynich',self.source(),allow_provider_calls=False)
+   api.assert_not_called()
+   plan=r.plan_from_research('Voynich',self.source(),allow_provider_calls=True)
+  self.assertEqual(api.call_count,1);self.assertEqual(api.call_args.args[0],r.GROQ)
+  self.assertEqual(plan['source']['generator_provider'],'groq')
  def test_provider_serving_unknown_or_paid_model_fails_closed(self):
   result={'model':'example/paid','choices':[{'message':{'content':json.dumps(self.draft())}}]}
   with mock.patch.dict(os.environ,{'OPENROUTER_API_KEY':'x'}),mock.patch.object(r,'request_json',return_value=result):
-   with self.assertRaisesRegex(ValueError,'ücretsiz model'):r.plan_from_research('Voynich',self.source(),allow_provider_calls=True)
+   with self.assertRaisesRegex(ValueError,'model kimliğini'):r.plan_from_research('Voynich',self.source(),allow_provider_calls=True)
 
 if __name__=='__main__':unittest.main()

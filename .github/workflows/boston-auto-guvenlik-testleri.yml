@@ -25,6 +25,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_pexels_gorsel_pipeline.py' -v
           python -m unittest discover -s tests -p 'test_visual*.py' -v
   ucretsiz-baglanti:
+    # Daily free quota was exhausted; don't repeatedly consume quota on pushes.
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
