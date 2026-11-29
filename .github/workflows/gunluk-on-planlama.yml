@@ -1,10 +1,7 @@
 name: Gunluk YouTube erken planlama
 
 on:
-  schedule:
-    # Her 4 saatte kontrol: bugün/yarın 19:30 için önceden YouTube planı.
-    # GitHub cron gecikse de geçmiş güne telafi yüklemesi yapılmaz.
-    - cron: '17 */4 * * *'
+  # Otomatik ön planlama kapalı: saatinde doğrudan yayın yolu kullanılır.
   workflow_dispatch:
     inputs:
       dry_run:
