@@ -20,6 +20,15 @@ for label,fid in [('table_folder',DEFAULT_DRIVE_FOLDER_ID),('shorts_and_covers',
    if not token:break
   report[label+'_listing']=files
  except Exception as e:report[label+'_listing_error']=str(e)[:500]
+# Check exact intended preview access and any names that could collide across Drive.
+for label,fid in [('preview','1QcNXKBoQyUqQIbYqemhyVQ4kajoAKC2n'),('preview_parent','1dTz6e_NVzFpZnU4rWLHnXid8QpGa1wo7')]:
+ try:report['configured'][label]=drive.files().get(fileId=fid,fields='id,name,mimeType,parents,size,md5Checksum,capabilities(canDownload,canEdit)').execute()
+ except Exception as e:report['configured'][label]={'error':str(e)[:500]}
+report['global_names_197_230']=[]
+for i in range(197,231):
+ for name in [f'video_{i}.mp4',f'kapak_{i}.jpg']:
+  r=drive.files().list(q=f"trashed=false and name='{name}'",fields='files(id,name,parents)',pageSize=100).execute()
+  report['global_names_197_230']+=r.get('files',[])
 # Include read-only local checkout rows and remote candidate rows for determining unused number.
 def rows(wb):
  ws=next((x for x in wb.worksheets if x.title.strip().lower()=='drive'),wb.active)
