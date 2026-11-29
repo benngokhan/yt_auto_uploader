@@ -95,12 +95,13 @@ jobs:
           # Kullanıcı 7 Kasım 2026'da para kazanmanın kapalı olduğunu belirterek
           # ticari olmayan CPML şartlarıyla üretime onay verdi.
           COQUI_TOS_AGREED: "1"
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          # Arena izole dal denemesi: ücret/kota belirsiz görsel üretimi kapalı.
+          CLOUDFLARE_ACCOUNT_ID: ""
+          CLOUDFLARE_API_TOKEN: ""
+          POLLINATIONS_API_KEY: ""
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELS_KEY || secrets.PEXELS_API }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+          GOOGLE_TOKEN_JSON: "" # izole denemede Drive erişimi yok
           MOTOR_VOICE_ID: Charon
           MOTOR_XTTS_REFERENCE: ref_095.wav
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -114,7 +115,8 @@ jobs:
           MOTOR_SADECE_SES: ${{ inputs.sadece_ses }}
         run: |
           ARGS="--konu \"$MOTOR_KONU\" --sahne ${MOTOR_SAHNE:-7} --sure-min ${MOTOR_SURE_MIN:-38} --sure-max ${MOTOR_SURE_MAX:-45}"
-          [ "$MOTOR_KURU" = "true" ] && ARGS="$ARGS --kuru"
+          # Dal yalnızca test içindir: girişten bağımsız kuru üretimi zorla.
+          ARGS="$ARGS --kuru"
           [ "$MOTOR_SADECE_SES" = "true" ] && ARGS="$ARGS --sadece-ses"
           echo "Komut: python motor/uret.py $ARGS"
           # Arşiv: tüm konsol çıktısı uretim_XX klasörüne de yazılır (çıkış kodu korunur).
@@ -125,7 +127,7 @@ jobs:
           eval python motor/uret.py $ARGS 2>&1 | tee "$ARSIV/00_konsol_logu_$(date -u +%Y%m%dT%H%M%SZ).txt"
 
       - name: Videoyu Drive'a koy (Onay Bekleyen Videolar)
-        if: success() && inputs.kuru != true
+        if: ${{ false }} # izole testte dışarıya yükleme yok
         env:
           GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
           ONAY_KLASOR: ${{ vars.MOTOR_ONAY_KLASOR || '1xyO_jNjbpghfR7CJ1P9DUvkzdb6eC0qf' }}
@@ -192,7 +194,7 @@ jobs:
           PY
 
       - name: Telegram'a bilgi kartını gönder
-        if: success() && inputs.kuru != true
+        if: ${{ false }} # izole testte mesaj yok
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
@@ -262,7 +264,7 @@ jobs:
 
 
       - name: Kayıt dosyalarını depoya yaz (ses perde kaydı + sözlük notları)
-        if: always()
+        if: ${{ false }} # izole test main dalına yazmaz
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
