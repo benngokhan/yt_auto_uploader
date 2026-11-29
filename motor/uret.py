@@ -1175,24 +1175,22 @@ def tr_upper(metin: str) -> str:
 
 
 def _gorsel_aramalari(konu: str, cumleler: list, ayar: dict) -> tuple[list[dict], list[str]]:
-    """Her sahne için birbirinden FARKLI 2 kademeli yakın plan bilimsel/makro İngilizce Pexels araması üretir."""
+    """Her sahne için konu ve anlatımı esas alan İngilizce stok aramaları üretir."""
     n = len(cumleler)
     numarali = "\n".join(f"{i+1}) {c}" for i, c in enumerate(cumleler))
     istem = (
         f"Konu: {konu}\n\n"
         f"Cümleler:\n{numarali}\n\n"
-        f"Yukarıdaki {n} Türkçe bilim cümlesinin her biri için Pexels gerçek kamera fotoğrafı arşivinde "
-        f"net 4K dikey bilimsel/tıbbi/optik sonuç verecek BİRBİRİNDEN TAMAMEN FARKLI İngilizce somut nesne aramaları yaz.\n"
-        "KESİN KURALLAR (Pexels gerçek kamera fotoğrafı arşividir, 3D çizim arşivi değildir):\n"
-        "1) İki sahnede aynı ana kelimeyi TEKRARLAMA.\n"
-        "2) SADECE gerçek bir fotoğrafçının kamerayla çekebileceği somut bilimsel/optik/anatomik/laboratuvar nesneleri yaz "
-        "(mükemmel örnekler: 'human eye iris', 'scientist microscope', 'laboratory test tube', 'brain mri scan', "
-        "'optical glass lens', 'blue laser beam', 'hourglass sand', 'medical laboratory', 'astronomy night sky', "
-        "'water droplets glass', 'wristwatch gears', 'clinical thermometer').\n"
-        "3) YASAK SORGULAR: Kamerayla çekilemeyen soyut molekül/bakteri adları ('vitamin molecule', 'retinal pigment', 'bacteria', 'protein') YASAK (bunlar kozmetik şişesi döndürür; yerine 'laboratory pipette' veya 'scientist microscope' yaz)! "
-        "'texture', 'pattern', 'abstract', 'background' kelimeleri YASAK (kağıt dokusu döndürür)! "
-        "Gündelik stok klişeleri ('mobile phone', 'hand holding phone', 'person texting', 'person in bed', 'man', 'woman', 'office', 'window') YASAK!\n"
-        f"Yalnız JSON döndür: {{\"sahneler_gorsel\": [{{\"ana\": \"bu sahnenin metnindeki somut nesne/eylem\", \"alternatif\": \"aynı sahneyle doğrudan ilgili başka somut nesne\"}}, ...]}}. "
+        f"Her bir {n} sahne için gerçek stok fotoğraf arşivinde aranabilecek iki kısa İngilizce sorgu yaz.\n"
+        "ÖNCELİK: Sorgu hem video konusuyla hem ilgili sahne cümlesiyle doğrudan ilişkili, "
+        "fotoğraflanabilir bir nesne, eylem veya ortam tanımlamalı. "
+        "Konu gerektirmiyorsa laboratuvar, optik, anatomi veya teleskop gibi bilim klişeleri ekleme. "
+        "Örneğin tarihi bir el yazması için tarihi el yazması sayfasını ve sahnedeki ilgili ayrıntıyı ara; "
+        "sadece genel bir bilim nesnesi ya da alakasız bir teleskop arama. "
+        "Sahneler aynı eseri anlatıyorsa ana konu kelimeleri tekrarlanabilir; "
+        "farklılık için konu ilgisini feda etme. Sahneyi uydurma ayrıntılarla değiştirme. "
+        "Alternatif doğrudan ilgili ve gerçekçi bir stok araması olmalı; reklam, logo, boş fon isteme.\n"
+        f"Yalnız JSON döndür: {{\"sahneler_gorsel\": [{{\"ana\": \"sahneye ve konuya uygun sorgu\", \"alternatif\": \"aynı sahneyle doğrudan ilgili alternatif\"}}, ...]}}. "
         f"\"sahneler_gorsel\" dizisi TAM {n} elemanlı olacak."
     )
     try:
@@ -1446,6 +1444,7 @@ def _sablon_v2_uret(a, ayar: dict, sahne_sayisi: int, calisma=None) -> int:
             "gorsel": ar["ana"],
             "gorsel_anahtar": ar["ana"],
             "gorsel_alternatif": ar.get("alternatif", ""),
+            "konu": str(a.konu),
             "ses": visual_sentences[index],
         }
         for index, ar in enumerate(aramalar)

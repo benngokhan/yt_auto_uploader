@@ -565,6 +565,7 @@ def _ai_gorsel_uret(provider: str, scene: dict, scene_index: int, klasor: Path) 
     """Cloudflare Workers AI veya Pollinations ile sahneye özel görsel üretir."""
     scene_prompt = " ".join(str(scene.get(k) or "").strip() for k in ("gorsel_anahtar", "gorsel", "gorsel_alternatif") if str(scene.get(k) or "").strip())
     narration = str(scene.get("ses") or "").strip()
+    topic = str(scene.get("konu") or "").strip()
     prompt = (
         "Create a photorealistic cinematic documentary photograph of the exact scene, not a poster or studio product shot. "
         "MANDATORY ENVIRONMENT: show a believable real location with rich contextual surroundings that explain where the action happens. "
@@ -574,7 +575,7 @@ def _ai_gorsel_uret(provider: str, scene: dict, scene_index: int, klasor: Path) 
         "Show the exact subject, action, and physical result clearly; preserve historically appropriate objects, clothing, architecture, and materials. "
         "Use natural motivated lighting, realistic shadows, documentary photojournalism, tactile textures, and environmental depth. "
         "Never isolate the subject or place it against an empty background. No text, letters, captions, logos, watermark, collage, borders, illustration, or graphic design. "
-        f"Exact visual brief: {scene_prompt}. Narration context: {narration}"
+        f"Video topic: {topic}. Exact visual brief: {scene_prompt}. Narration context: {narration}"
     )
     if len(prompt) > 1900:
         prompt = prompt[:1900]
@@ -763,7 +764,8 @@ def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str,
     """
     batch = images if image_limit is None else images[:image_limit]
     content: list[dict] = [{"type": "text", "text": prompt}]
-    for image in batch:
+    for position, image in enumerate(batch, start=1):
+        content.append({"type": "text", "text": f"Aday fotoğraf {position}:"})
         content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + image["b64"]}})
     body: dict = {"model": model, "messages": [{"role": "user", "content": content}],
                   "temperature": 0, "max_completion_tokens": 4096}
@@ -1007,7 +1009,15 @@ def sahneler_icin_gorseller(
     for scene_index, scene in enumerate(sahneler, start=1):
         queries = _sorgu_adaylari(scene)
         visual_brief = " ".join(str(scene.get(key) or "").strip() for key in ("gorsel_anahtar", "gorsel", "gorsel_alternatif") if str(scene.get(key) or "").strip())
-        scene_text = " | ".join(part for part in (visual_brief, " / ".join(queries[:2]), str(scene.get("ses") or "").strip()) if part)
+        topic = str(scene.get("konu") or "").strip()
+        narration = str(scene.get("ses") or "").strip()
+        # Arama terimleri yalnız aday bulmak içindir: alakasız bir sorgu hakemin
+        # sahneyle çelişen adayı yüksek puanlamasına yol açmamalı.
+        scene_text = " | ".join(part for part in (
+            f"Video konusu: {topic}" if topic else "",
+            f"Sahne anlatımı: {narration}" if narration else "",
+            f"Görsel tarifi: {visual_brief}" if not narration and visual_brief else "",
+        ) if part)
         scene_log = {
             "scene_index": scene_index,
             "scene_text": scene_text,

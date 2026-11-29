@@ -45,6 +45,34 @@ def _make_textured_photo(w=1200, h=1800, base_rgb=(145, 170, 190), bright_border
 
 
 class PexelsGorselPipelineTests(unittest.TestCase):
+    def test_visual_search_prompt_keeps_topic_and_does_not_force_science(self):
+        uret = _import_uret_without_persisting_quota_counter()
+        with mock.patch.object(uret, "_llm_json", return_value={}) as llm:
+            uret._gorsel_aramalari("Voynich Yazması", ["Yazısı bilinmeyen bir alfabedir."], {})
+        prompt = llm.call_args.args[0]
+        self.assertIn("Voynich Yazması", prompt)
+        self.assertIn("sahne cümlesiyle doğrudan ilişkili", prompt)
+        self.assertNotIn("SADECE gerçek bir fotoğrafçının kamerayla çekebileceği somut bilimsel", prompt)
+        self.assertNotIn("İki sahnede aynı ana kelimeyi TEKRARLAMA", prompt)
+
+    def test_judge_receives_topic_and_narration_not_search_query(self):
+        with tempfile.TemporaryDirectory() as td, \
+             mock.patch.dict(os.environ, {"MOTOR_VISUAL_QA_PASSED": "1", "PEXELS_API_KEY": "fixture",
+                                          "PIXABAY_API_KEY": "", "CLOUDFLARE_API_TOKEN": "",
+                                          "POLLINATIONS_API_KEY": ""}):
+            hit = {"uid": "pexels:1", "id": 1, "type": "photo", "tags": "optical glass lens",
+                   "indir_url": "https://images.pexels.com/photos/1/example.jpg",
+                   "source_page_url": "https://www.pexels.com/photo/example-1/"}
+            with mock.patch.object(gorsel_uret, "pexels_ara", return_value=[hit]), \
+                 mock.patch.object(gorsel_uret, "_yeterince_uygun", return_value=True), \
+                 mock.patch.object(gorsel_uret, "_visual_text_scores", return_value=[None]) as judge:
+                gorsel_uret.sahneler_icin_gorseller([{"konu": "Voynich Yazması",
+                    "ses": "Bu kitap neden çözülemiyor?", "gorsel": "optical glass lens"}], Path(td))
+            text = judge.call_args.args[0]
+            self.assertIn("Voynich Yazması", text)
+            self.assertIn("Bu kitap neden çözülemiyor?", text)
+            self.assertNotIn("optical glass lens", text)
+
     def test_empty_visual_query_llm_uses_scene_specific_voynich_fallbacks(self):
         uret = _import_uret_without_persisting_quota_counter()
         scenes = [
