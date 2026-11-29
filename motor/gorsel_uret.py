@@ -13,6 +13,8 @@ Karar (kullanıcı):
 from __future__ import annotations
 
 import base64
+import hashlib
+import shutil
 import io
 import json
 import os
@@ -1005,6 +1007,57 @@ def _visual_text_scores(scene_text: str, candidates: list[dict],
         return scores
 
 
+
+def _freeze_visual_candidates(entries: list[dict], folder: Path) -> list[dict]:
+    """Pin full-resolution bytes before vision; winner always derives from those bytes.
+
+    Nothing is considered verified merely because it downloaded. No remote URL is
+    fetched after a score has been given. Temporary copies are discarded per scene.
+    """
+    good = []
+    for index, entry in enumerate(entries):
+        hit, record = entry['hit'], entry['record']
+        target = folder / f'candidate_{index:03}.img'
+        try:
+            local = str(hit.get('local_path') or '')
+            if local:
+                source = Path(local)
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError('invalid local candidate')
+                shutil.copyfile(source, target)
+            else:
+                url = str(hit.get('indir_url') or hit.get('fullHDURL') or hit.get('largeImageURL') or '')
+                if not url:
+                    raise ValueError('full resolution candidate missing')
+                _indir(url, target)
+            if target.stat().st_size > 25_000_000 or not target.stat().st_size:
+                raise ValueError('candidate size invalid')
+            with Image.open(target) as im:
+                im.verify()
+            payload = target.read_bytes()
+            digest = hashlib.sha256(payload).hexdigest()
+            # copy hit so a provider returning the same mutable dictionary cannot
+            # redirect another candidate to a different staged file.
+            hit = dict(hit); entry['hit'] = hit
+            hit['local_path'] = str(target)
+            hit['_vision_original_sha256'] = digest
+            record['vision_original_sha256'] = digest
+            good.append(entry)
+        except (Exception, SystemExit) as exc:
+            target.unlink(missing_ok=True)
+            record['rejection_reason'] = 'candidate_staging_failed:' + type(exc).__name__
+    return good
+
+
+def _verify_frozen_candidate(hit: dict) -> Path:
+    path = Path(str(hit.get('local_path') or ''))
+    expected = str(hit.get('_vision_original_sha256') or '')
+    if not expected or path.is_symlink() or not path.is_file():
+        raise ValueError('pinned vision source missing')
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError('pinned vision source changed')
+    return path
+
 def _provider_page_url_ok(provider: str, url: str) -> bool:
     try:
         parsed = urllib.parse.urlparse(str(url or ""))
@@ -1033,8 +1086,11 @@ def sahneler_icin_gorseller(
     sahneler: list[dict],
     klasor: Path,
     yedek_sorgular: list[str] | None = None,
+    min_semantic_score: float = SEMANTIC_THRESHOLD,
 ) -> list[Path | None]:
     """Sahneye özel fotoğrafları görsel-metin hakeminden geçirir; yetersiz sahne None kalır."""
+    if isinstance(min_semantic_score, bool) or not isinstance(min_semantic_score, (float, int)) or not SEMANTIC_THRESHOLD <= min_semantic_score <= 1:
+        raise ValueError("Görsel eşik mevcut güvenlik eşiğinden düşük olamaz")
     if os.getenv(VISUAL_QA_ENV) != "1":
         raise SystemExit("Görselli üretim kilitli: görsel regresyon kapısı başarıyla çalıştırılmamış.")
     pexels_key = (os.getenv("PEXELS_API_KEY") or os.getenv("PEXELS_KEY") or os.getenv("PEXELS_API") or "").strip()
@@ -1051,7 +1107,7 @@ def sahneler_icin_gorseller(
     report = {
         "version": 1,
         "semantic_model": SEMANTIC_MODEL,
-        "threshold": SEMANTIC_THRESHOLD,
+        "threshold": min_semantic_score,
         # Sahne başına tek toplu çağrının izlenebilirliği: kurulu Vision zinciri.
         "vision_chain": [{"provider": ad, "model": model,
                           "image_limit": GROQ_VISION_IMAGE_LIMIT if ad == "groq" else None}
@@ -1183,6 +1239,11 @@ def sahneler_icin_gorseller(
             if id(entry) not in staged_ids:
                 entry["record"]["rejection_reason"] = "not_staged_vision_batch_budget"
 
+        # Judge and final selection use exactly one downloaded original per candidate.
+        # Vision receives a deterministic thumbnail of these pinned full-size bytes.
+        stage_tmp = tempfile.TemporaryDirectory(prefix="visual-source-", dir=workspace_temp_dir())
+        staged = _freeze_visual_candidates(staged, Path(stage_tmp.name))
+
         # --- Faz 4: SAHNE BAŞINA TEK Vision değerlendirmesi --------------------
         vision_attempts: list[dict] = []
         vision_scores: list[float | None] = []
@@ -1206,7 +1267,7 @@ def sahneler_icin_gorseller(
             if vision_score is None:
                 record["rejection_reason"] = str(
                     entry["hit"].get("_vision_error") or "semantic_score_unavailable_fail_closed")
-            elif not _record_score_passes(record):
+            elif not _record_score_passes(record) or float(vision_score) < min_semantic_score:
                 record["rejection_reason"] = "semantic_similarity_below_threshold"
             elif (entry["kind"] == "stock"
                   and (not record["image_url"]
@@ -1219,13 +1280,14 @@ def sahneler_icin_gorseller(
                 continue
             hit = entry["hit"]
             try:
-                with Image.open(Path(hit["local_path"])) as im:
+                pinned_source = _verify_frozen_candidate(hit)
+                with Image.open(pinned_source) as im:
                     im.load()
                     defective, reason = _ham_kusurlu_mu(im)
                 if defective:
                     entry["record"]["rejection_reason"] = f"pixel_filter:{reason}"
                     continue
-                with Image.open(Path(hit["local_path"])) as im:
+                with Image.open(_verify_frozen_candidate(hit)) as im:
                     processed = sinematik_isle(dikey_kirp(im.convert("RGB")), tohum=20261100 + scene_index)
                 brightness = average_image_brightness(processed)
                 if brightness < MIN_AVG_BRIGHTNESS:
@@ -1251,7 +1313,8 @@ def sahneler_icin_gorseller(
                 record = entry["record"]
                 raw = klasor / f"ham_{scene_index:02d}.jpg"
                 try:
-                    _indir(record["image_url"], raw)
+                    pinned_source = _verify_frozen_candidate(entry["hit"])
+                    shutil.copyfile(pinned_source, raw)
                     with Image.open(raw) as im:
                         im.load()
                         corrected, reason, exposure_applied = _kontrollu_pozlama(im)
@@ -1296,7 +1359,9 @@ def sahneler_icin_gorseller(
                      if c.get("selected") and c.get("average_brightness") is not None), None),
                 "image_url": str(selected_hit.get("indir_url") or selected_hit.get("fullHDURL") or selected_hit.get("largeImageURL") or ""),
                 "source_page_url": str(selected_hit.get("source_page_url") or ""),
-                "local_path": str(selected_hit.get("local_path") or "") or None,
+                "vision_original_sha256": selected_hit.get("_vision_original_sha256"),
+                "render_image_sha256": hashlib.sha256(selected_path.read_bytes()).hexdigest(),
+                "vision_input_note": "thumbnail derived from pinned original; render derived from same original",
             }
             scene_log["fallback"] = None
             display_score = scene_log["selected"]["semantic_similarity"]
@@ -1306,6 +1371,7 @@ def sahneler_icin_gorseller(
             reason = "no_scene_specific_query" if not queries else "no_candidate_passed_semantic_threshold_or_pixel_checks"
             scene_log["fallback_reason"] = reason
             print(f"  sahne {scene_index}: görsel seçilmedi ({reason}); düz zemin + metin kullanılacak.")
+        stage_tmp.cleanup()
         paths.append(selected_path)
         report["scenes"].append(scene_log)
         _gorsel_kalite_logunu_yaz(klasor, report)

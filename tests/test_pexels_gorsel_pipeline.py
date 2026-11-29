@@ -97,6 +97,7 @@ class PexelsGorselPipelineTests(unittest.TestCase):
                    "source_page_url": "https://www.pexels.com/photo/example-1/"}
             with mock.patch.object(gorsel_uret, "pexels_ara", return_value=[hit]), \
                  mock.patch.object(gorsel_uret, "_yeterince_uygun", return_value=True), \
+                 mock.patch.object(gorsel_uret, "_indir", side_effect=self._fake_download), \
                  mock.patch.object(gorsel_uret, "_visual_text_scores", return_value=[None]) as judge:
                 gorsel_uret.sahneler_icin_gorseller([{"konu": "Voynich Yazması",
                     "ses": "Bu kitap neden çözülemiyor?", "gorsel": "optical glass lens"}], Path(td))

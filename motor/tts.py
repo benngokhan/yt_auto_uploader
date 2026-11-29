@@ -336,7 +336,12 @@ def _gemini_tts(metin: str, cikti: Path, ayar: dict) -> None:
              f"({len(veri_bytes)} bayt)\n\nGövdedeki 'text' alanı (okunur hâli):\n{prompt}")
     son_hata: Exception | None = None
     raw: bytes | None = None
-    for deneme, bekle in enumerate((0, 12, 25, 45), start=1):
+    # A caller can explicitly cap potentially billable attempts; never increase
+    # the legacy ceiling, and never retry an uncertain timeout in one-shot mode.
+    max_attempts = ses.get("max_attempts", 4)
+    if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 4:
+        raise SesHatasi("Geçersiz TTS deneme sınırı (1–4 olmalı).")
+    for deneme, bekle in enumerate((0, 12, 25, 45)[:max_attempts], start=1):
         if bekle:
             print(f"  Gemini TTS geçici yoğunluk, {bekle} sn beklenip tekrar deneniyor ({deneme}/4)...")
             time.sleep(bekle)

@@ -1,0 +1,12 @@
+{
+  "version": "boston-v1-206.2-auto-draft",
+  "sha256": {
+    "boston206.py": "5bd27a0d3b989f5a07665beca9f8303a16124e42533129a1bb65b3e761448b80",
+    "boston206_button.py": "c25379ebc80c5ea3a23d60b9e6dd1de5d9d3c2e6299aa90b32e78a5346122850",
+    "boston206_cover.py": "fc170ef0cd69d60e3fd42f81cc51723ee8a08aa9b1d5309927fc83864888b4d3",
+    "boston206_job.py": "adf0a3f67ff8cef385a9bae36b5f15872e3c16b06d57ee53900a4abce15331fe",
+    "assets/Poppins-Regular.ttf": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+    "assets/Poppins-SemiBold.ttf": "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+    "assets/Anton-Regular.ttf": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+  }
+}
