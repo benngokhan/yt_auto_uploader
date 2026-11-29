@@ -1195,9 +1195,12 @@ def _gorsel_aramalari(konu: str, cumleler: list, ayar: dict) -> tuple[list[dict]
         f"Yalnız JSON döndür: {{\"sahneler_gorsel\": [{{\"ana\": \"bu sahnenin metnindeki somut nesne/eylem\", \"alternatif\": \"aynı sahneyle doğrudan ilgili başka somut nesne\"}}, ...]}}. "
         f"\"sahneler_gorsel\" dizisi TAM {n} elemanlı olacak."
     )
-    veri = _llm_json(istem, ayar, _LLM_SISTEM)
+    try:
+        veri = _llm_json(istem, ayar, _LLM_SISTEM)
+    except Exception as exc:  # noqa: BLE001 — sahneye özel deterministik sorgularla devam et
+        print(f"Görsel sorgu LLM yanıtı alınamadı ({type(exc).__name__}); sahne yedeği kullanılacak.")
+        veri = {}
     ham_liste = veri.get("sahneler_gorsel") or veri.get("aramalar") or []
-    # Genel bilim/atmosfer yedeği bilinçli olarak yok: sahneye uygun terim yoksa görsel seçilmez.
     yedekler: list[str] = []
     sahneler_q: list[dict] = []
     for item in ham_liste[:n]:
@@ -1207,12 +1210,57 @@ def _gorsel_aramalari(konu: str, cumleler: list, ayar: dict) -> tuple[list[dict]
         else:
             ana = str(item).strip()
             alt = ""
+
+        if not ana:
+            # LLM boş/eksik döndüğünde konuya özgü gerçek nesne sorguları üret.
+            # Voynich için her sahne farklı, fotoğraflanabilir el yazması ayrıntısına bağlanır.
+            konu_norm = str(konu or "").casefold()
+            cumle_norm = str(cumleler[len(sahneler_q)] if len(sahneler_q) < n else "").casefold()
+            if "voynich" in konu_norm:
+                voy_fallbacks = [
+                    ("Voynich manuscript vellum pages", "medieval parchment manuscript close up"),
+                    ("medieval handwritten manuscript pages", "antique book handwritten symbols"),
+                    ("Voynich manuscript botanical illustrations", "medieval herbarium manuscript drawing"),
+                    ("medieval manuscript astronomical diagrams", "antique zodiac manuscript illustration"),
+                    ("unknown cipher manuscript writing", "mysterious medieval handwritten script"),
+                    ("aged parchment manuscript pages", "antique vellum book detail"),
+                    ("Beinecke Voynich manuscript folio", "rare medieval illustrated manuscript"),
+                ]
+                ana, alt = voy_fallbacks[len(sahneler_q) % len(voy_fallbacks)]
+            else:
+                # Genel yedek, konuyu ve sahne metnini birlikte taşır; alakasız stok klişesi üretmez.
+                import re
+                words = re.findall(r"[a-zA-Z0-9À-ž]+", str(konu))
+                topic_terms = " ".join(words[:4]).strip() or "historical subject"
+                scene_words = re.findall(r"[a-zA-Z0-9À-ž]+", cumle_norm)
+                scene_terms = " ".join(scene_words[:5]).strip()
+                ana = f"{topic_terms} {scene_terms} documentary photograph".strip()
+                alt = f"{topic_terms} historical artifact close up".strip()
+            yedekler.append(ana)
         sahneler_q.append({"ana": ana, "alternatif": alt})
 
     while len(sahneler_q) < n:
-        sahneler_q.append({"ana": "", "alternatif": ""})
+        index = len(sahneler_q)
+        if "voynich" in str(konu or "").casefold():
+            voy_fallbacks = [
+                ("Voynich manuscript vellum pages", "medieval parchment manuscript close up"),
+                ("medieval handwritten manuscript pages", "antique book handwritten symbols"),
+                ("Voynich manuscript botanical illustrations", "medieval herbarium manuscript drawing"),
+                ("medieval manuscript astronomical diagrams", "antique zodiac manuscript illustration"),
+                ("unknown cipher manuscript writing", "mysterious medieval handwritten script"),
+                ("aged parchment manuscript pages", "antique vellum book detail"),
+                ("Beinecke Voynich manuscript folio", "rare medieval illustrated manuscript"),
+            ]
+            ana, alt = voy_fallbacks[index % len(voy_fallbacks)]
+        else:
+            import re
+            topic_terms = " ".join(re.findall(r"[a-zA-Z0-9À-ž]+", str(konu))[:4]) or "historical subject"
+            scene_terms = " ".join(re.findall(r"[a-zA-Z0-9À-ž]+", str(cumleler[index]))[:5])
+            ana, alt = f"{topic_terms} {scene_terms} documentary photograph".strip(), f"{topic_terms} historical artifact close up"
+        sahneler_q.append({"ana": ana, "alternatif": alt})
+        yedekler.append(ana)
 
-    print(f"Görsel aramaları ({len(sahneler_q)}): {[x['ana'] for x in sahneler_q]} | genel yedek yok")
+    print(f"Görsel aramaları ({len(sahneler_q)}): {[x['ana'] for x in sahneler_q]} | sahneye özel yedek: {len(yedekler)}")
     return sahneler_q, yedekler
 
 
