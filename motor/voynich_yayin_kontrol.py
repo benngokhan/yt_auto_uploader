@@ -9,6 +9,8 @@ from sheets_metadata import DEFAULT_DRIVE_FOLDER_ID,SHORTS_VIDEO_FOLDER_ID,DEFAU
 creds=Credentials.from_authorized_user_info(json.loads(os.environ['GOOGLE_TOKEN_JSON']))
 drive=build('drive','v3',credentials=creds,cache_discovery=False)
 report={'configured':{},'queue_files':[],'table_candidates':[],'local_drive_rows':[],'publication':False,'writes':False}
+try:report['account']=drive.about().get(fields='user(displayName,emailAddress)').execute()
+except Exception as e:report['account_error']=str(e)[:500]
 for label,fid in [('table_folder',DEFAULT_DRIVE_FOLDER_ID),('shorts_and_covers',SHORTS_VIDEO_FOLDER_ID),('fallback_workbook',DEFAULT_SHEETS_ID)]:
  try:report['configured'][label]=drive.files().get(fileId=fid,fields='id,name,mimeType,parents,trashed,capabilities(canEdit,canAddChildren),webViewLink').execute()
  except Exception as e:report['configured'][label]={'error':str(e)[:500]}
