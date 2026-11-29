@@ -766,7 +766,7 @@ def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str,
     for image in batch:
         content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + image["b64"]}})
     body: dict = {"model": model, "messages": [{"role": "user", "content": content}],
-                  "temperature": 0, "max_completion_tokens": 1024}
+                  "temperature": 0, "max_completion_tokens": 4096}
     fallbacks = [ad for ad in (models or ()) if ad and ad != model]
     if fallbacks:
         body["models"] = [model] + fallbacks
