@@ -641,11 +641,14 @@ def _scores_from_json(payload: object, indices: list[int]) -> dict[int, float]:
         except json.JSONDecodeError:
             found = re.search(r"\{.*\}", text, re.S)
             if not found:
-                raise ValueError("invalid_score_json")
+                raise ValueError("invalid_score_json:" + _redact_secrets(text)[:200])
             data = json.loads(found.group(0))
     raw = data.get("scores") if isinstance(data, dict) else data
+    if data is None or raw is None:
+        raise ValueError("empty_model_content")
     if not isinstance(raw, list) or len(raw) != len(indices):
-        raise ValueError("invalid_score_payload")
+        # Teşhis için modelin döndürdüğü ham içerik parçacığı (secret redaksiyonlu).
+        raise ValueError(f"invalid_score_payload:{_redact_secrets(repr(data))[:200]}")
     scored: dict[int, float] = {}
     for index, value in zip(indices, raw):
         try:
@@ -670,7 +673,8 @@ def _redact_secrets(text: str) -> str:
 def _vision_error_detail(exc: Exception) -> dict:
     """Sağlayıcı hatasını güvenli teşhis kaydına çevirir (HTTP durumu + kota metni)."""
     if not isinstance(exc, urllib.error.HTTPError):
-        return {"error": type(exc).__name__}
+        # Ağ/JSON/parse hataları: güvenli, redaksiyonlu ve kırpılmış teşhis mesajı.
+        return {"error": type(exc).__name__, "message": _redact_secrets(str(exc))[:300]}
     detail: dict = {"http_status": int(exc.code)}
     # OpenRouter/Google rate-limit ipuçları: yalnızca sayısal/sınırlı başlıklar.
     headers = getattr(exc, "headers", None)
@@ -762,7 +766,7 @@ def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str,
     for image in batch:
         content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + image["b64"]}})
     body: dict = {"model": model, "messages": [{"role": "user", "content": content}],
-                  "temperature": 0, "max_completion_tokens": 512}
+                  "temperature": 0, "max_completion_tokens": 1024}
     fallbacks = [ad for ad in (models or ()) if ad and ad != model]
     if fallbacks:
         body["models"] = [model] + fallbacks
