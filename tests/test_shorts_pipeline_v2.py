@@ -23,6 +23,17 @@ def _write_voice_wav(path: Path, sample_rate: int = 44100):
 
 
 class VoiceSpeedProcessingTests(unittest.TestCase):
+    def test_scene_boundaries_track_speech_and_keep_duration_gate(self):
+        spans = [(1.45,2.51),(3.05,4.59),(5.11,6.61),(7.13,8.65),
+                 (9.17,10.75),(11.31,12.99),(13.57,15.69)]
+        boundaries = shorts_pipeline._v2_scene_boundaries(17.43, spans)
+        self.assertEqual(boundaries[0], 0)
+        self.assertEqual(boundaries[-1], 17.43)
+        shorts_pipeline.validate_scene_intervals(list(zip(boundaries[:-1], boundaries[1:])))
+        self.assertLess(abs(boundaries[5] - spans[5][0]), 0.2)
+        with self.assertRaises(shorts_pipeline.ShortsAcceptanceError):
+            shorts_pipeline._v2_scene_boundaries(30.0, spans)
+
     def test_normal_control_copies_original_wav_without_filtering(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
             root = Path(temp)

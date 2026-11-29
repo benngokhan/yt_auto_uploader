@@ -1206,6 +1206,24 @@ def build_auto_subtitle_chunks(tokens: list[dict]) -> list[dict]:
     return chunks
 
 
+def _v2_scene_boundaries(total_dur: float, sentence_spans: list[tuple[float, float]]) -> list[float]:
+    """Cümle başlangıçlarına yaklaşırken 2–3 saniye sahne kilidini korur."""
+    total_ms = round(total_dur * 1000)
+    n = EXPECTED_SCENES
+    low_ms, high_ms = round(MIN_SCENE_SECONDS * 1000), round(MAX_SCENE_SECONDS * 1000)
+    if len(sentence_spans) != n or not n * low_ms <= total_ms <= n * high_ms:
+        raise ShortsAcceptanceError("V2 sahne sınırları 7 cümle ve geçerli toplam süre ister")
+    boundaries = [0]
+    for i in range(1, n):
+        remaining = n - i
+        lower = max(boundaries[-1] + low_ms, total_ms - remaining * high_ms)
+        upper = min(boundaries[-1] + high_ms, total_ms - remaining * low_ms)
+        desired = round((sentence_spans[i][0] - 0.10) * 1000)
+        boundaries.append(max(lower, min(upper, desired)))
+    boundaries.append(total_ms)
+    return [x / 1000.0 for x in boundaries]
+
+
 def stage_timing(vdir_arg: str, explicit_cfg_path: str | None = None):
     work_dir, cfg, _ = _resolve_context(vdir_arg, explicit_cfg_path)
     v2_context = validate_v2_production_context(work_dir, cfg)
@@ -1403,11 +1421,11 @@ def stage_timing(vdir_arg: str, explicit_cfg_path: str | None = None):
     if v2_context is not None:
         if n_sc != EXPECTED_SCENES or len(sents) != EXPECTED_SCENES:
             raise ShortsAcceptanceError("Shorts v2 zamanlaması tam 7 görsel ve 7 cümle ister")
-        interval_seconds = total_dur / EXPECTED_SCENES
+        boundaries = _v2_scene_boundaries(total_dur, spaced_sent_spans)
         scene_timeline = []
         for si in range(EXPECTED_SCENES):
-            start = round(si * interval_seconds, 3)
-            end = round((si + 1) * interval_seconds, 3) if si < EXPECTED_SCENES - 1 else total_dur
+            start = boundaries[si]
+            end = boundaries[si + 1]
             scene_timeline.append({
                 "scene_idx": si,
                 "file": scene_files[si],
