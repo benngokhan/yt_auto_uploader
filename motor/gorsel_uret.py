@@ -49,13 +49,14 @@ DEFAULT_OPENROUTER_VISION_MODEL = "google/gemma-4-31b-it:free"   # input_modalit
 # Aynı ücretsiz modelin UPSTREAM sağlayıcısı 429 ("provider returned error") döndürebilir.
 # OpenRouter `models` dizisi sıradaki modele otomatik geçer; liste TÜMÜ :free ve görsel
 # desteklidir → ücretli modele otomatik geçiş YOK.
+# Kısıt (canlı doğrulandı): OpenRouter 'models' dizisine EN FAZLA 3 model kabul eder
+# (fazlası HTTP 400 "'models' array must have 3 items or fewer." döndürür).
 OPENROUTER_VISION_MODELS = (
     "google/gemma-4-31b-it:free",
     "google/gemma-4-26b-a4b-it:free",
     "nvidia/nemotron-3.5-super-vl:free",
-    "particle-ai/particle-1:free",
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
 )
+OPENROUTER_MODELS_MAX = 3
 GROQ_VISION_IMAGE_LIMIT = 3                                      # Groq: istek başına en fazla 3 görsel
 MAX_VISION_CANDIDATES_PER_SCENE = 12                             # tek çağrıya giren aday üst sınırı
 VISION_CANDIDATES_PER_GROUP = 2                                  # (sorgu, sağlayıcı) grubundan sahnelenen aday
@@ -802,6 +803,7 @@ def _vision_chain() -> list[tuple[str, str, object]]:
         ham = (os.getenv("OPENROUTER_VISION_MODEL") or "").strip()
         modeller = tuple(ad.strip() for ad in ham.split(",") if ad.strip()) or OPENROUTER_VISION_MODELS
         modeller = tuple(ad for ad in modeller if ad.endswith(":free")) or (DEFAULT_OPENROUTER_VISION_MODEL,)
+        modeller = modeller[:OPENROUTER_MODELS_MAX]  # API üst sınırı: 3 (fazlası HTTP 400)
         chain.append(("openrouter", modeller[0],
                       lambda p, i, m=modeller, k=openrouter_key: _openai_vision_scores(
                           p, i, m[0], "https://openrouter.ai/api/v1/chat/completions", k, models=m)))

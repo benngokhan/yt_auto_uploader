@@ -137,6 +137,9 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         self.assertTrue(openrouter_body["models"])
         self.assertTrue(all(ad.endswith(":free") for ad in openrouter_body["models"]))
         self.assertEqual(openrouter_body["models"][0], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
+        # OpenRouter API üst sınırı: models dizisi en fazla 3 öğe (fazlası HTTP 400).
+        self.assertLessEqual(len(openrouter_body["models"]), gorsel_uret.OPENROUTER_MODELS_MAX)
+        self.assertLessEqual(gorsel_uret.OPENROUTER_MODELS_MAX, 3)
         # Groq'ta models (model fallback) yok; json modu açık.
         groq_body = json.loads(call.call_args_list[1].args[0].data.decode("utf-8"))
         self.assertNotIn("models", groq_body)
