@@ -290,6 +290,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+      - name: İzole üretim çalışma dosyalarını sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motor-deneme-calisma-${{ github.run_number }}
+          path: motor/cikti/son/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Videoyu indirilebilir yap
         if: success()
         uses: actions/upload-artifact@v4

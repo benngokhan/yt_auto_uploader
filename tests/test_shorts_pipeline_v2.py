@@ -61,13 +61,23 @@ class VoiceSpeedProcessingTests(unittest.TestCase):
                     shorts_pipeline.prepare_voice_wav(str(source), str(target), 1.07)
             run.assert_not_called()
 
-    def test_non_arena_provider_is_rejected_by_v2_voice_preparation(self):
+    def test_gemini_charon_provider_is_prepared_without_speed_change(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
+            root = Path(temp)
+            source, target = root / "voice.wav", root / "gemini.wav"
+            _write_voice_wav(source)
+            shorts_pipeline.prepare_voice_wav(str(source), str(target), 1.0, provider="gemini.generateContent")
+            self.assertEqual(source.read_bytes(), target.read_bytes())
+            with self.assertRaises(shorts_pipeline.ShortsAcceptanceError):
+                shorts_pipeline.prepare_voice_wav(str(source), str(target), 1.07, provider="gemini.generateContent")
+
+    def test_unknown_provider_is_rejected_by_v2_voice_preparation(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
             root = Path(temp)
             source, target = root / "voice.wav", root / "non_arena.wav"
             _write_voice_wav(source)
             with mock.patch.object(shorts_pipeline.subprocess, "run") as run:
-                with self.assertRaisesRegex(shorts_pipeline.ShortsAcceptanceError, "yalnız Arena"):
+                with self.assertRaisesRegex(shorts_pipeline.ShortsAcceptanceError, "Arena veya Gemini"):
                     shorts_pipeline.prepare_voice_wav(str(source), str(target), 1.07, provider="tts")
             run.assert_not_called()
 

@@ -941,15 +941,15 @@ def prepare_voice_wav(
     speed_factor: float,
     provider: str = "arena.generate_speech",
 ) -> None:
-    """Prepare the declared Arena voice at 1.00x; format conversion never changes tempo."""
+    """Prepare a validated Arena or Gemini Charon voice at 1.00x without changing tempo."""
     try:
         factor = float(speed_factor)
     except (TypeError, ValueError) as exc:
         raise ShortsAcceptanceError("voice_speed_factor sayı olmalı") from exc
     if not math.isfinite(factor):
         raise ShortsAcceptanceError("voice_speed_factor sonlu olmalı")
-    if provider != "arena.generate_speech":
-        raise ShortsAcceptanceError(f"Shorts v2 yalnız Arena sesini kabul eder; sağlayıcı: {provider}")
+    if provider not in {"arena.generate_speech", "gemini.generateContent"}:
+        raise ShortsAcceptanceError(f"Shorts v2 doğrulanmış Arena veya Gemini sesini kabul eder; sağlayıcı: {provider}")
     if abs(factor - 1.0) >= 1e-9:
         raise ShortsAcceptanceError("Arena sesi 1.00x kalmalı; yalnız biçim dönüştürmeye izin var")
 
