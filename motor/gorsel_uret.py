@@ -46,6 +46,16 @@ VISUAL_QA_ENV = "MOTOR_VISUAL_QA_PASSED"
 # Modeller yalnızca ücretsiz/görsel destekli seçeneklerdir; ücretli otomatik geçiş YOK.
 DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b"                   # Groq'un tek pratik vision modeli
 DEFAULT_OPENROUTER_VISION_MODEL = "google/gemma-4-31b-it:free"   # input_modalities: image+text
+# Aynı ücretsiz modelin UPSTREAM sağlayıcısı 429 ("provider returned error") döndürebilir.
+# OpenRouter `models` dizisi sıradaki modele otomatik geçer; liste TÜMÜ :free ve görsel
+# desteklidir → ücretli modele otomatik geçiş YOK.
+OPENROUTER_VISION_MODELS = (
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "particle-ai/particle-1:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+)
 GROQ_VISION_IMAGE_LIMIT = 3                                      # Groq: istek başına en fazla 3 görsel
 MAX_VISION_CANDIDATES_PER_SCENE = 12                             # tek çağrıya giren aday üst sınırı
 VISION_CANDIDATES_PER_GROUP = 2                                  # (sorgu, sağlayıcı) grubundan sahnelenen aday
@@ -661,11 +671,22 @@ def _vision_error_detail(exc: Exception) -> dict:
     if not isinstance(exc, urllib.error.HTTPError):
         return {"error": type(exc).__name__}
     detail: dict = {"http_status": int(exc.code)}
+    # OpenRouter/Google rate-limit ipuçları: yalnızca sayısal/sınırlı başlıklar.
+    headers = getattr(exc, "headers", None)
+    if headers is not None:
+        rate = {name: str(headers.get(name))[:80] for name in
+                ("Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset")
+                if headers.get(name)}
+        if rate:
+            detail["rate_limit"] = rate
     try:
         error_data = json.loads(exc.read().decode("utf-8", errors="replace"))
         api_error = error_data.get("error") or {}
         if api_error.get("status"):
             detail["status"] = api_error.get("status")
+        limit_source = (api_error.get("metadata") or {}).get("limit_source")
+        if limit_source:
+            detail["limit_source"] = str(limit_source)[:80]
         message = _redact_secrets(str(api_error.get("message") or ""))
         if message:
             detail["message"] = message[:700]
@@ -690,12 +711,13 @@ def _vision_error_detail(exc: Exception) -> dict:
     return detail
 
 
-def _gemini_vision_scores(prompt: str, images: list[dict], model: str, key: str) -> dict[int, float]:
+def _gemini_vision_scores(prompt: str, images: list[dict], model: str, key: str) -> tuple[dict[int, float], str | None]:
     """Gemini generateContent ile tüm adayları TEK istekte puanlar.
 
     429/503 (kota/kapasite) hatalarında aynı istek tekrarlanmaz; hata zincire
     yükseltilir ve doğrudan sonraki sağlayıcı denenir. Yalnızca zaman aşımı
-    (TimeoutError) sınırlı biçimde yeniden denenir.
+    (TimeoutError) sınırlı biçimde yeniden denenir; 60 sn'lik üst sınır zincirin
+    sonraki sağlayıcıya hızlı geçmesini sağlar.
     """
     parts: list[dict] = [{"text": prompt}]
     for position, image in enumerate(images, start=1):
@@ -711,7 +733,7 @@ def _gemini_vision_scores(prompt: str, images: list[dict], model: str, key: str)
     timeouts = 0
     while True:
         try:
-            with urllib.request.urlopen(request, timeout=90) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 answer = json.load(response)["candidates"][0]["content"]["parts"][0]["text"]
             break
         except urllib.error.HTTPError:
@@ -722,26 +744,37 @@ def _gemini_vision_scores(prompt: str, images: list[dict], model: str, key: str)
             if timeouts >= 3:
                 raise
             time.sleep(min(float(2 ** timeouts), 15.0))
-    return _scores_from_json(answer, indices)
+    return _scores_from_json(answer, indices), model
 
 
 def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str, key: str,
-                          *, image_limit: int | None = None, json_mode: bool = False) -> dict[int, float]:
-    """OpenAI-uyumlu Vision uçlarını (Groq, OpenRouter) tek istekte puanlar."""
+                          *, image_limit: int | None = None, json_mode: bool = False,
+                          models: tuple[str, ...] | list[str] | None = None
+                          ) -> tuple[dict[int, float], str | None]:
+    """OpenAI-uyumlu Vision uçlarını (Groq, OpenRouter) tek istekte puanlar.
+
+    ``models`` yalnızca OpenRouter'da kullanılır: ilk model upstream 429/500
+    döndürürse OpenRouter sıradaki ÜCRETSİZ modele otomatik geçer (ücretliye geçiş yok).
+    """
     batch = images if image_limit is None else images[:image_limit]
     content: list[dict] = [{"type": "text", "text": prompt}]
     for image in batch:
         content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + image["b64"]}})
     body: dict = {"model": model, "messages": [{"role": "user", "content": content}],
                   "temperature": 0, "max_completion_tokens": 512}
+    fallbacks = [ad for ad in (models or ()) if ad and ad != model]
+    if fallbacks:
+        body["models"] = [model] + fallbacks
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     request = urllib.request.Request(
         url, data=json.dumps(body).encode("utf-8"),
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(request, timeout=90) as response:
-        answer = json.load(response)["choices"][0]["message"]["content"]
-    return _scores_from_json(answer, [image["index"] for image in batch])
+        payload = json.load(response)
+    answer = payload["choices"][0]["message"]["content"]
+    served = str(payload.get("model") or "").strip() or None
+    return _scores_from_json(answer, [image["index"] for image in batch]), served
 
 
 def _vision_chain() -> list[tuple[str, str, object]]:
@@ -765,10 +798,13 @@ def _vision_chain() -> list[tuple[str, str, object]]:
                           image_limit=GROQ_VISION_IMAGE_LIMIT, json_mode=True)))
     openrouter_key = (os.getenv("OPENROUTER_API_KEY") or "").strip()
     if openrouter_key:
-        model = (os.getenv("OPENROUTER_VISION_MODEL") or "").strip() or DEFAULT_OPENROUTER_VISION_MODEL
-        chain.append(("openrouter", model,
-                      lambda p, i, m=model, k=openrouter_key: _openai_vision_scores(
-                          p, i, m, "https://openrouter.ai/api/v1/chat/completions", k)))
+        # Virgülle ayrılmış liste verilebilir; varsayılan TÜMÜ :free olan görsel modellerdir.
+        ham = (os.getenv("OPENROUTER_VISION_MODEL") or "").strip()
+        modeller = tuple(ad.strip() for ad in ham.split(",") if ad.strip()) or OPENROUTER_VISION_MODELS
+        modeller = tuple(ad for ad in modeller if ad.endswith(":free")) or (DEFAULT_OPENROUTER_VISION_MODEL,)
+        chain.append(("openrouter", modeller[0],
+                      lambda p, i, m=modeller, k=openrouter_key: _openai_vision_scores(
+                          p, i, m[0], "https://openrouter.ai/api/v1/chat/completions", k, models=m)))
     return chain
 
 
@@ -824,10 +860,15 @@ def _visual_text_scores(scene_text: str, candidates: list[dict],
         winner: str | None = None
         for name, model, runner in _vision_chain():
             entry: dict = {"provider": name, "model": model, "images": len(images),
+                           "images_sent": (min(len(images), GROQ_VISION_IMAGE_LIMIT) if name == "groq"
+                                           else len(images)),
                            "image_limit": GROQ_VISION_IMAGE_LIMIT if name == "groq" else None,
                            "ok": False, "scored": 0}
             try:
-                by_index = runner(prompt, images)
+                by_index, served_model = runner(prompt, images)
+                if served_model and served_model != model:
+                    # OpenRouter ücretsiz zincirinde hangi modelin cevap verdiği.
+                    entry["served_model"] = served_model
             except Exception as exc:  # noqa: BLE001 — fail closed, sıradaki sağlayıcı denenir
                 entry.update(_vision_error_detail(exc))
                 by_index = {}
@@ -846,8 +887,10 @@ def _visual_text_scores(scene_text: str, candidates: list[dict],
             print("  [vision] kurulu vision saglayicisi yok (fail-closed)")
         else:
             summary = " -> ".join(
-                f"{e['provider']}/{e['model']}="
-                + (f"OK {e['scored']}/{e['images']}" if e["ok"]
+                f"{e['provider']}/{e['model']}"
+                + (f"->{e['served_model']}" if e.get("served_model") else "")
+                + "="
+                + (f"OK {e['scored']}/{e.get('images_sent', e['images'])}" if e["ok"]
                    else f"HTTP {e.get('http_status') or e.get('error') or 'no_score'}")
                 for e in log)
             print(f"  [vision] {summary}")

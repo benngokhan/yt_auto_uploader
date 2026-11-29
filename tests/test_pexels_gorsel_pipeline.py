@@ -99,7 +99,8 @@ class PexelsGorselPipelineTests(unittest.TestCase):
                                 "message": "Quota exceeded for generateContent"}}
         groq_403 = {"error": {"code": 403, "status": "FORBIDDEN",
                               "message": "model_permission_blocked_project"}}
-        openrouter_ok = {"choices": [{"message": {"content": "{\"scores\":[0.87]}"}}]}
+        openrouter_ok = {"model": "google/gemma-4-26b-a4b-it:free",
+                         "choices": [{"message": {"content": "{\"scores\":[0.87]}"}}]}
         responses = [
             self._http_error(
                 "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
@@ -124,6 +125,22 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         self.assertEqual(attempts[1]["image_limit"], gorsel_uret.GROQ_VISION_IMAGE_LIMIT)
         self.assertEqual(attempts[2]["model"], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
         self.assertEqual(attempts[2]["scored"], 1)
+        self.assertEqual(attempts[2]["served_model"], "google/gemma-4-26b-a4b-it:free")
+        # Gönderilen görsel sayısı: Groq 3 ile sınırlı, OpenRouter adayın tamamı.
+        self.assertLessEqual(attempts[1]["images_sent"], gorsel_uret.GROQ_VISION_IMAGE_LIMIT)
+        self.assertEqual(attempts[1]["images_sent"], attempts[1]["images"])
+        self.assertEqual(attempts[2]["images_sent"], 1)
+
+        # OpenRouter isteği TÜMÜ :free model listesi taşır → ücretliye otomatik geçiş YOK.
+        openrouter_body = json.loads(call.call_args_list[2].args[0].data.decode("utf-8"))
+        self.assertEqual(openrouter_body["model"], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
+        self.assertTrue(openrouter_body["models"])
+        self.assertTrue(all(ad.endswith(":free") for ad in openrouter_body["models"]))
+        self.assertEqual(openrouter_body["models"][0], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
+        # Groq'ta models (model fallback) yok; json modu açık.
+        groq_body = json.loads(call.call_args_list[1].args[0].data.decode("utf-8"))
+        self.assertNotIn("models", groq_body)
+        self.assertEqual(groq_body["response_format"], {"type": "json_object"})
         # Teşhis kaydına hiçbir API anahtarı sızmaz.
         self.assertNotIn("fixture", json.dumps(attempts))
 
@@ -232,8 +249,39 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         self.assertEqual(scores, [0.7, 0.8, 0.9, None, None, None])
         self.assertEqual(attempts[0]["provider"], "groq")
         self.assertEqual(attempts[0]["images"], 6)
+        self.assertEqual(attempts[0]["images_sent"], gorsel_uret.GROQ_VISION_IMAGE_LIMIT)
         self.assertEqual(attempts[0]["image_limit"], gorsel_uret.GROQ_VISION_IMAGE_LIMIT)
         self.assertEqual(attempts[0]["scored"], 3)
+
+    def test_openrouter_never_sends_a_paid_model_even_with_env_override(self):
+        """Ücretli model verilse bile OpenRouter isteğine yalnızca :free modeller girer."""
+        import io
+        import json
+
+        env = dict(self.VISION_ENV)
+        env["GEMINI_API_KEY"] = ""
+        env["GROQ_API_KEY"] = ""
+        env["OPENROUTER_VISION_MODEL"] = "openai/gpt-4o"
+        bodies = []
+
+        def fake_urlopen(request, timeout=None):  # noqa: ARG001
+            bodies.append(json.loads(request.data.decode("utf-8")))
+            payload = {"model": "google/gemma-4-31b-it:free",
+                       "choices": [{"message": {"content": "{\"scores\":[0.55]}"}}]}
+            return io.BytesIO(json.dumps(payload).encode("utf-8"))
+
+        with mock.patch.dict(os.environ, env), \
+             mock.patch.object(gorsel_uret, "_indir", side_effect=self._fake_download), \
+             mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            scores = gorsel_uret._visual_text_scores(
+                "A pressure gauge.", [{"preview_url": "https://images.example.test/1.jpg"}])
+
+        self.assertEqual(scores, [0.55])
+        body = bodies[0]
+        self.assertEqual(body["model"], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
+        self.assertNotIn("openai/gpt-4o", json.dumps(body))
+        for ad in body.get("models", [body["model"]]):
+            self.assertTrue(ad.endswith(":free"), ad)
 
     def test_scene_own_query_always_precedes_shorter_fallbacks(self):
         adaylar = gorsel_uret._sorgu_adaylari(

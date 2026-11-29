@@ -59,7 +59,12 @@ def _zincir_ozeti() -> str:
     """Kurulu Vision zincirini (sağlayıcı/model) anahtar değeri olmadan yazar."""
     parcalar = []
     for ad, model, _runner in visual._vision_chain():
-        ek = " (<=3 gorsel)" if ad == "groq" else ""
+        if ad == "groq":
+            ek = f" (<= {visual.GROQ_VISION_IMAGE_LIMIT} gorsel)"
+        elif ad == "openrouter":
+            ek = f" (+{max(len(visual.OPENROUTER_VISION_MODELS) - 1, 0)} ucretsiz yedek)"
+        else:
+            ek = ""
         parcalar.append(f"{ad}/{model}{ek}")
     return " -> ".join(parcalar) or "KURULU VISION SAGLAYICISI YOK"
 
@@ -108,20 +113,26 @@ def main() -> int:
     if not denemeler:
         print("  (kayit yok: aday toplanamadi ya da Vision cagrisi yapilmadi)")
     else:
-        genislikler = [3, 46, 6, 7, 7, 10, 26]
-        print("  " + _satir(["#", "saglayici/model", "http", "gorsel", "limit", "skorlanan", "sonuc"], genislikler))
+        genislikler = [3, 46, 6, 6, 9, 9, 30]
+        print("  " + _satir(["#", "saglayici/model", "http", "aday", "gonderilen", "skorlanan", "sonuc"], genislikler))
         print("  " + "-" * (sum(genislikler) + 3 * (len(genislikler) - 1)))
         for i, deneme in enumerate(denemeler, start=1):
-            sonuc = "OK" if deneme.get("ok") else str(deneme.get("error") or deneme.get("status") or "HATA")
+            sonuc = "OK" if deneme.get("ok") else str(deneme.get("error") or deneme.get("limit_source")
+                                                      or deneme.get("status") or "HATA")
+            model_etiketi = f"{deneme.get('provider', '?')}/{deneme.get('model', '?')}"
+            if deneme.get("served_model"):
+                model_etiketi += f"->{deneme['served_model']}"
             print("  " + _satir([
                 str(i),
-                f"{deneme.get('provider', '?')}/{deneme.get('model', '?')}",
+                model_etiketi,
                 str(deneme.get("http_status") or "-"),
                 str(deneme.get("images") or 0),
-                str(deneme.get("image_limit") or "-"),
+                str(deneme.get("images_sent") or deneme.get("images") or 0),
                 str(deneme.get("scored") or 0),
                 sonuc,
             ], genislikler))
+            if deneme.get("rate_limit"):
+                print("      rate-limit: " + json.dumps(deneme["rate_limit"], ensure_ascii=False))
 
     # --- Aday tablosu: ret nedenleri + skor + koken ------------------------------------
     adaylar = [kayit for sorgu in sahne_rapor.get("queries", [])
