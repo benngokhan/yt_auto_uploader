@@ -1,5 +1,5 @@
 """Read-only/free provider preflight. Never creates media or calls paid APIs."""
-import json,os,sys,urllib.request
+import json,os,sys,urllib.request,urllib.error
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'motor'))
 import boston_arastirma as r
@@ -28,7 +28,9 @@ try:
  if served!=MODEL or not isinstance(content,str) or not content.strip():
   raise RuntimeError('free model returned no valid text or different model')
  print('OpenRouter free model OK:',served)
+except urllib.error.HTTPError as exc:
+ print('OpenRouter free model FAILED: HTTP',exc.code);failures.append('free_model')
 except Exception as exc:
- # Never print the exception: an error may include credential-bearing URL/header data.
+ # Never print the exception: it may include credential-bearing URL/header data.
  print('OpenRouter free model FAILED:',type(exc).__name__);failures.append('free_model')
 if failures:raise SystemExit('Preflight failed: '+', '.join(failures))
