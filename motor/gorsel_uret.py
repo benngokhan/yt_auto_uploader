@@ -777,8 +777,44 @@ def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str,
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(request, timeout=90) as response:
         payload = json.load(response)
-    answer = payload["choices"][0]["message"]["content"]
+    # OpenAI-uyumlu uçlar her zaman düz string döndürmez: bazı modeller
+    # content'i parçalara böler veya boş bırakıp refusal/finish_reason üretir.
+    # Önce yanıtın yapısını güvenli biçimde normalize et; reasoning metnini
+    # asla skor olarak yorumlama.
     served = str(payload.get("model") or "").strip() or None
+    choices = payload.get("choices")
+    if not isinstance(choices, list) or not choices:
+        api_error = payload.get("error")
+        if isinstance(api_error, dict):
+            code = str(api_error.get("code") or api_error.get("type") or "provider_error")
+            message = _redact_secrets(str(api_error.get("message") or ""))[:240]
+            raise ValueError(f"openrouter_{code}:{message}")
+        raise ValueError("empty_model_choices")
+
+    choice = choices[0] if isinstance(choices[0], dict) else {}
+    message = choice.get("message") if isinstance(choice.get("message"), dict) else {}
+    answer = message.get("content")
+
+    if isinstance(answer, list):
+        # Multimodal/text-block format: yalnızca text parçalarını birleştir.
+        text_parts = []
+        for part in answer:
+            if isinstance(part, str):
+                text_parts.append(part)
+            elif isinstance(part, dict) and isinstance(part.get("text"), str):
+                text_parts.append(part["text"])
+        answer = "\\n".join(text_parts).strip()
+
+    if not isinstance(answer, str) or not answer.strip():
+        refusal = message.get("refusal")
+        finish = choice.get("finish_reason") or choice.get("native_finish_reason") or "unknown"
+        # Sağlayıcı/model teşhisi; ham payload veya reasoning içeriklerini loglama.
+        refusal_tag = "refusal" if refusal else "no_text_content"
+        raise ValueError(
+            f"empty_model_content:{refusal_tag};finish_reason={str(finish)[:60]};"
+            f"served_model={served or 'unknown'}"
+        )
+
     return _scores_from_json(answer, [image["index"] for image in batch]), served
 
 
