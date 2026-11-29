@@ -54,9 +54,10 @@ jobs:
 
       - name: Tek sahne Vision kontrolü (gerçek API)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: "" # kotası tükenmiş, bu testte tüketme
+          GROQ_API_KEY: "" # proje izni yok; bu test OpenRouter'ı yalıtır
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_VISION_MODEL: "nvidia/nemotron-3.5-super-vl:free"
           # İzole dal testi: ücret/kota belirsiz görsel üreticileri çağrılmaz.
           CLOUDFLARE_ACCOUNT_ID: ""
           CLOUDFLARE_API_TOKEN: ""

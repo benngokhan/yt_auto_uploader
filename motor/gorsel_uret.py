@@ -772,6 +772,11 @@ def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str,
     fallbacks = [ad for ad in (models or ()) if ad and ad != model]
     if fallbacks:
         body["models"] = [model] + fallbacks
+    if urllib.parse.urlparse(url).hostname == "openrouter.ai":
+        # Bazı ücretsiz modeller varsayılan olarak tüm çıktı bütçesini düşünmeye
+        # ayırıp boş content/finish_reason=length döndürebiliyor. Gateway'den
+        # düşünmeyi kapatmasını iste; yine de yanıtı doğrulamadan kabul etme.
+        body["reasoning"] = {"enabled": False}
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     request = urllib.request.Request(

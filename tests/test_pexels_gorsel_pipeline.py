@@ -182,6 +182,7 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         # OpenRouter isteği TÜMÜ :free model listesi taşır → ücretliye otomatik geçiş YOK.
         openrouter_body = json.loads(call.call_args_list[2].args[0].data.decode("utf-8"))
         self.assertEqual(openrouter_body["model"], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
+        self.assertEqual(openrouter_body["reasoning"], {"enabled": False})
         self.assertTrue(openrouter_body["models"])
         self.assertTrue(all(ad.endswith(":free") for ad in openrouter_body["models"]))
         self.assertEqual(openrouter_body["models"][0], gorsel_uret.DEFAULT_OPENROUTER_VISION_MODEL)
