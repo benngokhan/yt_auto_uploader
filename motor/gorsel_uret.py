@@ -832,20 +832,25 @@ def _vision_chain() -> list[tuple[str, str, object]]:
     otomatik geçiş yapılmaz.
     """
     chain: list[tuple[str, str, object]] = []
+    # İsteğe bağlı daraltma: varsayılan zinciri değiştirmez ve yalnız bilinen
+    # sağlayıcıları kabul eder. Boş/yanlış liste hiçbir hakem çalıştırmaz.
+    requested = os.getenv("MOTOR_VISION_PROVIDERS")
+    allowed = ({x.strip().lower() for x in requested.split(",")} if requested is not None
+               else {"gemini", "groq", "openrouter"})
     gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
-    if gemini_key:
+    if gemini_key and "gemini" in allowed:
         model = (os.getenv("GEMINI_VISION_MODEL") or "").strip() or SEMANTIC_MODEL
         chain.append(("gemini", model,
                       lambda p, i, m=model, k=gemini_key: _gemini_vision_scores(p, i, m, k)))
     groq_key = (os.getenv("GROQ_API_KEY") or "").strip()
-    if groq_key:
+    if groq_key and "groq" in allowed:
         model = (os.getenv("GROQ_VISION_MODEL") or "").strip() or DEFAULT_GROQ_VISION_MODEL
         chain.append(("groq", model,
                       lambda p, i, m=model, k=groq_key: _openai_vision_scores(
                           p, i, m, "https://api.groq.com/openai/v1/chat/completions", k,
                           image_limit=GROQ_VISION_IMAGE_LIMIT, json_mode=True)))
     openrouter_key = (os.getenv("OPENROUTER_API_KEY") or "").strip()
-    if openrouter_key:
+    if openrouter_key and "openrouter" in allowed:
         # Virgülle ayrılmış liste verilebilir; varsayılan TÜMÜ :free olan görsel modellerdir.
         ham = (os.getenv("OPENROUTER_VISION_MODEL") or "").strip()
         modeller = tuple(ad.strip() for ad in ham.split(",") if ad.strip()) or OPENROUTER_VISION_MODELS

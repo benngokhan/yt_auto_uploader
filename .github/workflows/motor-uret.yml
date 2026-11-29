@@ -105,8 +105,10 @@ jobs:
           MOTOR_VOICE_ID: Charon
           MOTOR_XTTS_REFERENCE: ref_095.wav
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY: "" # proje izni yok; metinde doğrudan Gemini kullan
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MOTOR_VISION_PROVIDERS: "openrouter"
+          OPENROUTER_VISION_MODEL: "nvidia/nemotron-3.5-super-vl:free"
           MOTOR_KONU: ${{ inputs.konu }}
           MOTOR_KURU: ${{ inputs.kuru }}
           MOTOR_SAHNE: ${{ inputs.sahne }}

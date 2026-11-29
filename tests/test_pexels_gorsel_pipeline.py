@@ -45,6 +45,14 @@ def _make_textured_photo(w=1200, h=1800, base_rgb=(145, 170, 190), bright_border
 
 
 class PexelsGorselPipelineTests(unittest.TestCase):
+    def test_vision_provider_filter_never_falls_back_to_unlisted_provider(self):
+        env = {"GEMINI_API_KEY": "fixture", "GROQ_API_KEY": "fixture", "OPENROUTER_API_KEY": "fixture",
+               "MOTOR_VISION_PROVIDERS": "openrouter"}
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual([x[0] for x in gorsel_uret._vision_chain()], ["openrouter"])
+        with mock.patch.dict(os.environ, {**env, "MOTOR_VISION_PROVIDERS": "unknown"}):
+            self.assertEqual(gorsel_uret._vision_chain(), [])
+
     def test_visual_search_prompt_keeps_topic_and_does_not_force_science(self):
         uret = _import_uret_without_persisting_quota_counter()
         with mock.patch.object(uret, "_llm_json", return_value={}) as llm:
