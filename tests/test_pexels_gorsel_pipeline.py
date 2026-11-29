@@ -53,6 +53,30 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {**env, "MOTOR_VISION_PROVIDERS": "unknown"}):
             self.assertEqual(gorsel_uret._vision_chain(), [])
 
+    def test_openrouter_batches_never_invent_missing_scores(self):
+        images = [{"index": i, "b64": "x"} for i in range(4)]
+        def runner(_prompt, batch, *_args, **_kwargs):
+            if batch[0]["index"] == 2:
+                raise ValueError("invalid_score_payload")
+            return {x["index"]: 0.8 for x in batch}, "test:free"
+        with mock.patch.dict(os.environ, {"OPENROUTER_VISION_BATCH_SIZE": "2"}), \
+             mock.patch.object(gorsel_uret, "_openai_vision_scores", side_effect=runner) as mocked:
+            scores, model = gorsel_uret._openrouter_batched_scores("scene", images, ("test:free",), "fixture")
+        self.assertEqual(scores, {0: 0.8, 1: 0.8})
+        self.assertEqual(model, "test:free")
+        self.assertEqual(mocked.call_count, 2)
+
+    def test_controlled_exposure_keeps_all_quality_gates(self):
+        im = _make_textured_photo(800, 1200, base_rgb=(83, 83, 83))
+        corrected, reason, changed = gorsel_uret._kontrollu_pozlama(im)
+        self.assertTrue(changed, reason)
+        self.assertIsNotNone(corrected)
+        self.assertEqual(gorsel_uret._ham_kusurlu_mu(corrected), (False, "ok"))
+        very_dark = Image.new("RGB", (800, 1200), (20, 20, 20))
+        self.assertIsNone(gorsel_uret._kontrollu_pozlama(very_dark)[0])
+        cutout = _make_textured_photo(800, 1200, base_rgb=(83, 83, 83), bright_border=True)
+        self.assertIsNone(gorsel_uret._kontrollu_pozlama(cutout)[0])
+
     def test_visual_search_prompt_keeps_topic_and_does_not_force_science(self):
         uret = _import_uret_without_persisting_quota_counter()
         with mock.patch.object(uret, "_llm_json", return_value={}) as llm:

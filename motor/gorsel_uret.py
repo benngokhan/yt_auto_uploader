@@ -431,6 +431,23 @@ def _ham_kusurlu_mu(im: Image.Image) -> tuple[bool, str]:
     return False, "ok"
 
 
+def _kontrollu_pozlama(im: Image.Image) -> tuple[Image.Image | None, str, bool]:
+    """Hafif karanlık stok fotoğrafını düzeltir; tüm piksel kapılarını yeniden uygular."""
+    rgb = im.convert("RGB")
+    defective, reason = _ham_kusurlu_mu(rgb)
+    if not defective:
+        return rgb, "ok", False
+    brightness = average_image_brightness(rgb)
+    # Çok karanlık ve diğer kusurları (özellikle beyaz fon) düzeltmeyle aklama.
+    if not reason.startswith("karanlik_gorsel(") or brightness < 75:
+        return None, reason, False
+    corrected = ImageEnhance.Brightness(rgb).enhance(1.4)
+    defective, new_reason = _ham_kusurlu_mu(corrected)
+    if defective:
+        return None, new_reason, False
+    return corrected, "ok", True
+
+
 def dikey_kirp(img: Image.Image) -> Image.Image:
     """9:16 dikey kadraj (1350x2400).
     Dikey/kareye yakın fotoğrafları akıllı merkez kırpar;
@@ -825,6 +842,32 @@ def _openai_vision_scores(prompt: str, images: list[dict], model: str, url: str,
     return _scores_from_json(answer, [image["index"] for image in batch]), served
 
 
+def _openrouter_batched_scores(prompt: str, images: list[dict], models: tuple[str, ...],
+                               key: str) -> tuple[dict[int, float], str | None]:
+    """Opsiyonel küçük gruplar; her skor yalnız gerçek, tam yanıtlı gruptan gelir."""
+    raw = (os.getenv("OPENROUTER_VISION_BATCH_SIZE") or "").strip()
+    try:
+        batch_size = max(1, min(12, int(raw))) if raw else 12
+    except ValueError:
+        batch_size = 12
+    scores: dict[int, float] = {}
+    served_models: set[str] = set()
+    errors = []
+    for offset in range(0, len(images), batch_size):
+        batch = images[offset:offset + batch_size]
+        try:
+            part, served = _openai_vision_scores(prompt, batch, models[0],
+                        "https://openrouter.ai/api/v1/chat/completions", key, models=models)
+            scores.update(part)
+            if served:
+                served_models.add(served)
+        except Exception as exc:  # noqa: BLE001 — yalnız hata alan grup puansız kalır
+            errors.append(exc)
+    if not scores and errors:
+        raise errors[-1]
+    return scores, ",".join(sorted(served_models)) or None
+
+
 def _vision_chain() -> list[tuple[str, str, object]]:
     """Kurulu sağlayıcılar: Gemini -> Groq -> OpenRouter.
 
@@ -857,8 +900,7 @@ def _vision_chain() -> list[tuple[str, str, object]]:
         modeller = tuple(ad for ad in modeller if ad.endswith(":free")) or (DEFAULT_OPENROUTER_VISION_MODEL,)
         modeller = modeller[:OPENROUTER_MODELS_MAX]  # API üst sınırı: 3 (fazlası HTTP 400)
         chain.append(("openrouter", modeller[0],
-                      lambda p, i, m=modeller, k=openrouter_key: _openai_vision_scores(
-                          p, i, m[0], "https://openrouter.ai/api/v1/chat/completions", k, models=m)))
+                      lambda p, i, m=modeller, k=openrouter_key: _openrouter_batched_scores(p, i, m, k)))
     return chain
 
 
@@ -918,6 +960,8 @@ def _visual_text_scores(scene_text: str, candidates: list[dict],
                                            else len(images)),
                            "image_limit": GROQ_VISION_IMAGE_LIMIT if name == "groq" else None,
                            "ok": False, "scored": 0}
+            if name == "openrouter" and (os.getenv("OPENROUTER_VISION_BATCH_SIZE") or "").strip():
+                entry["batch_size_requested"] = (os.getenv("OPENROUTER_VISION_BATCH_SIZE") or "")[:10]
             try:
                 by_index, served_model = runner(prompt, images)
                 if served_model and served_model != model:
@@ -1210,13 +1254,13 @@ def sahneler_icin_gorseller(
                     _indir(record["image_url"], raw)
                     with Image.open(raw) as im:
                         im.load()
-                        defective, reason = _ham_kusurlu_mu(im)
-                        if defective:
-                            record["rejection_reason"] = f"pixel_filter:{reason}"
-                            raw.unlink(missing_ok=True)
-                            continue
-                    with Image.open(raw) as im:
-                        processed = sinematik_isle(dikey_kirp(im.convert("RGB")), tohum=20261100 + scene_index)
+                        corrected, reason, exposure_applied = _kontrollu_pozlama(im)
+                    if corrected is None:
+                        record["rejection_reason"] = f"pixel_filter:{reason}"
+                        raw.unlink(missing_ok=True)
+                        continue
+                    record["exposure_correction"] = "brightness_1.4" if exposure_applied else "none"
+                    processed = sinematik_isle(dikey_kirp(corrected), tohum=20261100 + scene_index)
                     processed_brightness = average_image_brightness(processed)
                     if processed_brightness < MIN_AVG_BRIGHTNESS:
                         record["rejection_reason"] = f"processed_dark_image:{processed_brightness:.1f}/255"

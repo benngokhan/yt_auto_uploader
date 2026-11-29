@@ -109,6 +109,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           MOTOR_VISION_PROVIDERS: "openrouter"
           OPENROUTER_VISION_MODEL: "nvidia/nemotron-3.5-super-vl:free"
+          OPENROUTER_VISION_BATCH_SIZE: "6" # 12 yerine iki doğrulanmış alt grup
           MOTOR_KONU: ${{ inputs.konu }}
           MOTOR_KURU: ${{ inputs.kuru }}
           MOTOR_SAHNE: ${{ inputs.sahne }}
