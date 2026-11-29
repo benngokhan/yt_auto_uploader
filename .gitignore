@@ -26,6 +26,10 @@ build/
 motor/assets/
 motor/cikti/
 
+# Tek sahnelik Vision kontrolü çıktıları (motor/vision_tek_sahne_kontrol.py)
+motor/cikti_vision_kontrol/
+vision_kontrol_sonucu.json
+
 # Drive'a yüklenen büyük dosyalar (geçici)
 paylas/
 

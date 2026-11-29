@@ -1419,7 +1419,7 @@ def _sablon_v2_uret(a, ayar: dict, sahne_sayisi: int, calisma=None) -> int:
         selected = row.get("selected") if isinstance(row, dict) else None
         if not isinstance(selected, dict) \
                 or selected.get("provider") not in {"pexels", "pixabay", "cloudflare", "pollinations"} \
-                or selected.get("score_origin") not in {"live_gemini_vision", "live_groq_qwen3.8_vision"}:
+                or selected.get("score_origin") not in {"live_gemini_vision", "live_groq_qwen3.8_vision", "live_openrouter_vision"}:
             raise SystemExit(f"Shorts v2 sahne {index}: izinli sağlayıcıdan canlı Vision kanıtı yok.")
 
     from shorts_acceptance import sha256_file

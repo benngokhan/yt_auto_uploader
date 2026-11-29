@@ -102,6 +102,8 @@ class ShortsV2GateTests(unittest.TestCase):
         for provider, score_origin in (
             ("cloudflare", "live_gemini_vision"),
             ("pollinations", "live_groq_qwen3.8_vision"),
+            ("cloudflare", "live_openrouter_vision"),
+            ("pollinations", "live_openrouter_vision"),
         ):
             with self.subTest(provider=provider), tempfile.TemporaryDirectory(dir=ROOT / ".agent_tmp") as temp:
                 root = Path(temp)

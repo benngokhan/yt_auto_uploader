@@ -145,7 +145,7 @@ def _validate_visual_report(report: dict) -> list[dict]:
         elif url:
             raise ShortsAcceptanceError(f"Görsel sahne {index} AI sağlayıcısı sahte kaynak URL'si taşıyor")
         score_origin = selected.get("score_origin")
-        if score_origin not in {"live_gemini_vision", "live_groq_qwen3.8_vision"}:
+        if score_origin not in {"live_gemini_vision", "live_groq_qwen3.8_vision", "live_openrouter_vision"}:
             raise ShortsAcceptanceError(f"Görsel sahne {index} skor kökeni doğrulanamadı")
         score = _finite_float(selected.get("semantic_similarity"), f"Sahne {index} semantik skor")
         if score < SEMANTIC_THRESHOLD or score > 1.0:
