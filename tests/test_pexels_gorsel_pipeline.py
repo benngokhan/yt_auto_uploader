@@ -571,12 +571,15 @@ class PexelsGorselPipelineTests(unittest.TestCase):
             self.assertEqual(report["scenes"][0]["fallback"], "plain_background")
             self.assertEqual(report["scenes"][0]["queries"], [])
 
-    def test_empty_query_plan_does_not_inject_general_science_fallbacks(self):
+    def test_empty_query_plan_uses_topic_specific_fallback_not_generic_science(self):
         uret = _import_uret_without_persisting_quota_counter()
         with mock.patch.object(uret, "_llm_json", return_value={}):
             searches, backups = uret._gorsel_aramalari("uçak tuvaleti", ["Vakum hattı."], {})
-        self.assertEqual(searches, [{"ana": "", "alternatif": ""}])
-        self.assertEqual(backups, [])
+        self.assertEqual(len(searches), 1)
+        self.assertIn("uçak tuvaleti", searches[0]["ana"])
+        self.assertIn("Vakum", searches[0]["ana"])
+        self.assertNotIn("science", searches[0]["ana"].casefold())
+        self.assertEqual(len(backups), 1)
 
     def test_visual_generation_is_locked_without_green_test_gate(self):
         with tempfile.TemporaryDirectory() as td, mock.patch.dict(os.environ, {"MOTOR_VISUAL_QA_PASSED": "0"}):
