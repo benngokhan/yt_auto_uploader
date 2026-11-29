@@ -1732,6 +1732,9 @@ def main() -> int:
     ap.add_argument("--boston-bundle", help="Onaylı Boston206 varlık paketi; yeni üretim sağlayıcısı çağrılmaz")
     ap.add_argument("--boston-output", help="Yeni ve boş çıktı klasörü")
     ap.add_argument("--boston-mode", choices=("check", "stills", "render"), default="check")
+    ap.add_argument("--voynich-charon", action="store_true", help="Voynich için Charon sesli ayrı Boston tarzı önizleme")
+    ap.add_argument("--voynich-output", help="Voynich önizlemesi için yeni çıktı klasörü")
+    ap.add_argument("--voynich-whisper-model", default="base", help="Ses kontrol modeli")
     ap.add_argument("--sahne", type=int, default=0, help="0 = ayardan oku")
     ap.add_argument("--sure-min", type=float, default=0, help="0 = ayardan oku")
     ap.add_argument("--sure-max", type=float, default=0, help="0 = ayardan oku")
@@ -1742,6 +1745,18 @@ def main() -> int:
     ap.add_argument("--onay-verildi", action="store_true",
                     help="Kullanıcı videoyu izleyip onayladı: Drive + tablo + yayın kuyruğu")
     a = ap.parse_args()
+    if a.voynich_charon:
+        if not a.voynich_output:
+            ap.error("--voynich-charon için --voynich-output zorunlu")
+        if (a.konu or a.boston_bundle or a.boston_output or a.boston_mode != 'check'
+                or a.onay_verildi or a.shorts_v2 or a.plan_only or a.sadece_ses
+                or a.sahne or a.sure_min or a.sure_max):
+            ap.error("Voynich önizlemesi başka konu, şablon veya yayın seçenekleriyle birleştirilemez")
+        import voynich_boston
+        print(voynich_boston.run(a.voynich_output, a.voynich_whisper_model))
+        return 0
+    if a.voynich_output or a.voynich_whisper_model != 'base':
+        ap.error("Voynich seçenekleri --voynich-charon gerektirir")
     if a.boston_bundle:
         if not a.boston_output:
             ap.error("--boston-bundle için --boston-output zorunlu")

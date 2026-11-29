@@ -1,0 +1,590 @@
+[
+  {
+    "word": "Yaklaşık",
+    "start": 0.0,
+    "end": 0.88,
+    "probability": 0.8141065239906311
+  },
+  {
+    "word": "600",
+    "start": 0.88,
+    "end": 1.22,
+    "probability": 0.6097201704978943
+  },
+  {
+    "word": "yıllık",
+    "start": 1.22,
+    "end": 1.8,
+    "probability": 0.9570020238558451
+  },
+  {
+    "word": "bir",
+    "start": 1.8,
+    "end": 1.94,
+    "probability": 0.9852504134178162
+  },
+  {
+    "word": "kitap",
+    "start": 1.94,
+    "end": 2.26,
+    "probability": 0.9543135762214661
+  },
+  {
+    "word": "düşün.",
+    "start": 2.26,
+    "end": 2.5,
+    "probability": 0.9490654468536377
+  },
+  {
+    "word": "İçindeki",
+    "start": 3.1,
+    "end": 3.56,
+    "probability": 0.980887308716774
+  },
+  {
+    "word": "yazıyı",
+    "start": 3.56,
+    "end": 3.92,
+    "probability": 0.985291987657547
+  },
+  {
+    "word": "bugün",
+    "start": 3.92,
+    "end": 4.2,
+    "probability": 0.673469066619873
+  },
+  {
+    "word": "bile",
+    "start": 4.2,
+    "end": 4.5,
+    "probability": 0.9959586262702942
+  },
+  {
+    "word": "kimse",
+    "start": 4.5,
+    "end": 4.8,
+    "probability": 0.9879436492919922
+  },
+  {
+    "word": "çözemiyor.",
+    "start": 4.8,
+    "end": 5.44,
+    "probability": 0.8263307362794876
+  },
+  {
+    "word": "Adı,",
+    "start": 5.98,
+    "end": 6.4,
+    "probability": 0.8717352747917175
+  },
+  {
+    "word": "Voin",
+    "start": 6.54,
+    "end": 6.74,
+    "probability": 0.16639316082000732
+  },
+  {
+    "word": "iç",
+    "start": 6.74,
+    "end": 6.94,
+    "probability": 0.5841901898384094
+  },
+  {
+    "word": "yazması.",
+    "start": 6.94,
+    "end": 7.4,
+    "probability": 0.9771045446395874
+  },
+  {
+    "word": "Sayfaları",
+    "start": 8.14,
+    "end": 8.68,
+    "probability": 0.8163455327351888
+  },
+  {
+    "word": "bilinmeyen",
+    "start": 8.68,
+    "end": 9.56,
+    "probability": 0.8184995576739311
+  },
+  {
+    "word": "işaretlerle",
+    "start": 9.56,
+    "end": 10.3,
+    "probability": 0.9084906429052353
+  },
+  {
+    "word": "ve",
+    "start": 10.3,
+    "end": 10.58,
+    "probability": 0.9974988102912903
+  },
+  {
+    "word": "tuhaf",
+    "start": 10.58,
+    "end": 10.96,
+    "probability": 0.9507002433141073
+  },
+  {
+    "word": "çizimlerle",
+    "start": 10.96,
+    "end": 11.54,
+    "probability": 0.983911108970642
+  },
+  {
+    "word": "dolu.",
+    "start": 11.54,
+    "end": 11.78,
+    "probability": 0.9827571511268616
+  },
+  {
+    "word": "Bir",
+    "start": 12.48,
+    "end": 12.72,
+    "probability": 0.6771174073219299
+  },
+  {
+    "word": "sayfada",
+    "start": 12.72,
+    "end": 13.2,
+    "probability": 0.8969626824061075
+  },
+  {
+    "word": "tanıdık",
+    "start": 13.2,
+    "end": 13.72,
+    "probability": 0.9381476789712906
+  },
+  {
+    "word": "gelmeyen",
+    "start": 13.72,
+    "end": 14.14,
+    "probability": 0.9773992300033569
+  },
+  {
+    "word": "bitkiler",
+    "start": 14.14,
+    "end": 14.56,
+    "probability": 0.9721716046333313
+  },
+  {
+    "word": "var.",
+    "start": 14.56,
+    "end": 14.78,
+    "probability": 0.9983067512512207
+  },
+  {
+    "word": "Başka",
+    "start": 15.36,
+    "end": 15.7,
+    "probability": 0.9962942600250244
+  },
+  {
+    "word": "sayfalar",
+    "start": 15.7,
+    "end": 16.14,
+    "probability": 0.8765106797218323
+  },
+  {
+    "word": "da",
+    "start": 16.14,
+    "end": 16.38,
+    "probability": 0.9715155363082886
+  },
+  {
+    "word": "yıldızlara",
+    "start": 16.38,
+    "end": 17.06,
+    "probability": 0.9625138193368912
+  },
+  {
+    "word": "benziyen",
+    "start": 17.06,
+    "end": 17.5,
+    "probability": 0.8404075702031454
+  },
+  {
+    "word": "şekiller",
+    "start": 17.5,
+    "end": 17.94,
+    "probability": 0.8030848801136017
+  },
+  {
+    "word": "ve",
+    "start": 17.94,
+    "end": 18.46,
+    "probability": 0.9807729721069336
+  },
+  {
+    "word": "dairesel",
+    "start": 18.46,
+    "end": 19.12,
+    "probability": 0.8337418834368387
+  },
+  {
+    "word": "çizimler",
+    "start": 19.12,
+    "end": 19.58,
+    "probability": 0.9962856322526932
+  },
+  {
+    "word": "görülüyor.",
+    "start": 19.58,
+    "end": 20.0,
+    "probability": 0.9730178117752075
+  },
+  {
+    "word": "Parşamen",
+    "start": 20.86,
+    "end": 21.34,
+    "probability": 0.6846165657043457
+  },
+  {
+    "word": "üzerinde",
+    "start": 21.34,
+    "end": 21.78,
+    "probability": 0.9772872030735016
+  },
+  {
+    "word": "yapılan",
+    "start": 21.78,
+    "end": 22.16,
+    "probability": 0.9963146448135376
+  },
+  {
+    "word": "incelemeler",
+    "start": 22.16,
+    "end": 22.76,
+    "probability": 0.9058851599693298
+  },
+  {
+    "word": "malzemeyi",
+    "start": 22.76,
+    "end": 23.64,
+    "probability": 0.7379688024520874
+  },
+  {
+    "word": "15.",
+    "start": 23.64,
+    "end": 24.02,
+    "probability": 0.6040196418762207
+  },
+  {
+    "word": "yüzyılın",
+    "start": 24.38,
+    "end": 24.84,
+    "probability": 0.7817139565944672
+  },
+  {
+    "word": "ilk",
+    "start": 24.84,
+    "end": 25.06,
+    "probability": 0.9786379933357239
+  },
+  {
+    "word": "yarısına",
+    "start": 25.06,
+    "end": 25.46,
+    "probability": 0.8285074035326639
+  },
+  {
+    "word": "tarihlendiriyor.",
+    "start": 25.46,
+    "end": 26.26,
+    "probability": 0.976785937945048
+  },
+  {
+    "word": "Kitap",
+    "start": 27.060000000000002,
+    "end": 27.52,
+    "probability": 0.8668694794178009
+  },
+  {
+    "word": "adına",
+    "start": 27.52,
+    "end": 27.94,
+    "probability": 0.8882041275501251
+  },
+  {
+    "word": "1912'de",
+    "start": 27.94,
+    "end": 29.08,
+    "probability": 0.9137415438890457
+  },
+  {
+    "word": "onu",
+    "start": 29.08,
+    "end": 29.28,
+    "probability": 0.8350473642349243
+  },
+  {
+    "word": "satın",
+    "start": 29.28,
+    "end": 29.62,
+    "probability": 0.9507915675640106
+  },
+  {
+    "word": "alan",
+    "start": 29.62,
+    "end": 29.74,
+    "probability": 0.8363568186759949
+  },
+  {
+    "word": "kitapcı,",
+    "start": 29.74,
+    "end": 30.3,
+    "probability": 0.7468973994255066
+  },
+  {
+    "word": "Wilfred",
+    "start": 30.68,
+    "end": 30.98,
+    "probability": 0.6970228552818298
+  },
+  {
+    "word": "Voin",
+    "start": 30.98,
+    "end": 31.28,
+    "probability": 0.19345944747328758
+  },
+  {
+    "word": "içten",
+    "start": 31.28,
+    "end": 31.56,
+    "probability": 0.8984892964363098
+  },
+  {
+    "word": "alıyor.",
+    "start": 31.56,
+    "end": 31.86,
+    "probability": 0.995341569185257
+  },
+  {
+    "word": "Bugün",
+    "start": 32.54,
+    "end": 32.96,
+    "probability": 0.9421970248222351
+  },
+  {
+    "word": "yayıl",
+    "start": 32.96,
+    "end": 33.36,
+    "probability": 0.2084597796201706
+  },
+  {
+    "word": "üniversitesi",
+    "start": 33.36,
+    "end": 33.92,
+    "probability": 0.8878442168235778
+  },
+  {
+    "word": "kütüpanesinde",
+    "start": 33.92,
+    "end": 34.6,
+    "probability": 0.7846527794996897
+  },
+  {
+    "word": "korunuyor",
+    "start": 34.6,
+    "end": 35.04,
+    "probability": 0.7392410238583883
+  },
+  {
+    "word": "ve",
+    "start": 35.04,
+    "end": 35.52,
+    "probability": 0.9747158288955688
+  },
+  {
+    "word": "sayfaları",
+    "start": 35.52,
+    "end": 36.02,
+    "probability": 0.8997692465782166
+  },
+  {
+    "word": "internetten",
+    "start": 36.02,
+    "end": 36.76,
+    "probability": 0.8630428612232208
+  },
+  {
+    "word": "incelenebiliyor.",
+    "start": 36.76,
+    "end": 37.44,
+    "probability": 0.7696108043193817
+  },
+  {
+    "word": "Uzmanlar",
+    "start": 38.3,
+    "end": 38.82,
+    "probability": 0.9613204995791117
+  },
+  {
+    "word": "yıllardır",
+    "start": 38.82,
+    "end": 39.46,
+    "probability": 0.9639192670583725
+  },
+  {
+    "word": "yazıyı",
+    "start": 39.46,
+    "end": 39.78,
+    "probability": 0.9154324233531952
+  },
+  {
+    "word": "anlamaya",
+    "start": 39.78,
+    "end": 40.2,
+    "probability": 0.9613880813121796
+  },
+  {
+    "word": "çalışıyor.",
+    "start": 40.2,
+    "end": 40.7,
+    "probability": 0.9970526993274689
+  },
+  {
+    "word": "Ortaya",
+    "start": 41.36,
+    "end": 41.8,
+    "probability": 0.9118123948574066
+  },
+  {
+    "word": "atılan",
+    "start": 41.8,
+    "end": 42.14,
+    "probability": 0.9886704981327057
+  },
+  {
+    "word": "çözümler",
+    "start": 42.14,
+    "end": 42.62,
+    "probability": 0.9848535507917404
+  },
+  {
+    "word": "var",
+    "start": 42.62,
+    "end": 42.8,
+    "probability": 0.9988248944282532
+  },
+  {
+    "word": "ama",
+    "start": 42.8,
+    "end": 43.34,
+    "probability": 0.8628471493721008
+  },
+  {
+    "word": "hiçbiri",
+    "start": 43.34,
+    "end": 43.9,
+    "probability": 0.9029688239097595
+  },
+  {
+    "word": "genel",
+    "start": 43.9,
+    "end": 44.22,
+    "probability": 0.9341886937618256
+  },
+  {
+    "word": "kabul",
+    "start": 44.22,
+    "end": 44.44,
+    "probability": 0.8024035096168518
+  },
+  {
+    "word": "görmüş",
+    "start": 44.44,
+    "end": 44.88,
+    "probability": 0.9862677156925201
+  },
+  {
+    "word": "değil.",
+    "start": 44.88,
+    "end": 45.1,
+    "probability": 0.9964048862457275
+  },
+  {
+    "word": "Peki",
+    "start": 45.88,
+    "end": 46.08,
+    "probability": 0.9928346872329712
+  },
+  {
+    "word": "bu",
+    "start": 46.08,
+    "end": 46.32,
+    "probability": 0.9207926392555237
+  },
+  {
+    "word": "sayfalar",
+    "start": 46.32,
+    "end": 46.82,
+    "probability": 0.9704827070236206
+  },
+  {
+    "word": "bir",
+    "start": 46.82,
+    "end": 47.0,
+    "probability": 0.9008384943008423
+  },
+  {
+    "word": "gün",
+    "start": 47.0,
+    "end": 47.16,
+    "probability": 0.9954243302345276
+  },
+  {
+    "word": "gerçekten",
+    "start": 47.16,
+    "end": 47.74,
+    "probability": 0.9818815588951111
+  },
+  {
+    "word": "okunabilecek",
+    "start": 47.74,
+    "end": 48.46,
+    "probability": 0.9764806181192398
+  },
+  {
+    "word": "mi?",
+    "start": 48.46,
+    "end": 48.68,
+    "probability": 0.9988383650779724
+  },
+  {
+    "word": "Merakını",
+    "start": 49.28,
+    "end": 49.68,
+    "probability": 0.8976846138636271
+  },
+  {
+    "word": "besle,",
+    "start": 49.68,
+    "end": 50.06,
+    "probability": 0.9513630568981171
+  },
+  {
+    "word": "bilgi",
+    "start": 50.42,
+    "end": 50.66,
+    "probability": 0.8841295540332794
+  },
+  {
+    "word": "dozunu",
+    "start": 50.66,
+    "end": 50.98,
+    "probability": 0.8798985481262207
+  },
+  {
+    "word": "takip",
+    "start": 50.98,
+    "end": 51.38,
+    "probability": 0.8730916678905487
+  },
+  {
+    "word": "et.",
+    "start": 51.38,
+    "end": 51.62,
+    "probability": 0.9563601613044739
+  }
+]

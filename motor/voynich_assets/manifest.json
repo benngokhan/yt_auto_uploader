@@ -1,0 +1,13 @@
+{
+  "note": "Temsili yapay zekâ görselleri; insan onayı değil",
+  "sha256": {
+    "scene01.jpg": "94357613b85a8c25fe2e3a1f8a09d6f23d2bc6c20d0dbb781286c9be80595fdf",
+    "scene02.jpg": "a3e791d7fd3cd06cd8b8cbbcdd6c16141859476de28ad8bdbc4e6b8911739901",
+    "scene03.jpg": "d8d61d02efd574b5bb3e847b9103d785a08b936708371ba79e23315a88dc0121",
+    "scene04.jpg": "784ac772115b0c1a1f2034f5e7ad0195025960b08860c40c423369f9f5694e34",
+    "scene05.jpg": "d802dfaa3cc382987cda7eca0456b1f7f3d76b439964537572ebc94185178bb6",
+    "scene06.jpg": "c419bd99c68951e8544ac41bb194cc354e5ec1664ca313718284580729f36e83",
+    "scene07.jpg": "4f1ae16477aeed6ea366fba23edd82a5a2a7812b11908270580b2d3b871dee62",
+    "scene08.jpg": "dd1eced8244da739ceafbd6f0029834c49084fb33a5d39e223c2c5b5ccb285aa"
+  }
+}
