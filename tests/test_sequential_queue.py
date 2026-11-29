@@ -41,13 +41,43 @@ class SequentialQueueTests(unittest.TestCase):
                'video_156.mp4':meta('video_156.mp4')}
         self.assertEqual(self.select(table,[item('video_156.mp4')])['name'],'video_156.mp4')
 
-    def test_missing_next_does_not_jump_ahead(self):
+    def test_missing_next_skips_to_available_video(self):
         table={n: meta(n) for n in ['video_155.mp4','video_156.mp4','video_158.mp4']}
-        self.assertIsNone(self.select(table,[item('video_158.mp4')],skip=['video_155.mp4']))
+        self.assertEqual(self.select(table,[item('video_158.mp4')],skip=['video_155.mp4'])['name'], 'video_158.mp4')
 
-    def test_held_next_does_not_count_as_published_or_get_bypassed(self):
+    def test_unready_row_skips_to_available_video(self):
         table={'video_155.mp4':meta('video_155.mp4',ready=False),'video_156.mp4':meta('video_156.mp4')}
-        self.assertIsNone(self.select(table,[item('video_155.mp4'),item('video_156.mp4')]))
+        self.assertEqual(self.select(table,[item('video_155.mp4'),item('video_156.mp4')])['name'], 'video_156.mp4')
+
+
+    def test_held_workbook_row_is_selectable_but_published_never_is(self):
+        import io, openpyxl
+        wb=openpyxl.Workbook(); ws=wb.active; ws.title='DRIVE'
+        ws.append(['Durum','Dosya Adı','Video Başlık'])
+        ws.append(['ASKIDA_GORSEL_DUZELTME','video_155.mp4','Bekleyen başlık'])
+        ws.append(['YÜKLENDİ','video_156.mp4','Yayınlanmış başlık'])
+        data=io.BytesIO(); wb.save(data); data.seek(0)
+        records=m.parse_drive_sheet(data)
+        self.assertTrue(records['video_155.mp4']['is_ready'])
+        self.assertFalse(records['video_156.mp4']['is_ready'])
+
+    def test_missing_or_duplicated_cover_skips_candidate(self):
+        table={n:meta(n) for n in ['video_155.mp4','video_156.mp4','video_158.mp4']}
+        images=[{'id':'one','name':'kapak_156.jpg'}, {'id':'two','name':'kapak_156.png'}, {'id':'three','name':'kapak_158.jpg'}]
+        class Request:
+            def execute(self): return {'files':images}
+        class Files:
+            def list(self,**kwargs): return Request()
+        class Drive:
+            def files(self): return Files()
+        with patch.object(m,'_download_workbook_bytes_from_drive',return_value=(object(),'baslik.xlsx')), patch.object(m,'parse_drive_sheet',return_value=table), patch.object(m,'list_drive_videos',return_value=[item(n) for n in table]):
+            result=m.get_next_scheduled_video(Drive(),'queue',video_type='short',require_cover=True)
+        self.assertEqual(result['name'],'video_158.mp4')
+
+    def test_publication_does_not_use_old_or_missing_live_workbook(self):
+        with patch.object(m, '_download_workbook_bytes_from_drive', return_value=None):
+            with self.assertRaisesRegex(RuntimeError, 'Canlı baslik'):
+                m.get_next_scheduled_video(object(), 'queue', video_type='short', require_cover=True)
 
     def test_known_published_157_skipped_after_156(self):
         done=['video_155.mp4','video_156.mp4']

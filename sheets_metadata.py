@@ -232,10 +232,10 @@ def parse_drive_sheet(xlsx_source) -> dict[str, dict]:
         if col_group == "doz_disi" and "doz dışı" not in [t.lower() for t in tags]:
             tags = (tags + ["doz dışı"])[:25]
 
-        # KESİN KURAL: YouTube Link dolu olan, YÜKLENDİ veya ASKIDA olan dosya adları ASLA kuyruğa alınmaz!
+        # Yayımlanmış içerik tekrar alınmaz. ASKIDA sahibi isteğiyle yayına engel değildir.
         is_done = (
             has_yt_link
-            or any(w in status_up for w in ("YÜKLENDİ", "YUKLENDI", "YAYINLANDI", "UPLOADED", "PUBLISHED", "TAMAM", "ASKIDA"))
+            or any(w in status_up for w in ("YÜKLENDİ", "YUKLENDI", "YAYINLANDI", "UPLOADED", "PUBLISHED", "TAMAM"))
             or is_skipped_by_floor(fname)
         )
         has_title = bool(title)
@@ -643,9 +643,17 @@ def get_next_scheduled_video(
     local_xlsx: Optional[Path] = None,
     video_type: str = "auto",
     force_file: str = None,
+    require_cover: bool = False,
 ) -> Optional[dict]:
     skip_ids = skip_ids or set()
-    table = load_table_from_drive_or_local(drive, folder_id, sheets_id=sheets_id, local_fallback=local_xlsx)
+    if require_cover:
+        # Publication requires the live table, never an old local or archive fallback.
+        result = _download_workbook_bytes_from_drive(drive, folder_id, sheets_id='')
+        if not result or result[1] != 'baslik.xlsx':
+            raise RuntimeError('Canlı baslik.xlsx okunamadı; eski tabloyla yayın yapılmadı')
+        table = parse_drive_sheet(result[0])
+    else:
+        table = load_table_from_drive_or_local(drive, folder_id, sheets_id=sheets_id, local_fallback=local_xlsx)
     videos = list_drive_videos(drive, folder_id) if drive else []
 
     # YAYINLANMIŞ DOSYA ADI FİLTRESİ: DRIVE sekmesinde YouTube Link dolu olan veya hazır olmayan adlar ASLA alınmaz
@@ -706,33 +714,39 @@ def get_next_scheduled_video(
             log.warning("Sıra dışı uzun video isteği yok sayıldı: %s", force_file)
         return candidates[0] if candidates else None
 
-    # Shorts are strict consecutive numbers from 150. A missing/not-ready entry
-    # stops the queue instead of silently jumping ahead. Only evidence of a
-    # previous publication (log or YouTube link) advances the expected number.
-    completed_names = {str(x).strip().casefold() for x in skip_ids}
-    completed_names.update(KNOWN_PUBLISHED_NAMES)
-    existing_names = {str(v.get("name", "")).strip().casefold() for v in videos}
-    expected = MIN_SHORTS_NUMBER
-    while True:
-        name = f"video_{expected}.mp4"
-        meta = table.get(name) or {}
-        if name.casefold() in completed_names or meta.get("has_youtube_link") or meta.get("youtube_url"):
-            expected += 1
-            continue
-        # Ne tabloda ne Drive'da olan numara hic var olmamis demektir; sirayi kilitlemez.
-        if not meta and name.casefold() not in existing_names:
-            expected += 1
-            continue
-        break
-
-    if force_file and force_file.casefold() != name.casefold():
-        log.warning("Sıra dışı Shorts isteği yok sayıldı: %s; beklenen %s", force_file, name)
-    candidates = [c for c in collect_ready(want_long=False) if c["name"].casefold() == name.casefold()]
+    # Owner rule: an absent or held entry must not prevent the next complete
+    # video from being selected. Never republish completed IDs/names or guess
+    # between duplicate video/cover files.
+    candidates = [c for c in collect_ready(want_long=False)
+                  if re.fullmatch(r"video_\d+\.mp4", c["name"], flags=re.IGNORECASE)]
+    # A mock or alternate Drive provider can still return duplicated entries.
+    counts = {}
+    for candidate in candidates:
+        key = candidate["name"].casefold()
+        counts[key] = counts.get(key, 0) + 1
+    candidates = [c for c in candidates if counts[c["name"].casefold()] == 1]
+    if require_cover and candidates:
+        folder = SHORTS_COVER_FOLDER_ID if folder_id in {CEO_FOLDER_ID, YOUTUBE_OTOMASYON_FOLDER_ID, DEFAULT_DRIVE_FOLDER_ID} else folder_id
+        covers = []
+        token = None
+        while True:
+            res = drive.files().list(q=f"'{folder}' in parents and trashed=false",
+                                     pageSize=1000, fields="nextPageToken,files(id,name,mimeType)",
+                                     **({"pageToken": token} if token else {})).execute()
+            covers.extend(res.get('files', [])); token = res.get('nextPageToken')
+            if not token:
+                break
+        for c in list(candidates):
+            number = re.fullmatch(r"video_(\d+)\.mp4", c['name'], re.I).group(1)
+            possible = {f"{stem}.{ext}" for stem in (f"kapak_{number}", f"short_kapak_{number}") for ext in ('jpg','jpeg','png')}
+            matching = [x for x in covers if x.get('name','').strip().casefold() in possible]
+            if len(matching) != 1:
+                log.warning("%s için tek bir eşleşen kapak yok; sonraki video kontrol ediliyor.", c['name'])
+                candidates.remove(c)
+    if force_file and candidates and force_file.casefold() != candidates[0]["name"].casefold():
+        log.warning("Sıra dışı Shorts isteği yok sayıldı: %s", force_file)
     if not candidates:
-        log.warning("Sıradaki %s yok veya hazır değil; sıra atlanmadan bekleniyor.", name)
-        return None
-    if len(candidates) != 1:
-        log.error("Sıradaki %s birden fazla sürümle eşleşti; güvenlik için durduruldu.", name)
+        log.warning("Klasörde başlık ve tek bir kapakla eşleşen yeni video bulunamadı.")
         return None
     return candidates[0]
 

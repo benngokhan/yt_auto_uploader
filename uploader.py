@@ -1461,6 +1461,7 @@ def upload_job(
         sheets_id=config.get("sheets_id", DEFAULT_SHEETS_ID),
         video_type=resolved_type,
         force_file=force_file,
+        require_cover=(resolved_type == "short"),
     )
     if not scheduled:
         log.info("Kuyrukta yüklenecek yeni video bulunamadı.")
@@ -1468,6 +1469,8 @@ def upload_job(
             log_uyari_drive(drive, queue_folder, "STOK", "Bu slot için video bulunamadı — kuyruk boş (STOK BİTTİ) veya tür/sütun uyuşması yok")
         except Exception:
             pass
+        if not dry_run and slot_key:
+            raise RuntimeError("Yayınlanacak yeni video, başlık ve eşleşen tek kapak bulunamadı")
         return None
 
     file_id = scheduled["id"]
@@ -1567,7 +1570,7 @@ def upload_job(
                     "kapak + yorum + zincir bağlantısıyla otomatik yayınlanacak.",
                     encoding="utf-8",
                 )
-                return None
+                raise RuntimeError("YouTube günlük yükleme kotası doldu") from None
             raise
         vid_id = response["id"]
         yt_url = f"https://youtu.be/{vid_id}"

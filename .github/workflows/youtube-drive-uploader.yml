@@ -98,6 +98,7 @@ jobs:
         run: pip install -r requirements-publication.txt
 
       - name: Test queue order and duplicate safeguards
+        id: tests
         run: python scripts/publication_tests.py
 
       - name: Resolve publication slot
@@ -109,6 +110,7 @@ jobs:
         run: python slot_guard.py
 
       - name: Configure Google credentials
+        id: credentials
         env:
           GOOGLE_CLIENT_SECRETS_JSON: ${{ secrets.GOOGLE_CLIENT_SECRETS_JSON }}
           GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
@@ -251,6 +253,7 @@ jobs:
           BILGI_SLOT_KEY: ${{ steps.slot.outputs.key }}
           INPUT_FORCE_FILE: ${{ inputs.force_file || '' }}
         run: |
+          exec > >(tee -a publication_attempt.log) 2>&1
           python - <<'PY'
           import os, time
           from datetime import datetime, timezone
@@ -258,7 +261,7 @@ jobs:
           slot_key = os.getenv("BILGI_SLOT_KEY", "").strip()
           if slot_key and os.getenv("GITHUB_EVENT_NAME") == "schedule":
               slot_dt, _ = parse_slot(slot_key)
-              target_start = slot_dt.timestamp() - 75
+              target_start = slot_dt.timestamp()
               wait_sec = target_start - datetime.now(timezone.utc).timestamp()
               if 0 < wait_sec <= 1200:
                   print(f"Erken ısınma başarılı: tam {slot_key} saatinde yayında olması için {int(wait_sec)} sn bekleniyor...")
@@ -290,6 +293,35 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Confirm public video and send the original green Telegram card
+        id: verify
+        if: ${{ success() && steps.slot.outputs.key != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, time
+          from scripts.publication_verify import deliver, latest_due_slot, load_notifications
+          for attempt in range(7):
+              result = deliver()
+              print('BİLDİRİM KONTROLÜ:', json.dumps(result, ensure_ascii=False), flush=True)
+              if result.get('sent'):
+                  break
+              if result.get('reason') == 'already_sent_or_reserved':
+                  entry = load_notifications().get(latest_due_slot(), {})
+                  if entry.get('state') == 'sent':
+                      break
+                  raise RuntimeError('Telegram bildirim durumu belirsiz; tekrar gönderilmedi')
+              if result.get('reason') == 'not_public' and attempt < 6:
+                  time.sleep(20)
+                  continue
+              if os.getenv('PUBLISH_OUTCOME') == 'success':
+                  raise RuntimeError('Yükleme yapıldı ancak yayın veya Telegram bildirimi doğrulanamadı')
+              break
+          PY
+
       - name: Telegram VIP Bildirimi
         if: ${{ always() }}
         env:
@@ -298,6 +330,12 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           PUBLICATION_SLOT: ${{ steps.slot.outputs.key }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+          SLOT_OUTCOME: ${{ steps.slot.outcome }}
+          CREDENTIALS_OUTCOME: ${{ steps.credentials.outcome }}
+          RESERVE_OUTCOME: ${{ steps.reserve.outcome }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
         run: |
           python - <<'PY'
           import json, os, urllib.request
@@ -321,9 +359,27 @@ jobs:
               payload = json.loads(payload_file.read_text(encoding="utf-8"))
               payload["chat_id"] = chat_id
           elif status != "success":
+              log = Path("publication_attempt.log").read_text(encoding="utf8", errors="replace") if Path("publication_attempt.log").exists() else ""
+              low = log.casefold()
+              reasons = [
+                  ("yayınlanacak yeni video, başlık ve eşleşen tek kapak bulunamadı", "Klasörde yayınlanmamış, başlığı ve tek eşleşen kapağı olan video bulunamadı."),
+                  ("canlı baslik.xlsx okunamadı", "Canlı başlık dosyası okunamadı; eski dosyayla yayın yapılmadı."),
+                  ("quotaexceeded", "YouTube günlük kotası doldu."),
+                  ("günlük yükleme kotası doldu", "YouTube günlük kotası doldu."),
+                  ("bu gün için youtube’da planlı video var", "Bu güne ait önceden planlanmış bir video var; çift yayın engellendi."),
+                  ("bu başlık kanalda zaten var", "Aynı başlık kanalda bulundu; tekrar yayın engellendi."),
+                  ("sha256 uyuşmazlığı", "Video onaylı dosyayla eşleşmiyor."),
+              ]
+              reason = next((value for marker,value in reasons if marker in low), "")
+              if not reason:
+                  for key, text in [("TESTS_OUTCOME", "Yayın kontrolleri başarısız oldu."), ("SLOT_OUTCOME", "Yayın saati doğrulanamadı."), ("CREDENTIALS_OUTCOME", "Google bağlantı bilgileri hazırlanamadı."), ("RESERVE_OUTCOME", "Yayın sırası güvenle kaydedilemedi."), ("VERIFY_OUTCOME", "Video veya yayın bildirimi doğrulanamadı.")]:
+                      if os.getenv(key) == "failure":
+                          reason = text
+                          break
+              reason = reason or "Yayın adımı hata verdi; ayrıntı işlem kaydında."
               payload = {
                   "chat_id": chat_id,
-                  "text": f"❌ <b>Bilgi Dozu Otomasyon Уyarısı</b>\nDurum: <code>{status}</code>",
+                  "text": f"❌ <b>Bilgi Dozu yayın uyarısı</b>\n{reason}",
                   "parse_mode": "HTML",
                   "disable_web_page_preview": True,
                   "reply_markup": {
@@ -351,10 +407,3 @@ jobs:
               print(f"::warning::Telegram gönderimi doğrulanamadı ({type(exc).__name__}).")
               raise SystemExit(1) from None
           PY
-
-      - name: Confirm public video and send the original green Telegram card
-        if: ${{ success() && steps.slot.outputs.key != '' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) }}
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/publication_verify.py deliver
