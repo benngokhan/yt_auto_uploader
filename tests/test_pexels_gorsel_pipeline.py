@@ -294,7 +294,7 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         structured = {
             "model": "google/gemma-4-31b-it:free",
             "choices": [{"finish_reason": "stop", "message": {
-                "content": [{"type": "text", "text": "{\\"scores\\":[0.81]}"}]
+                "content": [{"type": "text", "text": json.dumps({"scores": [0.81]})}]
             }}],
         }
         with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(structured).encode())):
