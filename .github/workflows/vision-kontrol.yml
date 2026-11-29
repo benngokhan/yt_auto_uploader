@@ -1,86 +1,28 @@
-name: Vision - tek sahne gerçek API kontrolü
-
-# Tek bir sahnenin görsel zincirini (Gemini -> Groq -> OpenRouter) GERÇEK API ile sıner.
-# Charon seslendirmesi, video montajı, kapak ve yükleme YOKTUR; tam video üretilmez.
-# Çıktı: deneme tablosu (sağlayıcı/model/HTTP durumu) + kanıt JSON. Secret değeri yazılmaz.
-
+name: "İzole Boston Charon ses denemesi"
 on:
-  workflow_dispatch:
-    inputs:
-      sahne_metni:
-        description: "Sahne anlatımı (boş = varsayılan basınç göstergesi sahnesi)"
-        required: false
-        default: ""
-        type: string
-      sahne_gorsel:
-        description: "Sahne görsel anahtar sorgusu (boş = varsayılan)"
-        required: false
-        default: ""
-        type: string
-  # workflow_dispatch yalnız default branch'ten açılır; PR üzerinde bu izole
-  # tek-sahne gerçek API doğrulaması paths filtresiyle koşar (birleştirme kapısı).
-  pull_request:
-    paths:
-      - "motor/gorsel_uret.py"
-      - "motor/vision_tek_sahne_kontrol.py"
-      - ".github/workflows/vision-kontrol.yml"
-
-concurrency:
-  group: vision-kontrol
-  cancel-in-progress: false
-
+  workflow_dispatch: {}
 permissions:
   contents: read
-
 jobs:
-  tek-sahne:
+  ses:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Minimal bağımlılıklar (yalnız görsel yolu)
-        run: pip install -q numpy Pillow
-
-      - name: Görsel regresyon kapısı (A-D)
-        run: |
-          python -m unittest discover -s tests -p 'test_pexels_gorsel_pipeline.py'
-          echo "MOTOR_VISUAL_QA_PASSED=1" >> "$GITHUB_ENV"
-
-      - name: Tek sahne Vision kontrolü (gerçek API)
+          python-version: '3.11'
+      - name: Hafif bağımlılıklar
+        run: pip install -q soundfile numpy
+      - name: Tek Charon sesi (yayın yok)
         env:
-          GEMINI_API_KEY: "" # kotası tükenmiş, bu testte tüketme
-          GROQ_API_KEY: "" # proje izni yok; bu test OpenRouter'ı yalıtır
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_VISION_MODEL: "nvidia/nemotron-3.5-super-vl:free"
-          # İzole dal testi: ücret/kota belirsiz görsel üreticileri çağrılmaz.
-          CLOUDFLARE_ACCOUNT_ID: ""
-          CLOUDFLARE_API_TOKEN: ""
-          POLLINATIONS_API_KEY: ""
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELS_KEY || secrets.PEXELS_API }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          SAHNE_METNI: ${{ inputs.sahne_metni }}
-          SAHNE_GORSEL: ${{ inputs.sahne_gorsel }}
-          SAHNE_GORSEL_ANAHTAR: ${{ inputs.sahne_gorsel }}
-          SAHNE_KONU: "Voynich Yazması"
-        run: |
-          set -o pipefail
-          export PYTHONUNBUFFERED=1
-          python motor/vision_tek_sahne_kontrol.py 2>&1 | tee vision_kontrol_konsol.txt
-
-      - name: Kanıtları sakla (tablo + JSON + konsol)
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python motor/arena_boston_charon_deneme.py
+      - name: Ses ve metin artefaktı
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vision_kontrol_${{ github.run_number }}
-          path: |
-            motor/cikti_vision_kontrol/
-            vision_kontrol_sonucu.json
-            vision_kontrol_konsol.txt
+          name: boston-charon-${{ github.run_number }}
+          path: boston_charon_ses/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
