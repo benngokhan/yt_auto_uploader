@@ -21,6 +21,8 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_boston*.py' -v
           python -m unittest discover -s tests -p 'test_voynich_boston.py' -v
+      - name: Ses kontrolü için gerekli modeli önceden hazırla
+        run: python -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"
       - name: Motorda Voynich üret (sadece önizleme)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

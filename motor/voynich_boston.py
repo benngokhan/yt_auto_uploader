@@ -11,9 +11,9 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parent
 CTA='Merakını besle, Bilgi Dozu’nu takip et!'
 LINES=[
- 'Yaklaşık altı yüz yıllık bir kitap düşün. İçindeki yazıyı bugün bile kimse çözemiyor.',
- 'Adı Voynich Yazması. Sayfaları, bilinmeyen işaretlerle ve tuhaf çizimlerle dolu.',
- 'Bir sayfada tanıdık gelmeyen bitkiler var. Başka sayfalarda yıldızlara benzeyen şekiller ve dairesel çizimler görülüyor.',
+ 'Yaklaşık altı yüz yıllık bir kitap düşün. Yazısı bugün bile çözülemiyor.',
+ 'Adı Voynich Yazması. Sayfaları bilinmeyen işaretler ve tuhaf çizimlerle dolu.',
+ 'Bir sayfada tuhaf bitkiler var. Başka sayfalarda yıldızlara benzeyen şekiller ve dairesel çizimler görülüyor.',
  'Parşömen üzerinde yapılan incelemeler, malzemeyi on beşinci yüzyılın ilk yarısına tarihlendiriyor.',
  "Kitap, adını bin dokuz yüz on ikide onu satın alan kitapçı Wilfrid Voynich'ten alıyor.",
  "Bugün Yale Üniversitesi Kütüphanesi'nde korunuyor ve sayfaları internetten incelenebiliyor.",
@@ -62,7 +62,8 @@ def align(lines,recognized,duration,audio_hash):
 def transcribe(wav,model):
  import numpy as np
  from faster_whisper import WhisperModel
- raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(wav),'-ar','16000','-ac','1','-f','f32le','-'])
+ import imageio_ffmpeg
+ raw=subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-i',str(wav),'-ar','16000','-ac','1','-f','f32le','-'])
  audio=np.frombuffer(raw,dtype='<f4')
  m=WhisperModel(model,device='cpu',compute_type='int8',cpu_threads=4)
  segs,_=m.transcribe(audio,language='tr',beam_size=5,word_timestamps=True,vad_filter=False)
@@ -101,7 +102,8 @@ def run(output,model='base'):
  print('Motor Charon sesi üretiyor...',flush=True)
  tts.uret(text,original,ayar)
  if not original.is_file():raise ValueError('Charon ses üretimi başarısız')
- subprocess.run(['ffmpeg','-v','error','-n','-i',str(original),'-ar','24000','-ac','1','-c:a','pcm_s16le',str(assets/'narration.wav')],check=True)
+ import imageio_ffmpeg
+ subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-n','-i',str(original),'-ar','24000','-ac','1','-c:a','pcm_s16le',str(assets/'narration.wav')],check=True)
  with wave.open(str(assets/'narration.wav')) as f:duration=f.getnframes()/f.getframerate()
  provenance={'provider':'gemini.generateContent','voice_id':'Charon','model':settings['model'],'voice_speed_factor':1,
              'text_sha256':hashlib.sha256(text.encode()).hexdigest(),'original_audio_sha256':sha(original),
