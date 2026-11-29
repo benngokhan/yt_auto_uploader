@@ -1,12 +1,12 @@
 {
-  "zaman": "2026-11-29T07:36:05+00:00",
+  "zaman": "2026-11-29T20:38:26+00:00",
   "servisler": [
     {
       "ad": "Pexels",
       "durum": "ok",
-      "kalan": 24366,
+      "kalan": 24277,
       "limit": 25000,
-      "kullanilan": 634,
+      "kullanilan": 723,
       "birim": "istek/ay",
       "reset_iso": "2026-12-12T13:51:48+00:00",
       "yenilenme": "aylık kota · saatlik 200 istek penceresi",
@@ -16,8 +16,8 @@
       "ad": "Gemini · Charon",
       "durum": "ok",
       "limit": 1500,
-      "kalan": 1498,
-      "kullanilan": 2,
+      "kalan": 1452,
+      "kullanilan": 48,
       "birim": "istek/gün",
       "model_sayisi": 50,
       "yenilenme": "günlük · her gün TR 10:00 (00:00 Pasifik) sıfırlanır",
@@ -46,21 +46,21 @@
     {
       "ad": "Google Drive",
       "durum": "ok",
-      "kalan": 4742929065,
+      "kalan": 4725185649,
       "limit": 16106127360,
-      "kullanilan": 11363198295,
+      "kullanilan": 11380941711,
       "birim": "bayt",
       "kirilim": [
         {
           "ad": "Video + Kapak Kuyruğu (video kapak)",
-          "boyut": 123987792,
-          "dosya": 14,
+          "boyut": 141479535,
+          "dosya": 16,
           "sahip": "active.sav81@gmail.com, galtundal81@gmail.com"
         },
         {
           "ad": "Ana Klasör & baslik.xlsx (Bilgi_Dozu_Yeni_Shorts)",
-          "boyut": 381773861,
-          "dosya": 74,
+          "boyut": 399265949,
+          "dosya": 76,
           "sahip": "active.sav81@gmail.com, galtundal81@gmail.com"
         },
         {
@@ -88,14 +88,14 @@
     {
       "ad": "GitHub Actions",
       "durum": "ok",
-      "kalan": 1377.0,
+      "kalan": 1410.9,
       "limit": 2000,
-      "kullanilan": 623.0,
+      "kullanilan": 589.1,
       "birim": "dk/ay",
-      "actions_dakika": 623.0,
+      "actions_dakika": 589.1,
       "actions_kosu": 500,
       "actions_limit": 2000,
-      "actions_kalan": 1377.0,
+      "actions_kalan": 1410.9,
       "api_kalan": 4999,
       "api_limit": 5000,
       "yenilenme": "aylık 2.000 dk ücretsiz · her ayın 1'inde sıfırlanır",
