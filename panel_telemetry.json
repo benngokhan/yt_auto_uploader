@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29 01:52:43",
-  "generated_at_iso": "2026-11-29T01:52:43.963284+03:00",
+  "generated_at": "2026-11-29 06:49:50",
+  "generated_at_iso": "2026-11-29T06:49:50.721552+03:00",
   "folders": {
     "youtube_otomasyon": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
     "ceo": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
@@ -31,12 +31,12 @@
     "cover_fallback_generation": false
   },
   "queue_summary": {
-    "ready_shorts": 5,
+    "ready_shorts": 4,
     "ready_longs": 0,
-    "total_ready": 5,
-    "days_of_stock": 5,
-    "next_short": "video_189.mp4",
-    "next_short_title": "BBC’nin Makarna Ağacı Şakası: İzleyiciler Nasıl İnandı? #shorts",
+    "total_ready": 4,
+    "days_of_stock": 4,
+    "next_short": "video_190.mp4",
+    "next_short_title": "Bu Tanklar Gerçek Değildi! Şişme Tanklı Hayalet Ordu #shorts",
     "next_long": null,
     "next_long_title": "",
     "missing_covers": []
@@ -289,9 +289,9 @@
       "file_name": "video_189.mp4",
       "number": 189,
       "type": "short",
-      "status": "BEKLEMEDE",
-      "is_ready": true,
-      "is_published": false,
+      "status": "YÜKLENDİ",
+      "is_ready": false,
+      "is_published": true,
       "title": "BBC’nin Makarna Ağacı Şakası: İzleyiciler Nasıl İnandı? #shorts",
       "description": "💬 Spagetti ağaçta yetişmez 😀 Bu, BBC’nin 1 Nisan 1957 tarihli şakasıydı. Videodaki görüntüler orijinal arşiv değil, yapay zekâ ile hazırlanmış temsili canlandırmalardır. Kaynak: https://www.bbc.co.uk/programmes/p0074blp\n\n1 Nisan 1957’de BBC’nin Panorama programı, İsviçre’deki sözde spagetti hasadını gösteren bir şaka yayımladı. Görüntülerde dallardan makarna toplanıyor ve kurumaya bırakılıyordu. Elbette spagetti ağaçta yetişmez! Ciddi haber üslubuyla sunulan bu kurmaca, bazı izleyicilerin kendi makarna ağaçlarını nereden satın alabileceklerini sormalarına yol açtı. Bazılarıysa programı eleştirdi.\n\nSpagetti o dönemde Britanya’da bugünkü kadar yaygın değildi. Bu olay, bir görüntünün gerçekçi görünmesiyle doğru olması arasındaki farkı hatırlatıyor.\n\nGörseller yapay zekâ ile üretilmiş temsili canlandırmalardır. Orijinal BBC arşiv kaydı kullanılmamıştır; kişiler, mekânlar ve ekipmanlar birebir tarihsel kayıt olarak sunulmaz.\n\nKaynaklar: BBC Panorama — The Spaghetti Harvest\nhttps://www.bbc.co.uk/programmes/p0074blp\nBBC On This Day — 1957: BBC fools the nation\nhttp://news.bbc.co.uk/onthisday/hi/dates/stories/april/1/newsid_2819000/2819261.stm\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #tarih #bbc #1nisan",
       "tags": [
