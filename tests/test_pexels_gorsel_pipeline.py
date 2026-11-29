@@ -45,6 +45,26 @@ def _make_textured_photo(w=1200, h=1800, base_rgb=(145, 170, 190), bright_border
 
 
 class PexelsGorselPipelineTests(unittest.TestCase):
+    def test_empty_visual_query_llm_uses_scene_specific_voynich_fallbacks(self):
+        uret = _import_uret_without_persisting_quota_counter()
+        scenes = [
+            "Parşömen 1404 ile 1438 arasına tarihlendi.",
+            "Kitapta bilinmeyen bir yazı sistemi var.",
+            "Bitki çizimleriyle dolu sayfalar içeriyor.",
+            "Gök cisimlerini gösteren şemalar bulunuyor.",
+            "Yazının anlamı hâlâ çözülemedi.",
+            "Eser yüzyıllardır araştırılıyor.",
+            "Kitap Yale kütüphanesinde korunuyor.",
+        ]
+        with mock.patch.object(uret, "_llm_json", return_value={}):
+            queries, fallbacks = uret._gorsel_aramalari("Voynich Yazması", scenes, {})
+        self.assertEqual(len(queries), 7)
+        self.assertTrue(all(q["ana"] and q["alternatif"] for q in queries))
+        self.assertEqual(len({q["ana"] for q in queries}), 7)
+        self.assertIn("Voynich manuscript", queries[0]["ana"])
+        self.assertIn("botanical", queries[2]["ana"])
+        self.assertEqual(len(fallbacks), 7)
+
     def test_visual_judge_retries_a_transient_timeout(self):
         import io
         import json
