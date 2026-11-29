@@ -1,0 +1,28 @@
+name: Voynich Charon ses denemesi
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  ses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Ses bağımlılıkları
+        run: pip install -q soundfile numpy imageio-ffmpeg
+      - name: Charon sesi - yayın yok
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python motor/voynich_charon_ses.py
+      - name: Ses çıktıları
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voynich-charon-${{ github.run_number }}
+          path: voynich_charon_ses/
+          if-no-files-found: warn
+          retention-days: 7
