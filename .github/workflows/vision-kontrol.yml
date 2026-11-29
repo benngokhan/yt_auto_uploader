@@ -57,13 +57,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          # İzole dal testi: ücret/kota belirsiz görsel üreticileri çağrılmaz.
+          CLOUDFLARE_ACCOUNT_ID: ""
+          CLOUDFLARE_API_TOKEN: ""
+          POLLINATIONS_API_KEY: ""
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELS_KEY || secrets.PEXELS_API }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SAHNE_METNI: ${{ inputs.sahne_metni }}
           SAHNE_GORSEL: ${{ inputs.sahne_gorsel }}
+          SAHNE_GORSEL_ANAHTAR: ${{ inputs.sahne_gorsel }}
+          SAHNE_KONU: "Voynich Yazması"
         run: |
           set -o pipefail
           export PYTHONUNBUFFERED=1

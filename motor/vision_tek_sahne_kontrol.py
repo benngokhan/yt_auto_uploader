@@ -94,6 +94,7 @@ def main() -> int:
         "gorsel_anahtar": _sahne_kur("SAHNE_GORSEL_ANAHTAR", SAHNE_VARSAYILAN["gorsel_anahtar"]),
         "gorsel": _sahne_kur("SAHNE_GORSEL", SAHNE_VARSAYILAN["gorsel"]),
         "ses": _sahne_kur("SAHNE_METNI", SAHNE_VARSAYILAN["ses"]),
+        "konu": str(os.getenv("SAHNE_KONU") or "").strip(),
     }
     print(f"[vision-kontrol] sorgular: {sahne['gorsel_anahtar']!r} + {sahne['gorsel']!r}")
 
