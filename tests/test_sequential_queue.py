@@ -70,9 +70,14 @@ class SequentialQueueTests(unittest.TestCase):
             def list(self,**kwargs): return Request()
         class Drive:
             def files(self): return Files()
-        with patch.object(m,'load_table_from_drive_or_local',return_value=table), patch.object(m,'list_drive_videos',return_value=[item(n) for n in table]):
+        with patch.object(m,'_download_workbook_bytes_from_drive',return_value=(object(),'baslik.xlsx')), patch.object(m,'parse_drive_sheet',return_value=table), patch.object(m,'list_drive_videos',return_value=[item(n) for n in table]):
             result=m.get_next_scheduled_video(Drive(),'queue',video_type='short',require_cover=True)
         self.assertEqual(result['name'],'video_158.mp4')
+
+    def test_publication_does_not_use_old_or_missing_live_workbook(self):
+        with patch.object(m, '_download_workbook_bytes_from_drive', return_value=None):
+            with self.assertRaisesRegex(RuntimeError, 'Canlı baslik'):
+                m.get_next_scheduled_video(object(), 'queue', video_type='short', require_cover=True)
 
     def test_known_published_157_skipped_after_156(self):
         done=['video_155.mp4','video_156.mp4']

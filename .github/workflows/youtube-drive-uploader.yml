@@ -299,7 +299,28 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/publication_verify.py deliver
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, time
+          from scripts.publication_verify import deliver, latest_due_slot, load_notifications
+          for attempt in range(7):
+              result = deliver()
+              print('BİLDİRİM KONTROLÜ:', json.dumps(result, ensure_ascii=False), flush=True)
+              if result.get('sent'):
+                  break
+              if result.get('reason') == 'already_sent_or_reserved':
+                  entry = load_notifications().get(latest_due_slot(), {})
+                  if entry.get('state') == 'sent':
+                      break
+                  raise RuntimeError('Telegram bildirim durumu belirsiz; tekrar gönderilmedi')
+              if result.get('reason') == 'not_public' and attempt < 6:
+                  time.sleep(20)
+                  continue
+              if os.getenv('PUBLISH_OUTCOME') == 'success':
+                  raise RuntimeError('Yükleme yapıldı ancak yayın veya Telegram bildirimi doğrulanamadı')
+              break
+          PY
 
       - name: Telegram VIP Bildirimi
         if: ${{ always() }}
@@ -342,6 +363,7 @@ jobs:
               low = log.casefold()
               reasons = [
                   ("yayınlanacak yeni video, başlık ve eşleşen tek kapak bulunamadı", "Klasörde yayınlanmamış, başlığı ve tek eşleşen kapağı olan video bulunamadı."),
+                  ("canlı baslik.xlsx okunamadı", "Canlı başlık dosyası okunamadı; eski dosyayla yayın yapılmadı."),
                   ("quotaexceeded", "YouTube günlük kotası doldu."),
                   ("günlük yükleme kotası doldu", "YouTube günlük kotası doldu."),
                   ("bu gün için youtube’da planlı video var", "Bu güne ait önceden planlanmış bir video var; çift yayın engellendi."),

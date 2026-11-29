@@ -82,20 +82,25 @@ class TelegramWorkflowTests(unittest.TestCase):
         script = telegram.split("          python - <<'PY'\n", 1)[1].split('\n          PY', 1)[0]
         cls.code = compile(textwrap.dedent(script), '<workflow-telegram>', 'exec')
 
-    def run_script(self, response=None, error=None, with_payload=True, with_secrets=True):
+    def run_script(self, response=None, error=None, with_payload=True, with_secrets=True, env_extra=None, attempt_log=None):
         class Reply:
             def __enter__(self): return self
             def __exit__(self, *args): return False
             def read(self): return json.dumps(response).encode('utf-8')
+        self.last_sent = None
         def fake_urlopen(req, timeout):
+            self.last_sent = json.loads(req.data.decode('utf-8'))
             if error: raise error
             return Reply()
         environment = {'JOB_STATUS': 'success', 'RUN_URL': 'https://github.example/run'}
+        environment.update(env_extra or {})
         if with_secrets:
             environment.update({'TELEGRAM_BOT_TOKEN': 'FAKE_NOT_REAL_SECRET', 'TELEGRAM_CHAT_ID': '12345'})
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, environment, clear=True), \
              patch('urllib.request.urlopen', side_effect=fake_urlopen), contextlib.redirect_stdout(out):
+            if attempt_log is not None:
+                Path(td, 'publication_attempt.log').write_text(attempt_log, encoding='utf-8')
             if with_payload:
                 Path(td, 'last_upload_payload.json').write_text('{"text":"test"}', encoding='utf-8')
             old = os.getcwd()
@@ -127,6 +132,18 @@ class TelegramWorkflowTests(unittest.TestCase):
         exit_code, output = self.run_script(with_payload=False)
         self.assertEqual(exit_code, 0)
         self.assertIn('Yayın kartı yok', output)
+
+    def test_failure_reports_exact_known_reason_without_log_leak(self):
+        exit_code, _ = self.run_script({'ok':True,'result':{'message_id':42}},
+            env_extra={'JOB_STATUS':'failure'}, attempt_log='ERROR: YouTube günlük yükleme kotası doldu. SECRET_SHOULD_NOT_LEAK')
+        self.assertEqual(exit_code,0)
+        self.assertIn('kotası doldu', self.last_sent['text'])
+        self.assertNotIn('SECRET_SHOULD_NOT_LEAK', self.last_sent['text'])
+
+    def test_setup_failure_reports_failure_stage(self):
+        self.run_script({'ok':True,'result':{'message_id':42}},
+            env_extra={'JOB_STATUS':'failure','CREDENTIALS_OUTCOME':'failure'})
+        self.assertIn('Google bağlantı', self.last_sent['text'])
 
     def test_telegram_http_failure_is_reported_without_url_or_secret(self):
         error = urllib.error.HTTPError('https://api.telegram.org/botFAKE_NOT_REAL_SECRET/sendMessage', 403, 'Forbidden', {}, None)

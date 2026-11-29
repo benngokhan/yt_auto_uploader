@@ -646,7 +646,14 @@ def get_next_scheduled_video(
     require_cover: bool = False,
 ) -> Optional[dict]:
     skip_ids = skip_ids or set()
-    table = load_table_from_drive_or_local(drive, folder_id, sheets_id=sheets_id, local_fallback=local_xlsx)
+    if require_cover:
+        # Publication requires the live table, never an old local or archive fallback.
+        result = _download_workbook_bytes_from_drive(drive, folder_id, sheets_id='')
+        if not result or result[1] != 'baslik.xlsx':
+            raise RuntimeError('Canlı baslik.xlsx okunamadı; eski tabloyla yayın yapılmadı')
+        table = parse_drive_sheet(result[0])
+    else:
+        table = load_table_from_drive_or_local(drive, folder_id, sheets_id=sheets_id, local_fallback=local_xlsx)
     videos = list_drive_videos(drive, folder_id) if drive else []
 
     # YAYINLANMIŞ DOSYA ADI FİLTRESİ: DRIVE sekmesinde YouTube Link dolu olan veya hazır olmayan adlar ASLA alınmaz
