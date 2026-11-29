@@ -286,6 +286,38 @@ class PexelsGorselPipelineTests(unittest.TestCase):
         for ad in body.get("models", [body["model"]]):
             self.assertTrue(ad.endswith(":free"), ad)
 
+    def test_openrouter_accepts_text_blocks_and_reports_empty_content_clearly(self):
+        import io
+        import json
+
+        image = [{"index": 0, "b64": "ZmFrZQ=="}]
+        structured = {
+            "model": "google/gemma-4-31b-it:free",
+            "choices": [{"finish_reason": "stop", "message": {
+                "content": [{"type": "text", "text": "{\\"scores\\":[0.81]}"}]
+            }}],
+        }
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(structured).encode())):
+            scores, served = gorsel_uret._openai_vision_scores(
+                "score image", image, "google/gemma-4-31b-it:free",
+                "https://openrouter.ai/api/v1/chat/completions", "fixture",
+                models=("google/gemma-4-31b-it:free",))
+        self.assertEqual(scores, {0: 0.81})
+        self.assertEqual(served, "google/gemma-4-31b-it:free")
+
+        empty = {
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "choices": [{"finish_reason": "length", "message": {
+                "content": None, "reasoning": "internal reasoning must not be parsed as scores"
+            }}],
+        }
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(empty).encode())):
+            with self.assertRaisesRegex(ValueError, "empty_model_content:no_text_content;finish_reason=length"):
+                gorsel_uret._openai_vision_scores(
+                    "score image", image, "nvidia/nemotron-3.5-super-vl:free",
+                    "https://openrouter.ai/api/v1/chat/completions", "fixture",
+                    models=("nvidia/nemotron-3.5-super-vl:free",))
+
     def test_scene_own_query_always_precedes_shorter_fallbacks(self):
         adaylar = gorsel_uret._sorgu_adaylari(
             {"gorsel": "retina cell microscope", "gorsel_anahtar": "retina cell microscope"},
