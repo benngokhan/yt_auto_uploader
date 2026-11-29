@@ -20,6 +20,19 @@ class VoynichTests(unittest.TestCase):
   self.assertTrue(all(a<b for a,b in zip(edges,edges[1:])))
  def test_bad_speech_must_fail(self):
   with self.assertRaises(ValueError):v.align(v.LINES,[{'word':'alakasız','start':0,'end':1}],50,'hash')
+ def test_short_narration_is_not_padded_into_a_long_empty_tail(self):
+  with self.assertRaisesRegex(ValueError,'anlatımsız bölüm'):
+   v.check_narration_timing({'words':[{'end':47.14}],'audio_duration_seconds':47.25})
+  result=v.check_narration_timing({'words':[{'end':51.62}],'audio_duration_seconds':51.75})
+  self.assertAlmostEqual(result['unspoken_tail_seconds'],1.38)
+ def test_voice_quality_report_warns_without_changing_the_voice(self):
+  from unittest.mock import patch
+  import types
+  module=types.SimpleNamespace(olc=lambda p:{'f0_medyan_hz':111.6},perde_sapmasi=lambda n:{'uyari':True,'sapma_yuzde':-12.1},TABAN_F0_HZ=127.0)
+  with patch.dict(sys.modules, {'ses_olcum':module}):
+   result=v.processed_pitch_report('same-audio.wav')
+  self.assertTrue(result['warning_only']);self.assertFalse(result['automatic_voice_change'])
+  self.assertTrue(result['reference_comparison']['uyari'])
  def test_cli_never_publishes_or_accepts_legacy_mixed_args(self):
   for args in [ ['--voynich-charon','--voynich-output','/tmp/example-no-write','--onay-verildi'],
                 ['--voynich-charon','--voynich-output','/tmp/example-no-write','--konu','Arılar'],

@@ -11,9 +11,9 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parent
 CTA='Merakını besle, Bilgi Dozu’nu takip et!'
 LINES=[
- 'Yaklaşık altı yüz yıllık bir kitap düşün. Yazısı bugün bile çözülemiyor.',
- 'Adı Voynich Yazması. Sayfaları bilinmeyen işaretler ve tuhaf çizimlerle dolu.',
- 'Bir sayfada tuhaf bitkiler var. Başka sayfalarda yıldızlara benzeyen şekiller ve dairesel çizimler görülüyor.',
+ 'Yaklaşık altı yüz yıllık bir kitap düşün. İçindeki yazıyı bugün bile kimse çözemiyor.',
+ 'Adı Voynich Yazması. Sayfaları, bilinmeyen işaretlerle ve tuhaf çizimlerle dolu.',
+ 'Bir sayfada tanıdık gelmeyen bitkiler var. Başka sayfalarda yıldızlara benzeyen şekiller ve dairesel çizimler görülüyor.',
  'Parşömen üzerinde yapılan incelemeler, malzemeyi on beşinci yüzyılın ilk yarısına tarihlendiriyor.',
  "Kitap, adını bin dokuz yüz on ikide onu satın alan kitapçı Wilfrid Voynich'ten alıyor.",
  "Bugün Yale Üniversitesi Kütüphanesi'nde korunuyor ve sayfaları internetten incelenebiliyor.",
@@ -81,6 +81,35 @@ def edges_from(words):
  if not all(x<y for x,y in zip(result,result[1:])):raise ValueError('Geçersiz sahne zamanları')
  return result
 
+def check_narration_timing(alignment, max_tail_seconds=2.5):
+ # This is a quality gate, not a promise that the source will always speak at
+ # the same tempo. Do not stretch, pitch-shift, pad with fake speech or retry a
+ # billable provider silently; preserve the source for an informed review.
+ words=alignment.get('words') or []
+ if not words:raise ValueError('Konuşma bitişi bulunamadı')
+ last_end=float(words[-1]['end']);tail=53.0-last_end
+ if not 0<=last_end<=float(alignment['audio_duration_seconds'])<=53.0:
+  raise ValueError('Ses veya son kelime süresi geçersiz')
+ if tail>max_tail_seconds:
+  raise ValueError(f'Son sözcükten sonra {tail:.2f} sn anlatımsız bölüm var; video oluşturulmadı, yeni ücretli deneme otomatik başlatılmadı')
+ return {'last_spoken_word_end_seconds':round(last_end,3),'unspoken_tail_seconds':round(tail,3),
+         'max_unspoken_tail_seconds':max_tail_seconds,'timing_source':'automatic word alignment; human listening still required'}
+
+def processed_pitch_report(wav):
+ # The owner's existing pitch rule is warning-only, and is based on raw audio.
+ # This measurement is on processed, voice-only audio, so label it accordingly.
+ import ses_olcum
+ measurement=ses_olcum.olc(wav);f0=measurement.get('f0_medyan_hz')
+ result={'basis':'processed voice-only audio; raw-provider measurement unavailable here',
+         'measurement':measurement,'warning_only':True,'automatic_voice_change':False}
+ if f0 is not None:
+  compared=ses_olcum.perde_sapmasi(f0)
+  # The legacy formatter says "ham" even when its input is processed. Avoid
+  # reporting that as a raw-provider measurement.
+  result['reference_comparison']={'sapma_yuzde':compared['sapma_yuzde'], 'uyari':compared['uyari'],
+       'reference_hz':ses_olcum.TABAN_F0_HZ, 'measured_audio':'processed voice-only'}
+ return result
+
 def run(output,model='base'):
  # A fresh work/output path prevents overwriting any user files.
  target=Path(output).resolve()
@@ -113,6 +142,15 @@ def run(output,model='base'):
  print('Ses ve yazı kontrolü...',flush=True)
  recognized=transcribe(assets/'narration.wav',model);save(target/'taninan_sozler.json',recognized)
  alignment=align(LINES,recognized,duration,sha(assets/'narration.wav'));save(bundle/'alignment.json',alignment)
+ pitch=processed_pitch_report(assets/'narration.wav');save(target/'ses_perde_kontrolu.json',pitch)
+ if pitch.get('reference_comparison',{}).get('uyari'):
+  print('UYARI: işlenmiş konuşmanın yaklaşık perdesi referanstan sapıyor; otomatik değiştirilmedi.',flush=True)
+ try:
+  timing=check_narration_timing(alignment)
+ except ValueError as exc:
+  save(target/'zamanlama_uyarisi.json',{'error':str(exc),'new_provider_retry':False,'publication':False})
+  raise
+ save(target/'zamanlama_kontrolu.json',timing)
  reviews=[]
  for i in range(1,9):
   name=f'scene{i:02}.jpg';src=ROOT/'voynich_assets'/name;dst=assets/name
@@ -134,7 +172,8 @@ def run(output,model='base'):
  save(target/'genel_bilgi.json',{'topic':'Voynich Yazması','narration':'Gemini Charon','voice_was_generated_by_motor':True,
       'illustrations':'8 previously generated AI illustrative images reused; human review still required',
       'original_boston_lock':'unchanged','adaptation':'separate Charon draft',
-      'speech_similarity':alignment['asr_similarity'],'video_sha256':sha(target/'video_cikti'/'video.mp4'),
+      'speech_similarity':alignment['asr_similarity'],'voice_tail_check':timing,'processed_pitch_check':pitch,
+      'video_sha256':sha(target/'video_cikti'/'video.mp4'),
       'publication':False,'queue_written':False,'render':report})
  print('Tamamlandı. Bu önizlemedir; insan onayı ve yayın yok.',flush=True)
  return target/'video_cikti'/'video.mp4'
