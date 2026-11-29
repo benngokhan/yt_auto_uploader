@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-11-28T11:56:39.127479+00:00",
+  "generated_at": "2026-11-29T12:06:22.421577+00:00",
   "used_count": 191,
   "method": "Drive yükleme tablosu + onay bekleyen metadata + Gemini anlamsal tekrar kontrolü + yerel benzerlik kapısı",
   "suggestions": [
     {
-      "title": "Küçük Bir Damla Bal, Neden Kavanozun Dibine Akıp Giderken Yumak Olup Kalır? 🍯🧪",
+      "title": "Uçak İniş Yaparken Işıklar Neden Tamamen Kapatılır?",
+      "score": 96,
+      "reason": "Yolcuların sıkça yaşadığı ancak kabin ekibinin güvenlik için aldığı bu kritik önlemin biyolojik sebebini merak uyandırıcı şekilde soruyor.",
+      "duplicate_check": "Uçak pencerelerindeki delikler veya beyaz boya işlendi, iniş ışıkları ve gece görüş adaptasyonu işlenmedi."
+    },
+    {
+      "title": "Çay Kaşığı Neden Sürekli Fincanın İçinde Döner Durur?",
       "score": 95,
-      "reason": "Viskozite ve yüzey gerilimi arasındaki dengeyi gösteren, görsel olarak tatmin edici ve günlük hayattan bir fizik olayı. 'Neden' sorusu merak uyandırır.",
-      "duplicate_check": "Geçmişte balın 3000 yıl dayanıklılığı (kimyasal koruma) ve mikrodalga fırın (ısıtma prensibi) var. Hidrolik reoloji (akışkan mekanı) konusu yok."
+      "reason": "Sıvı akışkanlar dinamiği ve yüzey gerilimi ile ilgili günlük hayatta herkesin karşılaştığı ancak sebebini bilmediği somut bir fizik olgusu.",
+      "duplicate_check": "Fizik, akışkanlar mekaniği ve günlük eşya sırları (uçak penceresi, benzin pompası, mikrodalga teli) geçmiş konularında işlenmedi."
     },
     {
-      "title": "Buzdolabındaki İçecek Neden Cam Şişede Daha Hızlı Soğur? ❄️🥤",
+      "title": "Fotokopi Kağıdı Parmağımızı Neden Jilet Gibi Keser ve Acıtır?",
+      "score": 95,
+      "reason": "Herkesin başına gelmiş acı verici ve sıradan bir olayın mikroskobik kağıt lifleri ve sinir uçları ile ilişkisini açıklıyor.",
+      "duplicate_check": "Kağıt kesiği kısaca başlıkta geçse de, detaylı mekanizması ve jilet etkisi daha önce işlenmedi."
+    },
+    {
+      "title": "Kedi ve Köpekler Su İçerken Dillerini Aslında Nasıl Kullanır?",
       "score": 94,
-      "reason": "İletkenlik farkı (cam vs plastik/metal). Görsel olarak soğutma deneyi çekilebilir. Günlük hayat tecrübesini bilimsel olarak açıklar.",
-      "duplicate_check": "Geçmişte buzun kayganlığı (moleküler fizik) ve soğukta diş takırdaması (refleks) var. Malzemenin termal iletkenliği konsepti yok."
+      "reason": "Evcil hayvanların su içerken yerçekimine meydan okuyan su sütunu oluşturma mekanizmasını yüksek hız kamerası görseliyle sunuyor.",
+      "duplicate_check": "Kedi miyavı, kargalar ve fillerin duyma biçimi işlendi; ancak kedi/köpeğin su içme fiziği daha önce işlenmedi."
     },
     {
-      "title": "Yumurtayı Haşlarken Kabuğun Neden Patlaması? 🥚⚡",
-      "score": 93,
-      "reason": "Buhar basıncı ve genleşme. Sıcaklıktaki artışın yumurta içindeki havayı nasıl genişlettiğini açıklar. Mutfak bilimi, yüksek izlenme potansiyeli.",
-      "duplicate_check": "Geçmişte yumurta ile ilgili biyolojik veya fiziksel bir içerik yok. Mikrodalga fırın (ısıtma) farklı bir mekanizma."
-    },
-    {
-      "title": "Saçının Uçları Neden Geç Kalır: Bifurkasyon Noktası Nedir? ✂️🧬",
-      "score": 92,
-      "reason": "Saç kesiminde 'bifurkasyon' (yapraklanma) teriminin biyolojik kökenini açıklar. Görsel olarak saç ucu yakın çekimiyle desteklenebilir. Sağlık tavsiyesi değil, biyolojik yapı açıklamasıdır.",
-      "duplicate_check": "Geçmişte saçla ilgili spesifik bir biyolojik yapı analizi yok. Tüyler diken diken olma (tüy dikilmesi refleksi) farklı bir mekanizma."
-    },
-    {
-      "title": "Çorabın Dibe Örgüsü Neden Daha Hızlı Çürür? 🧦🦠",
-      "score": 92,
-      "reason": "Nem, sıcaklık ve bakteri birikimi. Ayak tabanının terleme fiziği ve mikroorganizma büyüme koşulları. Hijyen ve biyoloji kesişimi.",
-      "duplicate_check": "Geçmişte ayak uyuşması (sinir basıncı) var. Çorap malzemesinin biyolojik aşınması yok."
+      "title": "Havalimanı X-Ray Cihazları Çantamızın İçini Metal Olmadan Nasıl Görüyor?",
+      "score": 94,
+      "reason": "Güvenlik noktalarından geçerken kullanılan X-ışını teknolojisinin dalga boyu ve yoğunluk farkı prensibi.",
+      "duplicate_check": "Mikrodalga fırın ve şarj adaptörü içindeki teknoloji işlendi, X-ray cihazları daha önce işlenmedi."
     }
   ]
 }
