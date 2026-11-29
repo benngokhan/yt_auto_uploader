@@ -17,6 +17,13 @@ on:
         required: false
         default: ""
         type: string
+  # workflow_dispatch yalnız default branch'ten açılır; PR üzerinde bu izole
+  # tek-sahne gerçek API doğrulaması paths filtresiyle koşar (birleştirme kapısı).
+  pull_request:
+    paths:
+      - "motor/gorsel_uret.py"
+      - "motor/vision_tek_sahne_kontrol.py"
+      - ".github/workflows/vision-kontrol.yml"
 
 concurrency:
   group: vision-kontrol
