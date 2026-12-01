@@ -1,12 +1,12 @@
 {
-  "zaman": "2026-11-30T08:33:39+00:00",
+  "zaman": "2026-12-01T02:21:05+00:00",
   "servisler": [
     {
       "ad": "Pexels",
       "durum": "ok",
-      "kalan": 24274,
+      "kalan": 24271,
       "limit": 25000,
-      "kullanilan": 726,
+      "kullanilan": 729,
       "birim": "istek/ay",
       "reset_iso": "2026-12-12T13:51:48+00:00",
       "yenilenme": "aylık kota · saatlik 200 istek penceresi",
@@ -27,11 +27,11 @@
       "ad": "Groq",
       "durum": "ok",
       "limit": 1000,
-      "kalan": 995,
-      "kullanilan": 5,
+      "kalan": 999,
+      "kullanilan": 1,
       "birim": "istek/gün",
       "yenilenme": "günlük kota · her gece 00:00 UTC sıfırlanır",
-      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-20b"
+      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-120b"
     },
     {
       "ad": "Pixabay (Yedek)",
@@ -88,18 +88,18 @@
     {
       "ad": "GitHub Actions",
       "durum": "ok",
-      "kalan": 1422.6,
+      "kalan": 1999.9,
       "limit": 2000,
-      "kullanilan": 577.4,
+      "kullanilan": 0.1,
       "birim": "dk/ay",
-      "actions_dakika": 577.4,
-      "actions_kosu": 500,
+      "actions_dakika": 0.1,
+      "actions_kosu": 1,
       "actions_limit": 2000,
-      "actions_kalan": 1422.6,
+      "actions_kalan": 1999.9,
       "api_kalan": 4999,
       "api_limit": 5000,
       "yenilenme": "aylık 2.000 dk ücretsiz · her ayın 1'inde sıfırlanır",
-      "not_": "Bu ay 500 iş akışı koştu · Saatlik API: 4999/5000"
+      "not_": "Bu ay 1 iş akışı koştu · Saatlik API: 4999/5000"
     },
     {
       "ad": "Telegram Bot",
