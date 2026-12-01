@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-01 10:04:17",
-  "generated_at_iso": "2026-12-01T10:04:17.758949+03:00",
+  "generated_at": "2026-12-01 19:02:32",
+  "generated_at_iso": "2026-12-01T19:02:32.832681+03:00",
   "folders": {
     "youtube_otomasyon": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
     "ceo": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
-    "table_file_id": "13skSKKlIo1-cBJhNxqFuWD3WyN9iV_IO",
+    "table_file_id": "1DIHHCA1qFkgvoR890fLIWRhzMXzJxxxF",
     "shorts_video": "1GK-yImpb09445uXfTUbIl7l6AfNM4BOb",
     "shorts_cover": "1GK-yImpb09445uXfTUbIl7l6AfNM4BOb",
     "long_video": "1GK-yImpb09445uXfTUbIl7l6AfNM4BOb",
@@ -14,7 +14,7 @@
   },
   "schedule_rules": {
     "daily_slots_tr": [
-      "19:30"
+      "19:00"
     ],
     "prewarm_tr": [
       "19:12"
@@ -31,12 +31,12 @@
     "cover_fallback_generation": false
   },
   "queue_summary": {
-    "ready_shorts": 5,
+    "ready_shorts": 7,
     "ready_longs": 0,
-    "total_ready": 5,
-    "days_of_stock": 5,
-    "next_short": "video_190.mp4",
-    "next_short_title": "Bu Tanklar Gerçek Değildi! Şişme Tanklı Hayalet Ordu #shorts",
+    "total_ready": 7,
+    "days_of_stock": 7,
+    "next_short": "video_191.mp4",
+    "next_short_title": "Fatih'in Ressamı: Venedik'ten İstanbul'a Bir Portrenin Hikâyesi 🎨 #bilgidozu #shorts",
     "next_long": null,
     "next_long_title": "",
     "missing_covers": []
@@ -98,6 +98,27 @@
         "mimeType": "video/mp4",
         "size": 17111931,
         "modifiedTime": "2026-11-29T15:37:19.516Z"
+      },
+      {
+        "id": "1fKm6kQVakN3hBAjwnnkoVrsBVmQvtIg4",
+        "name": "video_198.mp4",
+        "mimeType": "video/mp4",
+        "size": 3760213,
+        "modifiedTime": "2026-12-01T15:27:37.817Z"
+      },
+      {
+        "id": "1WOjleL_FkBjWqB1IVwhWYJGkMbl_8Md5",
+        "name": "video_199.mp4",
+        "mimeType": "video/mp4",
+        "size": 4874759,
+        "modifiedTime": "2026-12-01T15:39:47.585Z"
+      },
+      {
+        "id": "1pJNdVsEFhBLt2bWsKtTOGgnmYOGVC-Rk",
+        "name": "video_200.mp4",
+        "mimeType": "video/mp4",
+        "size": 4696977,
+        "modifiedTime": "2026-12-01T15:39:47.690Z"
       }
     ],
     "shorts_covers": [
@@ -156,6 +177,27 @@
         "mimeType": "image/jpeg",
         "size": 379812,
         "modifiedTime": "2026-11-29T15:37:21.411Z"
+      },
+      {
+        "id": "1fcHw5m48uRGgh7ke9LOTe-ozsDt8mwUQ",
+        "name": "kapak_198.jpg",
+        "mimeType": "image/jpeg",
+        "size": 259471,
+        "modifiedTime": "2026-12-01T15:27:37.468Z"
+      },
+      {
+        "id": "1Sg_cNHIqhl5nKBByZONrqJirNrA_nHoD",
+        "name": "kapak_199.jpg",
+        "mimeType": "image/jpeg",
+        "size": 348845,
+        "modifiedTime": "2026-12-01T15:39:46.204Z"
+      },
+      {
+        "id": "1-RvkqZnBFbEl1scXXEuMuT4_NZ6kDlYg",
+        "name": "kapak_200.jpg",
+        "mimeType": "image/jpeg",
+        "size": 384808,
+        "modifiedTime": "2026-12-01T15:39:46.198Z"
       }
     ],
     "long_videos": [],
@@ -169,11 +211,11 @@
         "modifiedTime": "2026-11-29T15:01:06.211Z"
       },
       {
-        "id": "13skSKKlIo1-cBJhNxqFuWD3WyN9iV_IO",
+        "id": "1DIHHCA1qFkgvoR890fLIWRhzMXzJxxxF",
         "name": "baslik.xlsx",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "size": 40847,
-        "modifiedTime": "2026-11-29T15:37:23.406Z"
+        "size": 42689,
+        "modifiedTime": "2026-12-01T16:02:31.927Z"
       },
       {
         "id": "1FLYFfGtwQIpCa-zj9lXTkBorNQ8OTpLw",
@@ -181,6 +223,13 @@
         "mimeType": "text/markdown",
         "size": 11734,
         "modifiedTime": "2026-11-12T00:44:28.048Z"
+      },
+      {
+        "id": "13FYmFp59T97G3NpyzV_f_cVArdjdMQ_R",
+        "name": "Dont throw away that plastic bottle- turn it into a bird feeder 🐦.mp4",
+        "mimeType": "video/mp4",
+        "size": 5309024,
+        "modifiedTime": "2026-12-01T14:45:40.923Z"
       },
       {
         "id": "188VUHzWmAbmOFlRH5OEQP6aekXiZX91i",
@@ -336,9 +385,9 @@
       "file_name": "video_190.mp4",
       "number": 190,
       "type": "short",
-      "status": "BEKLEMEDE",
-      "is_ready": true,
-      "is_published": false,
+      "status": "YÜKLENDİ",
+      "is_ready": false,
+      "is_published": true,
       "title": "Bu Tanklar Gerçek Değildi! Şişme Tanklı Hayalet Ordu #shorts",
       "description": "💬 Şişme araçlar, sesler ve sahte telsiz trafiği aynı yanılsamanın parçalarıydı. Görseller arşiv kaydı değil, yapay zekâ ile hazırlanmış temsili canlandırmalardır. Kaynak: https://www.army.mil/article/247350/fort_leonard_wood_examines_wwii_ghost_army_deception_tactics\n\nİkinci Dünya Savaşı’nda ABD ordusunun 23rd Headquarters Special Troops birliği, Hayalet Ordu adıyla tanındı. Yaklaşık 1.100 kişilik ekip; şişme araçlar, kayıtlı sesler ve sahte telsiz trafiğiyle birliklerin büyüklüğü ve konumu hakkında yanıltıcı bir izlenim yaratıyordu. Aralarında sanatçılar, mühendisler ve haberleşme uzmanları da bulunuyordu.\n\nBuradaki tanklar savaşan gerçek zırhlı araçlar değil, aldatma amacıyla kullanılan maketlerdi. Birliğin bütün üyelerinin silahsız olduğu veya tek başına savaşı kazandırdığı ileri sürülmemektedir.\n\nGörseller yapay zekâ ile üretilmiş temsili tarihsel canlandırmalardır; arşiv fotoğrafı değildir. Araçların boyutları, modelleri, kişiler, mekânlar ve belge çizimleri birebir tarihsel kayıt olarak sunulmaz.\n\nKaynaklar:\nU.S. Army — Fort Leonard Wood examines WWII Ghost Army deception tactics\nhttps://www.army.mil/article/247350/fort_leonard_wood_examines_wwii_ghost_army_deception_tactics\nThe National WWII Museum — Ghost Army: The Combat Con Artists of World War II\nhttps://www.nationalww2museum.org/visit/exhibits/traveling-exhibits/ghost-army-combat-con-artists-world-war-ii\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #tarih #hayaletordu #ghostarmy",
       "tags": [
@@ -355,7 +404,7 @@
       ],
       "category_name": "Tarih ve Arkeoloji",
       "pinned_comment": "Şişme araçlar, sesler ve sahte telsiz trafiği aynı yanılsamanın parçalarıydı. Görseller arşiv kaydı değil, yapay zekâ ile hazırlanmış temsili canlandırmalardır. Kaynak: https://www.army.mil/article/247350/fort_leonard_wood_examines_wwii_ghost_army_deception_tactics",
-      "youtube_url": "",
+      "youtube_url": "https://youtu.be/eVB16aav2mA",
       "has_drive_video": true,
       "drive_video_id": "1D5NnV25BQDLRQkoYZzbXGRHkueRoDMJ-",
       "drive_video_size_mb": 13.52,
@@ -579,6 +628,100 @@
       "expected_cover": "kapak_197.jpg",
       "has_drive_cover": true,
       "drive_cover_id": "1IQHQefjmA7X_1IJ6EahNvRBs-Aw-aIex"
+    },
+    {
+      "row": 13,
+      "file_name": "video_198.mp4",
+      "number": 198,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Telefonun Şarjı Çabuk mu Bitiyor? Önce Bu Ayarlara Bak #shorts",
+      "description": "💬 Görseller temsili yapay zekâ üretimidir. Ayarların adı telefonuna göre değişebilir. Kaynak: https://www.apple.com/batteries/maximizing-performance/\n\nTelefonunun şarjı hızlı bitiyorsa önce ekran parlaklığına bak. Parlaklığı rahat görebileceğin seviyeye indir, otomatik parlaklığı kullan ve pil ayarlarından en çok enerji tüketen uygulamaları kontrol et. Şarj azaldığında düşük güç modu yardımcı olabilir. Uygulamaları sürekli kapatmak gerekmez.\n\nAyar adları ve kullanılabilir seçenekler telefon modeline ve işletim sistemine göre değişebilir. Görseller yapay zekâ ile üretilmiş temsili çizimlerdir; gerçek bir ayarlar ekranı veya adım adım arayüz kılavuzu değildir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nKaynak: Apple — Maximizing Battery Life and Lifespan\nhttps://www.apple.com/batteries/maximizing-performance/\n\n#bilgidozu #shorts #pratikbilgi #telefon #piltasarrufu",
+      "tags": [
+        "bilgi dozu",
+        "telefon pili",
+        "pil tasarrufu",
+        "şarj tasarrufu",
+        "ekran parlaklığı",
+        "otomatik parlaklık",
+        "düşük güç modu",
+        "pil kullanımı",
+        "pratik bilgi",
+        "akıllı telefon",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "Görseller temsili yapay zekâ üretimidir. Ayarların adı telefonuna göre değişebilir. Kaynak: https://www.apple.com/batteries/maximizing-performance/",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1fKm6kQVakN3hBAjwnnkoVrsBVmQvtIg4",
+      "drive_video_size_mb": 3.59,
+      "expected_cover": "kapak_198.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1fcHw5m48uRGgh7ke9LOTe-ozsDt8mwUQ"
+    },
+    {
+      "row": 14,
+      "file_name": "video_199.mp4",
+      "number": 199,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Telefon Ekranını Temizlerken Bu Hatayı Yapma! #shorts",
+      "description": "💬 Görseller temsili AI üretimidir. Kendi cihazının üretici talimatı önceliklidir. Kaynak: https://support.apple.com/en-us/103258\n\nTelefon ekranını temizlerken sıvıyı doğrudan ekrana püskürtme. Önce telefonu kapat ve şarj kablosunu çıkar. Yumuşak, tüy bırakmayan bir bez kullan; gerekiyorsa bezi hafifçe nemlendir. Bağlantı noktalarına nem kaçırma, aşındırıcı malzemelerden kaçın. Özellikle özel kaplamalı ekranlarda kendi cihaz üreticinin talimatı önceliklidir.\n\nGörseller yapay zekâ ile oluşturulmuş temsili görsellerdir; gerçek bir cihaz arayüzü veya ölçülü teknik çizim değildir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nKaynak: Apple · Cihaz temizliği\nhttps://support.apple.com/en-us/103258\n\n#bilgidozu #shorts #pratikbilgi #telefon #ekrantemizliği",
+      "tags": [
+        "bilgi dozu",
+        "telefon temizliği",
+        "ekran temizliği",
+        "mikrofiber bez",
+        "telefon ekranı",
+        "pratik bilgi",
+        "cihaz bakımı",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "Görseller temsili AI üretimidir. Kendi cihazının üretici talimatı önceliklidir. Kaynak: https://support.apple.com/en-us/103258",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1WOjleL_FkBjWqB1IVwhWYJGkMbl_8Md5",
+      "drive_video_size_mb": 4.65,
+      "expected_cover": "kapak_199.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1Sg_cNHIqhl5nKBByZONrqJirNrA_nHoD"
+    },
+    {
+      "row": 15,
+      "file_name": "video_200.mp4",
+      "number": 200,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Sıcak Yemeği Dolaba Koymak İçin Saatlerce Bekleme! #shorts",
+      "description": "💬 Görseller temsili AI üretimidir. Bozulabilir yemeklerde oda sıcaklığında bekleme süresine dikkat et. Kaynak: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety\n\nPişen, bozulabilir yemeği oda sıcaklığında saatlerce bekletme. Büyük miktarları küçük, sığ kaplara ayırarak hızlı soğut. USDA önerisi: en geç 2 saat içinde buzdolabına kaldır; ortam 32 °C civarının üzerindeyse bu süre 1 saattir (kaynakta eşik 90 °F, yaklaşık 32,2 °C). Sıcak yemek küçük porsiyonlarla doğrudan buzdolabına konabilir. Buzdolabını yaklaşık 4 °C veya altında tut; hava dolaşımını engelleme. Oda sıcaklığında güvenli bekleme süresini aşmış bozulabilir yemeği sonradan soğutmak güvenli hâle getirmez.\n\nGörseller yapay zekâ ile oluşturulmuş temsili görsellerdir; gerçek bir cihaz arayüzü veya ölçülü teknik çizim değildir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nKaynak: USDA FSIS · Artan yemekler\nhttps://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety\n\n#bilgidozu #shorts #pratikbilgi #gıdagüvenliği #mutfak",
+      "tags": [
+        "bilgi dozu",
+        "sıcak yemek",
+        "yemek saklama",
+        "gıda güvenliği",
+        "buzdolabı",
+        "artan yemekler",
+        "hızlı soğutma",
+        "mutfak ipuçları",
+        "doz dışı"
+      ],
+      "category_name": "Pratik Bilgi",
+      "pinned_comment": "Görseller temsili AI üretimidir. Bozulabilir yemeklerde oda sıcaklığında bekleme süresine dikkat et. Kaynak: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1pJNdVsEFhBLt2bWsKtTOGgnmYOGVC-Rk",
+      "drive_video_size_mb": 4.48,
+      "expected_cover": "kapak_200.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1-RvkqZnBFbEl1scXXEuMuT4_NZ6kDlYg"
     }
   ],
   "isciler": [
@@ -586,10 +729,10 @@
       "row": 2,
       "name": "Yükleyici (Drive -> YouTube)",
       "status": "Çalışıyor",
-      "updated_at": "2026-11-29 01:29",
+      "updated_at": "2026-12-01 19:02",
       "error_message": "",
-      "jobs_done": 109,
-      "last_action": "video_188.mp4 yayınlandı (https://youtu.be/ajoUW7izL-k)"
+      "jobs_done": 111,
+      "last_action": "video_190.mp4 yayınlandı (https://youtu.be/eVB16aav2mA)"
     },
     {
       "row": 3,
@@ -640,25 +783,25 @@
       "row": 8,
       "name": "Kapak İşçisi (Drive Hazır Kapak -> YouTube)",
       "status": "Çalışıyor",
-      "updated_at": "2026-11-29 01:29",
+      "updated_at": "2026-12-01 19:02",
       "error_message": "",
-      "jobs_done": 109,
-      "last_action": "video_188.mp4 için hazır Drive kapağı uygulandı"
+      "jobs_done": 111,
+      "last_action": "video_190.mp4 için hazır Drive kapağı uygulandı"
     },
     {
       "row": 9,
       "name": "Yorumcu (Sabit Yorum İşçisi)",
       "status": "Çalışıyor",
-      "updated_at": "2026-11-29 01:29",
+      "updated_at": "2026-12-01 19:02",
       "error_message": "",
-      "jobs_done": 109,
-      "last_action": "video_188.mp4 altına ilk sabit yorum yazıldı"
+      "jobs_done": 111,
+      "last_action": "video_190.mp4 altına ilk sabit yorum yazıldı"
     },
     {
       "row": 10,
       "name": "Analitik çekici (YouTube API)",
       "status": "Çalışıyor",
-      "updated_at": "2026-11-29 01:29",
+      "updated_at": "2026-12-01 19:02",
       "error_message": "",
       "jobs_done": 30,
       "last_action": "30 videonun gerçek görüntülenme ve yorum verisi güncellendi"
