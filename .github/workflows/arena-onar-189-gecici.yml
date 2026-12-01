@@ -1,0 +1,80 @@
+name: 189 yayın kaydı doğrulama ve düzeltme
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: yt-drive-uploader
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements-publication.txt
+      - name: Doğrulanmış 189 kaydını düzelt
+        env:
+          GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+          GOOGLE_CLIENT_SECRETS_JSON: ${{ secrets.GOOGLE_CLIENT_SECRETS_JSON }}
+        run: |
+          python - <<'PY'
+          import io,hashlib,os,json
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          import openpyxl
+          from googleapiclient.http import MediaIoBaseUpload
+          from uploader import get_google_clients
+
+          ROOT='1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC'
+          ID='1DIHHCA1qFkgvoR890fLIWRhzMXzJxxxF'
+          URL='https://youtu.be/JdN1vHYOPvE'
+          fn='video_189.mp4'
+          Path('token.json').write_text(os.environ['GOOGLE_TOKEN_JSON'])
+          Path('client_secrets.json').write_text(os.environ['GOOGLE_CLIENT_SECRETS_JSON'])
+          yt,drive=get_google_clients()
+          lines=[x for x in Path('uploaded.txt').read_text(encoding='utf8').splitlines() if ' | '+fn+' | ' in x]
+          if len(lines)!=1 or URL not in lines[0]: raise RuntimeError('Yayın kayıtları uyumlu değil')
+          channels=yt.channels().list(part='id,snippet',mine=True).execute().get('items',[])
+          videos=yt.videos().list(part='id,snippet,status',id='JdN1vHYOPvE').execute().get('items',[])
+          if len(channels)!=1 or len(videos)!=1: raise RuntimeError('Kanal veya video tekil değil')
+          video=videos[0]; snip=video.get('snippet',{}); st=video.get('status',{})
+          if snip.get('channelId')!=channels[0].get('id') or st.get('privacyStatus')!='public' or 'Makarna' not in snip.get('title',''):
+              raise RuntimeError('Video herkese açık veya doğru kanalda doğrulanamadı')
+          published=datetime.fromisoformat(snip['publishedAt'].replace('Z','+00:00')).astimezone(timezone(timedelta(hours=3))).strftime('%Y-%m-%d %H:%M')
+          found=drive.files().list(q=f"'{ROOT}' in parents and name = 'baslik.xlsx' and trashed = false",fields='files(id,name,md5Checksum,modifiedTime,owners(emailAddress))',pageSize=10).execute().get('files',[])
+          if len(found)!=1 or found[0]['id']!=ID or 'active.sav81@gmail.com' not in [x.get('emailAddress') for x in found[0].get('owners',[])]:
+              raise RuntimeError('Aktif başlık tablosu eşleşmedi')
+          old=drive.files().get_media(fileId=ID).execute()
+          if hashlib.md5(old).hexdigest()!=found[0].get('md5Checksum'): raise RuntimeError('Tablo okuma sırasında değişti')
+          Path('baslik-189-oncesi.xlsx').write_bytes(old)
+          wb=openpyxl.load_workbook(io.BytesIO(old)); ws=wb['DRIVE']
+          rows=[r for r in range(2,ws.max_row+1) if str(ws.cell(r,2).value or '').strip()==fn]
+          if len(rows)!=1: raise RuntimeError('189 için tekil satır bulunamadı')
+          r=rows[0]; status=str(ws.cell(r,1).value or '').strip(); link=str(ws.cell(r,10).value or '').strip()
+          if 'Makarna' not in str(ws.cell(r,3).value or '') or status not in ('BEKLEMEDE','YÜKLENDİ') or link not in ('',URL):
+              raise RuntimeError('Satır durumu beklentiyle uyuşmuyor')
+          ws.cell(r,1).value='YÜKLENDİ';ws.cell(r,10).value=URL;ws.cell(r,11).value=published
+          out=io.BytesIO();wb.save(out);wb.close(); out.seek(0)
+          check=drive.files().get(fileId=ID,fields='id,name,parents,md5Checksum,modifiedTime').execute()
+          if check.get('md5Checksum')!=found[0]['md5Checksum'] or check.get('name')!='baslik.xlsx' or ROOT not in check.get('parents',[]):
+              raise RuntimeError('Tablo değişti; üzerine yazma engellendi')
+          drive.files().update(fileId=ID,media_body=MediaIoBaseUpload(out,mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',resumable=False),fields='id,md5Checksum').execute()
+          new=drive.files().get_media(fileId=ID).execute(); w2=openpyxl.load_workbook(io.BytesIO(new),data_only=True)
+          s2=w2['DRIVE']; matches=[i for i in range(2,s2.max_row+1) if str(s2.cell(i,2).value or '').strip()==fn]
+          if len(matches)!=1 or s2.cell(matches[0],1).value!='YÜKLENDİ' or s2.cell(matches[0],10).value!=URL: raise RuntimeError('Kaydedilen tablo doğrulanamadı')
+          print(json.dumps({'file':fn,'status':s2.cell(matches[0],1).value,'youtube':URL,'publication_time_tr':published,'row':matches[0],'video_upload_performed':False},ensure_ascii=False))
+          PY
+      - name: Önceki tablonun geçici güvenlik yedeği
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baslik-189-oncesi
+          path: baslik-189-oncesi.xlsx
+          if-no-files-found: ignore
+          retention-days: 7
