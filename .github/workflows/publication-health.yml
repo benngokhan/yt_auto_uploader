@@ -1,8 +1,7 @@
 name: Verified YouTube publication and Telegram card
 on:
   schedule:
-    - cron: '35,45,55 16 * * *'
-    - cron: '5 17 * * *'
+    - cron: '5,15,25,35 16 * * *'
   workflow_dispatch:
     inputs:
       test_message:

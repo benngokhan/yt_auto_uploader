@@ -26,7 +26,7 @@ class Reply:
 
 class WatchdogDispatchTests(unittest.TestCase):
     def run_script(self, *, info, existing_log='', claims='', runs=(), fail_get=False,
-                   now='2026-10-30T11:30:00+00:00'):
+                   now='2026-10-30T09:37:00+00:00'):
         calls=[]
         frozen_now=RealDateTime.fromisoformat(now)
         class FrozenDateTime(RealDateTime):
@@ -43,7 +43,7 @@ class WatchdogDispatchTests(unittest.TestCase):
                     return Reply(status=204)
                 if fail_get: raise OSError('simulated GitHub outage')
                 return Reply({'workflow_runs':list(runs)})
-            env={'GITHUB_EVENT_SCHEDULE':'45 13 * * 5','GH_TOKEN':'not-a-real-token',
+            env={'GITHUB_EVENT_SCHEDULE':'7 16 * * *','GH_TOKEN':'not-a-real-token',
                  'REPO':'example/repo','GITHUB_OUTPUT':str(out)}
             old=os.getcwd()
             try:
@@ -105,12 +105,12 @@ class WatchdogDispatchTests(unittest.TestCase):
         self.assertIn('failure',output)
         self.assertIn('alert=true',output)
 
-    def test_rescue_is_blocked_after_six_hour_cutoff(self):
+    def test_rescue_is_blocked_after_ten_minute_cutoff(self):
         key='2026-10-30T09:30Z'
         calls,output=self.run_script(info=(key,'short','tescil'),
                                      now='2026-10-30T16:00:00+00:00')
         self.assertEqual(calls,[])
-        self.assertIn('6 saatlik kurtarma sınırı aşıldı',output)
+        self.assertIn('10 dakikalık yayın sınırı aşıldı',output)
         self.assertIn('alert=true',output)
 
     def test_started_scheduled_run_blocks_rescue(self):

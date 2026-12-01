@@ -1,12 +1,12 @@
 name: Slot Watchdog
-# DEAD-MAN-SWITCH v3 (Seçenek A — 20/30 dk): video slotundan GECİKİRSE Telegram alarm + otomatik kurtarma.
-#   19:50 / 20:00 TR: 19:30 tek yayın slotu için uyarı ve otomatik kurtarma.
-# Cuma 19:30 Uzun Video, diğer günler 19:30 Shorts denetlenir.
+# DEAD-MAN-SWITCH (7/20 dk): video slotundan GECİKİRSE Telegram alarm + otomatik kurtarma.
+#   19:07 / 19:20 TR: 19:00 tek yayın slotu için uyarı ve otomatik kurtarma.
+# Her gün 19:00 Shorts denetlenir.
 
 on:
   schedule:
-    - cron: "50 16 * * *"  # 19:50 TR -> 19:30 slotu (erken uyarı)
-    - cron: "0 17 * * *"   # 20:00 TR -> 19:30 slotu (tescil + otomatik kurtarma)
+    - cron: "7 16 * * *"   # 19:07 TR güvenli kontrol
+    - cron: "20 16 * * *"  # 19:20 TR gecikme uyarısı
   workflow_dispatch: {}
 
 permissions:
@@ -37,6 +37,9 @@ jobs:
           from slot_guard import watchdog_slot, parse_slot, slot_completed, slot_claimed
 
           schedule = os.environ.get("GITHUB_EVENT_SCHEDULE", "").strip()
+          if schedule and schedule not in {"7 16 * * *", "20 16 * * *"}:
+              print("Eski bekçi tetikleyicisi atlandı.")
+              raise SystemExit(0)
           info = watchdog_slot(schedule)
           if info is None:
               print("Manuel/dispatch tetikleme -> kontrol yok.")
@@ -97,17 +100,17 @@ jobs:
           rescue = ""
           claimed = slot_claimed("slot_claims.txt", key)
           active_run = any(run.get("status") != "completed" for run in rlist)
-          too_late = (now - slot) > timedelta(hours=6)
+          too_late = (now - slot) > timedelta(minutes=10)
           if api_error:
               rescue = "Durum belirsiz; çift yayını önlemek için otomatik telafi durduruldu."
           elif claimed:
               rescue = "Slot ayrılmış fakat yayın kaydı yok; çift yayını önlemek için otomatik tekrar durduruldu."
           elif kind == "tescil" and too_late:
-              rescue = "6 saatlik kurtarma sınırı aşıldı; geç yayın riskine karşı otomatik tekrar yapılmadı."
+              rescue = "10 dakikalık yayın sınırı aşıldı; geç yayın riskine karşı otomatik tekrar yapılmadı."
           elif kind == "tescil" and active_run:
               rescue = "Yayın çalışması hâlâ aktif; çift tetiklemeyi önlemek için kurtarma bekletildi."
           elif kind == "tescil":
-              # A failed/completed run before reservation has no claim; safely retry within the 6h window.
+              # A failed/completed run before reservation has no claim; safely retry within the 10 minute window.
               try:
                   durl = f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/youtube-drive-uploader.yml/dispatches"
                   req = urllib.request.Request(

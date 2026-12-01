@@ -60,10 +60,11 @@ on:
         type: string
         default: ""
   schedule:
-    # Türkiye (UTC+03): Günde tek yayın, 19:30.
+    # Türkiye (UTC+03): Günde tek yayın, 19:00.
     # Her gün tek Shorts; ön planlama yapılmamışsa yedek yayın yolu.
-    - cron: "12 16 * * *"  # 19:12 Türkiye erken ısınma
-    - cron: "30 16 * * *"  # 19:30 Türkiye ana slot
+    - cron: "42 15 * * *"  # 18:42 Türkiye erken ısınma
+    - cron: "0 16 * * *"   # 19:00 Türkiye ana slot
+    - cron: "2 16 * * *"   # 19:02 gecikmeye karşı yedek tetikleme
 
 permissions:
   actions: read

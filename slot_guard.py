@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Günde tek yayın slotunu korur: 19:30 TR; Cuma uzun, diğer günler Shorts."""
+"""Günde tek yayın slotunu korur: 19:00 TR, her gün Shorts."""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import os
@@ -13,6 +13,9 @@ SCHEDULES = {
     # Eski kayıt/test uyumluluğu; iş akışında artık bu cronlar yoktur.
     "12 9 * * *": (9, 30, None, "auto_legacy_noon"),
     "30 9 * * *": (9, 30, None, "auto_legacy_noon"),
+    "42 15 * * *": (16, 0, None, "auto_evening"),
+    "0 16 * * *": (16, 0, None, "auto_evening"),
+    "2 16 * * *": (16, 0, None, "auto_evening"),
     "12 16 * * *": (16, 30, None, "auto_evening"),
     "30 16 * * *": (16, 30, None, "auto_evening"),
 }
@@ -20,6 +23,8 @@ WATCHDOGS = {
     # Eski cronlar yalnız tarihsel kayıt/test uyumluluğu içindir; workflow bunları çağırmaz.
     "50 9 * * *": ("30 9 * * *", "erken"),
     "0 10 * * *": ("30 9 * * *", "tescil"),
+    "7 16 * * *": ("0 16 * * *", "tescil"),
+    "20 16 * * *": ("0 16 * * *", "tescil"),
     "50 16 * * *": ("30 16 * * *", "erken"),
     "0 17 * * *": ("30 16 * * *", "tescil"),
 }
@@ -35,7 +40,7 @@ def _utc(now):
 
 
 def _slot_kind_for_stamp(stamp: datetime) -> str:
-    if (stamp.hour, stamp.minute) in ((9, 30), (16, 30)):
+    if (stamp.hour, stamp.minute) in ((9, 30), (16, 30), (16, 0)):
         if stamp < SHORTS_ONLY_CUTOVER and stamp.weekday() == 4:
             return "long"
         return "short"
@@ -137,6 +142,13 @@ def reserve_slot(claims_path, log_path, key):
     parse_slot(key)
     if slot_completed(log_path, key) or slot_claimed(claims_path, key):
         return False
+    # During the 19:30 -> 19:00 migration, never publish a second video
+    # if either evening slot was already claimed or recorded on the same day.
+    stamp, _ = parse_slot(key)
+    if stamp.hour == 16 and stamp.minute in (0, 30):
+        other = stamp.replace(minute=30 if stamp.minute == 0 else 0).strftime("%Y-%m-%dT%H:%MZ")
+        if slot_claimed(claims_path, other) or slot_completed(log_path, other):
+            return False
     path = Path(claims_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as claims:
@@ -164,6 +176,8 @@ def main():
     rescue = os.environ.get("RECOVERY_SLOT", "").strip()
     key = kind = ""
     if event == "schedule":
+        if schedule not in {"42 15 * * *", "0 16 * * *", "2 16 * * *"}:
+            raise ValueError("Eski veya tanımsız yayın tetikleyicisi reddedildi")
         key, kind = scheduled_slot(schedule)
         parse_slot(key, recovery=True)
     elif event == "workflow_dispatch" and rescue:

@@ -19,12 +19,12 @@ def utcnow():
 
 
 def slot_for_today(now=None):
-    """Next daily 19:30 TR slot, today or tomorrow; never backfill a past day."""
+    """Next daily 19:00 TR slot, today or tomorrow; never backfill a past day."""
     now = now or utcnow()
     if now.tzinfo is None:
         raise ValueError('Zaman dilimi zorunlu')
     now = now.astimezone(UTC)
-    slot = now.astimezone(TR).replace(hour=19, minute=30, second=0, microsecond=0).astimezone(UTC)
+    slot = now.astimezone(TR).replace(hour=19, minute=0, second=0, microsecond=0).astimezone(UTC)
     if slot <= now:
         slot += timedelta(days=1)
     if slot - now < timedelta(minutes=20):

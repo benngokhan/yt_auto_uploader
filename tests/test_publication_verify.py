@@ -22,8 +22,8 @@ class VerificationTests(unittest.TestCase):
             p=patch.object(v,name,value);p.start();self.addCleanup(p.stop)
         p=patch.dict(os.environ,{'GITHUB_RUN_ID':'run-1','TELEGRAM_CHAT_ID':'chat-test'});p.start();self.addCleanup(p.stop)
     def test_latest_due_slot_today_and_yesterday(self):
-        self.assertEqual(v.latest_due_slot(datetime(2026,11,24,16,35,tzinfo=timezone.utc)),KEY)
-        self.assertEqual(v.latest_due_slot(datetime(2026,11,24,14,0,tzinfo=timezone.utc)),'2026-11-23T16:30Z')
+        self.assertEqual(v.latest_due_slot(datetime(2026,11,24,16,35,tzinfo=timezone.utc)),'2026-11-24T16:00Z')
+        self.assertEqual(v.latest_due_slot(datetime(2026,11,24,14,0,tzinfo=timezone.utc)),'2026-11-23T16:00Z')
     def test_exact_slot_row_not_historical_or_other_slot(self):
         self.assertEqual(v.slot_row(KEY)['filename'],'video_184.mp4')
         self.assertIsNone(v.slot_row('2026-11-23T16:30Z'))

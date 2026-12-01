@@ -140,7 +140,7 @@ def health(test_message=False):
 
 def latest_due_slot(stamp=None):
     stamp = stamp or now()
-    slot = stamp.astimezone(TR).replace(hour=19,minute=30,second=0,microsecond=0).astimezone(UTC)
+    slot = stamp.astimezone(TR).replace(hour=19,minute=0,second=0,microsecond=0).astimezone(UTC)
     if slot > stamp:
         slot -= timedelta(days=1)
     return slot.strftime('%Y-%m-%dT%H:%MZ')

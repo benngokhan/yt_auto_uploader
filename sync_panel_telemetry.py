@@ -488,7 +488,7 @@ def build_telemetry(drive=None, local_retention_xlsx: Path | None = None, push_t
             "retention_report": RETENTION_REPORT_ID,
         },
         "schedule_rules": {
-            "daily_slots_tr": ["19:30"],
+            "daily_slots_tr": ["19:00"],
             "prewarm_tr": ["19:12"],
             "watchdog_tr": ["19:50", "20:00"],
             "friday_1930": "short",

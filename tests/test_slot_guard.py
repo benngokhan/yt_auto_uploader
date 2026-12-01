@@ -14,6 +14,33 @@ UTC = timezone.utc
 
 
 class SlotGuardTests(unittest.TestCase):
+    def test_new_daily_1900_crons_and_watchdog(self):
+        now=datetime(2026,12,2,15,44,tzinfo=UTC)
+        for cron in ('42 15 * * *', '0 16 * * *', '2 16 * * *'):
+            self.assertEqual(g.scheduled_slot(cron,now),('2026-12-02T16:00Z','short'))
+        self.assertEqual(g.watchdog_slot('7 16 * * *',datetime(2026,12,2,16,7,tzinfo=UTC)),('2026-12-02T16:00Z','short','tescil'))
+        self.assertEqual(g.watchdog_slot('20 16 * * *',datetime(2026,12,2,16,20,tzinfo=UTC)),('2026-12-02T16:00Z','short','tescil'))
+
+    def test_new_slot_never_duplicates_legacy_evening_claim_or_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            claims=Path(tmp)/'claims'; log=Path(tmp)/'uploaded'; key='2026-12-02T16:00Z'; other='2026-12-02T16:30Z'
+            claims.write_text(other+'\n')
+            self.assertFalse(g.reserve_slot(claims,log,key))
+            claims.unlink()
+            log.write_text('f | video_199.mp4 | https://youtu.be/abcdefghijk | 2026-12-02 16:30 | title | SLOT='+other+'\n')
+            self.assertFalse(g.reserve_slot(claims,log,key))
+            self.assertFalse(claims.exists())
+
+    def test_stale_scheduled_events_are_rejected_before_reservation(self):
+        with patch.dict(os.environ,{'EVENT_NAME':'schedule','EVENT_SCHEDULE':'30 16 * * *'},clear=False):
+            with self.assertRaisesRegex(ValueError,'Eski'): g.main()
+
+    def test_new_publication_window(self):
+        key='2026-12-02T16:00Z'
+        self.assertTrue(g.require_publication_window(key,datetime(2026,12,2,16,0,tzinfo=UTC)))
+        self.assertTrue(g.require_publication_window(key,datetime(2026,12,2,16,10,tzinfo=UTC)))
+        with self.assertRaises(RuntimeError): g.require_publication_window(key,datetime(2026,12,2,16,11,tzinfo=UTC))
+
     def test_daily_slots_and_friday_1230_long(self):
         now_fri=datetime(2026,10,30,10,5,tzinfo=UTC)
         now_fri_eve=datetime(2026,10,30,16,45,tzinfo=UTC)
