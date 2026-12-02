@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01 19:02:32",
-  "generated_at_iso": "2026-12-01T19:02:32.832681+03:00",
+  "generated_at": "2026-12-02 07:42:47",
+  "generated_at_iso": "2026-12-02T07:42:47.729398+03:00",
   "folders": {
     "youtube_otomasyon": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
     "ceo": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
@@ -31,10 +31,10 @@
     "cover_fallback_generation": false
   },
   "queue_summary": {
-    "ready_shorts": 7,
+    "ready_shorts": 12,
     "ready_longs": 0,
-    "total_ready": 7,
-    "days_of_stock": 7,
+    "total_ready": 12,
+    "days_of_stock": 12,
     "next_short": "video_191.mp4",
     "next_short_title": "Fatih'in Ressamı: Venedik'ten İstanbul'a Bir Portrenin Hikâyesi 🎨 #bilgidozu #shorts",
     "next_long": null,
@@ -119,6 +119,41 @@
         "mimeType": "video/mp4",
         "size": 4696977,
         "modifiedTime": "2026-12-01T15:39:47.690Z"
+      },
+      {
+        "id": "1ywCtAhzizhE8t-IY9ofYE_MWAsKaCTNi",
+        "name": "video_212.mp4",
+        "mimeType": "video/mp4",
+        "size": 34280662,
+        "modifiedTime": "2026-12-01T19:33:39.517Z"
+      },
+      {
+        "id": "1NTSwLXLq7yeLRZa_-yWUYxtbMlKaWK09",
+        "name": "video_213.mp4",
+        "mimeType": "video/mp4",
+        "size": 32874280,
+        "modifiedTime": "2026-12-01T19:33:38.776Z"
+      },
+      {
+        "id": "1afolyVooumAY_oeMX5o0EztJaAXmpgTU",
+        "name": "video_214.mp4",
+        "mimeType": "video/mp4",
+        "size": 22916931,
+        "modifiedTime": "2026-12-01T19:33:35.437Z"
+      },
+      {
+        "id": "1XxqUPGts2lJ8mRX2zdIFZT4l2ap03-iV",
+        "name": "video_215.mp4",
+        "mimeType": "video/mp4",
+        "size": 5776113,
+        "modifiedTime": "2026-12-01T19:33:32.072Z"
+      },
+      {
+        "id": "11DzDOQDczEPKENMCTWn8fxj5A_plVNkg",
+        "name": "video_216.mp4",
+        "mimeType": "video/mp4",
+        "size": 7724437,
+        "modifiedTime": "2026-12-01T19:33:31.908Z"
       }
     ],
     "shorts_covers": [
@@ -198,6 +233,41 @@
         "mimeType": "image/jpeg",
         "size": 384808,
         "modifiedTime": "2026-12-01T15:39:46.198Z"
+      },
+      {
+        "id": "1axPlZhbyqRMWAtA-OQ_EZDIk1ize8Vgx",
+        "name": "kapak_212.jpg",
+        "mimeType": "image/jpeg",
+        "size": 319162,
+        "modifiedTime": "2026-12-01T19:33:30.010Z"
+      },
+      {
+        "id": "1franrijh7E_XAR86-ncIvNSJfZOHMMei",
+        "name": "kapak_213.jpg",
+        "mimeType": "image/jpeg",
+        "size": 228680,
+        "modifiedTime": "2026-12-01T19:33:30.109Z"
+      },
+      {
+        "id": "1Dt5WrsPkTf4t1WJh6zsWVoKmShg3blBD",
+        "name": "kapak_214.jpg",
+        "mimeType": "image/jpeg",
+        "size": 391988,
+        "modifiedTime": "2026-12-01T19:33:29.954Z"
+      },
+      {
+        "id": "1nItIHl0EFf8GWbUiFlRud6SHVXhfePTH",
+        "name": "kapak_215.jpg",
+        "mimeType": "image/jpeg",
+        "size": 94511,
+        "modifiedTime": "2026-12-01T19:33:30.201Z"
+      },
+      {
+        "id": "1zUli2AeZdPwcgMt6ea8wmAKaywGPyrOD",
+        "name": "kapak_216.jpg",
+        "mimeType": "image/jpeg",
+        "size": 130231,
+        "modifiedTime": "2026-12-01T19:33:30.269Z"
       }
     ],
     "long_videos": [],
@@ -214,8 +284,15 @@
         "id": "1DIHHCA1qFkgvoR890fLIWRhzMXzJxxxF",
         "name": "baslik.xlsx",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "size": 42689,
-        "modifiedTime": "2026-12-01T16:02:31.927Z"
+        "size": 42694,
+        "modifiedTime": "2026-12-01T16:10:35.342Z"
+      },
+      {
+        "id": "10B7l4_Mwkas54wBgI_Z_43N7_ImFPk0AwMWgUqqUOco",
+        "name": "Bilgi Dozu - Ortak Konu Kaydı",
+        "mimeType": "application/vnd.google-apps.spreadsheet",
+        "size": 77147,
+        "modifiedTime": "2026-12-01T19:00:23.155Z"
       },
       {
         "id": "1FLYFfGtwQIpCa-zj9lXTkBorNQ8OTpLw",
@@ -265,6 +342,13 @@
         "mimeType": "application/vnd.google-apps.folder",
         "size": 0,
         "modifiedTime": "2026-11-12T13:30:25.616Z"
+      },
+      {
+        "id": "1tdkMJT8HVDPgvgg9OS-ugoTnctz2itno",
+        "name": "Uretim",
+        "mimeType": "application/vnd.google-apps.folder",
+        "size": 0,
+        "modifiedTime": "2026-12-01T20:32:55.915Z"
       },
       {
         "id": "1GK-yImpb09445uXfTUbIl7l6AfNM4BOb",
@@ -372,7 +456,7 @@
       ],
       "category_name": "Tarih ve Arkeoloji",
       "pinned_comment": "Spagetti ağaçta yetişmez 😀 Bu, BBC’nin 1 Nisan 1957 tarihli şakasıydı. Videodaki görüntüler orijinal arşiv değil, yapay zekâ ile hazırlanmış temsili canlandırmalardır. Kaynak: https://www.bbc.co.uk/programmes/p0074blp",
-      "youtube_url": "",
+      "youtube_url": "https://youtu.be/JdN1vHYOPvE",
       "has_drive_video": true,
       "drive_video_id": "1hZvuEj4kEswi-X1_0FLOCGP_uULIRKnN",
       "drive_video_size_mb": 12.17,
@@ -722,6 +806,111 @@
       "expected_cover": "kapak_200.jpg",
       "has_drive_cover": true,
       "drive_cover_id": "1-RvkqZnBFbEl1scXXEuMuT4_NZ6kDlYg"
+    },
+    {
+      "row": null,
+      "file_name": "video_212.mp4",
+      "number": 212,
+      "type": "short",
+      "status": "TABLO DIŞI",
+      "is_ready": true,
+      "is_published": false,
+      "title": "",
+      "description": "",
+      "tags": [],
+      "category_name": "",
+      "pinned_comment": "",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1ywCtAhzizhE8t-IY9ofYE_MWAsKaCTNi",
+      "drive_video_size_mb": 32.69,
+      "expected_cover": "kapak_212.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1axPlZhbyqRMWAtA-OQ_EZDIk1ize8Vgx"
+    },
+    {
+      "row": null,
+      "file_name": "video_213.mp4",
+      "number": 213,
+      "type": "short",
+      "status": "TABLO DIŞI",
+      "is_ready": true,
+      "is_published": false,
+      "title": "",
+      "description": "",
+      "tags": [],
+      "category_name": "",
+      "pinned_comment": "",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1NTSwLXLq7yeLRZa_-yWUYxtbMlKaWK09",
+      "drive_video_size_mb": 31.35,
+      "expected_cover": "kapak_213.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1franrijh7E_XAR86-ncIvNSJfZOHMMei"
+    },
+    {
+      "row": null,
+      "file_name": "video_214.mp4",
+      "number": 214,
+      "type": "short",
+      "status": "TABLO DIŞI",
+      "is_ready": true,
+      "is_published": false,
+      "title": "",
+      "description": "",
+      "tags": [],
+      "category_name": "",
+      "pinned_comment": "",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1afolyVooumAY_oeMX5o0EztJaAXmpgTU",
+      "drive_video_size_mb": 21.86,
+      "expected_cover": "kapak_214.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1Dt5WrsPkTf4t1WJh6zsWVoKmShg3blBD"
+    },
+    {
+      "row": null,
+      "file_name": "video_215.mp4",
+      "number": 215,
+      "type": "short",
+      "status": "TABLO DIŞI",
+      "is_ready": true,
+      "is_published": false,
+      "title": "",
+      "description": "",
+      "tags": [],
+      "category_name": "",
+      "pinned_comment": "",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1XxqUPGts2lJ8mRX2zdIFZT4l2ap03-iV",
+      "drive_video_size_mb": 5.51,
+      "expected_cover": "kapak_215.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1nItIHl0EFf8GWbUiFlRud6SHVXhfePTH"
+    },
+    {
+      "row": null,
+      "file_name": "video_216.mp4",
+      "number": 216,
+      "type": "short",
+      "status": "TABLO DIŞI",
+      "is_ready": true,
+      "is_published": false,
+      "title": "",
+      "description": "",
+      "tags": [],
+      "category_name": "",
+      "pinned_comment": "",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "11DzDOQDczEPKENMCTWn8fxj5A_plVNkg",
+      "drive_video_size_mb": 7.37,
+      "expected_cover": "kapak_216.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1zUli2AeZdPwcgMt6ea8wmAKaywGPyrOD"
     }
   ],
   "isciler": [
