@@ -1,12 +1,12 @@
 {
-  "zaman": "2026-12-01T02:21:05+00:00",
+  "zaman": "2026-12-02T02:48:13+00:00",
   "servisler": [
     {
       "ad": "Pexels",
       "durum": "ok",
-      "kalan": 24271,
+      "kalan": 24268,
       "limit": 25000,
-      "kullanilan": 729,
+      "kullanilan": 732,
       "birim": "istek/ay",
       "reset_iso": "2026-12-12T13:51:48+00:00",
       "yenilenme": "aylık kota · saatlik 200 istek penceresi",
@@ -27,11 +27,11 @@
       "ad": "Groq",
       "durum": "ok",
       "limit": 1000,
-      "kalan": 999,
-      "kullanilan": 1,
+      "kalan": 995,
+      "kullanilan": 5,
       "birim": "istek/gün",
       "yenilenme": "günlük kota · her gece 00:00 UTC sıfırlanır",
-      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-120b"
+      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-20b"
     },
     {
       "ad": "Pixabay (Yedek)",
@@ -53,15 +53,15 @@
       "kirilim": [
         {
           "ad": "Video + Kapak Kuyruğu (video kapak)",
-          "boyut": 141479535,
-          "dosya": 16,
-          "sahip": "active.sav81@gmail.com, galtundal81@gmail.com"
+          "boyut": 260541603,
+          "dosya": 32,
+          "sahip": "active.sav81@gmail.com, galtundal81@gmail.com, gokhanaltundal@gmail.com"
         },
         {
           "ad": "Ana Klasör & baslik.xlsx (Bilgi_Dozu_Yeni_Shorts)",
-          "boyut": 399265949,
-          "dosya": 76,
-          "sahip": "active.sav81@gmail.com, galtundal81@gmail.com"
+          "boyut": 554176677,
+          "dosya": 104,
+          "sahip": "active.sav81@gmail.com, galtundal81@gmail.com, gokhanaltundal@gmail.com"
         },
         {
           "ad": "Onay Bekleyenler (Onay_Bekleyen)",
@@ -88,18 +88,18 @@
     {
       "ad": "GitHub Actions",
       "durum": "ok",
-      "kalan": 1999.9,
+      "kalan": 1989.4,
       "limit": 2000,
-      "kullanilan": 0.1,
+      "kullanilan": 10.6,
       "birim": "dk/ay",
-      "actions_dakika": 0.1,
-      "actions_kosu": 1,
+      "actions_dakika": 10.6,
+      "actions_kosu": 24,
       "actions_limit": 2000,
-      "actions_kalan": 1999.9,
+      "actions_kalan": 1989.4,
       "api_kalan": 4999,
       "api_limit": 5000,
       "yenilenme": "aylık 2.000 dk ücretsiz · her ayın 1'inde sıfırlanır",
-      "not_": "Bu ay 1 iş akışı koştu · Saatlik API: 4999/5000"
+      "not_": "Bu ay 24 iş akışı koştu · Saatlik API: 4999/5000"
     },
     {
       "ad": "Telegram Bot",
