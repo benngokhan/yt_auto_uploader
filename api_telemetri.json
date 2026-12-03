@@ -1,12 +1,12 @@
 {
-  "zaman": "2026-12-02T02:48:13+00:00",
+  "zaman": "2026-12-03T07:36:24+00:00",
   "servisler": [
     {
       "ad": "Pexels",
       "durum": "ok",
-      "kalan": 24268,
+      "kalan": 24265,
       "limit": 25000,
-      "kullanilan": 732,
+      "kullanilan": 735,
       "birim": "istek/ay",
       "reset_iso": "2026-12-12T13:51:48+00:00",
       "yenilenme": "aylık kota · saatlik 200 istek penceresi",
@@ -16,8 +16,8 @@
       "ad": "Gemini · Charon",
       "durum": "ok",
       "limit": 1500,
-      "kalan": 1498,
-      "kullanilan": 2,
+      "kalan": 1496,
+      "kullanilan": 4,
       "birim": "istek/gün",
       "model_sayisi": 50,
       "yenilenme": "günlük · her gün TR 10:00 (00:00 Pasifik) sıfırlanır",
@@ -27,11 +27,11 @@
       "ad": "Groq",
       "durum": "ok",
       "limit": 1000,
-      "kalan": 995,
-      "kullanilan": 5,
+      "kalan": 999,
+      "kullanilan": 1,
       "birim": "istek/gün",
       "yenilenme": "günlük kota · her gece 00:00 UTC sıfırlanır",
-      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-20b"
+      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-120b"
     },
     {
       "ad": "Pixabay (Yedek)",
@@ -46,21 +46,21 @@
     {
       "ad": "Google Drive",
       "durum": "ok",
-      "kalan": 4725185649,
+      "kalan": 4725336787,
       "limit": 16106127360,
-      "kullanilan": 11380941711,
+      "kullanilan": 11380790573,
       "birim": "bayt",
       "kirilim": [
         {
           "ad": "Video + Kapak Kuyruğu (video kapak)",
-          "boyut": 260541603,
-          "dosya": 32,
+          "boyut": 276101181,
+          "dosya": 42,
           "sahip": "active.sav81@gmail.com, galtundal81@gmail.com, gokhanaltundal@gmail.com"
         },
         {
           "ad": "Ana Klasör & baslik.xlsx (Bilgi_Dozu_Yeni_Shorts)",
-          "boyut": 554176677,
-          "dosya": 104,
+          "boyut": 569792292,
+          "dosya": 116,
           "sahip": "active.sav81@gmail.com, galtundal81@gmail.com, gokhanaltundal@gmail.com"
         },
         {
@@ -88,18 +88,18 @@
     {
       "ad": "GitHub Actions",
       "durum": "ok",
-      "kalan": 1989.4,
+      "kalan": 1983.2,
       "limit": 2000,
-      "kullanilan": 10.6,
+      "kullanilan": 16.8,
       "birim": "dk/ay",
-      "actions_dakika": 10.6,
-      "actions_kosu": 24,
+      "actions_dakika": 16.8,
+      "actions_kosu": 39,
       "actions_limit": 2000,
-      "actions_kalan": 1989.4,
+      "actions_kalan": 1983.2,
       "api_kalan": 4999,
       "api_limit": 5000,
       "yenilenme": "aylık 2.000 dk ücretsiz · her ayın 1'inde sıfırlanır",
-      "not_": "Bu ay 24 iş akışı koştu · Saatlik API: 4999/5000"
+      "not_": "Bu ay 39 iş akışı koştu · Saatlik API: 4999/5000"
     },
     {
       "ad": "Telegram Bot",
