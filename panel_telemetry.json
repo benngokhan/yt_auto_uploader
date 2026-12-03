@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-02 07:42:47",
-  "generated_at_iso": "2026-12-02T07:42:47.729398+03:00",
+  "generated_at": "2026-12-03 08:17:32",
+  "generated_at_iso": "2026-12-03T08:17:32.119313+03:00",
   "folders": {
     "youtube_otomasyon": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
     "ceo": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
-    "table_file_id": "1DIHHCA1qFkgvoR890fLIWRhzMXzJxxxF",
+    "table_file_id": "1S93X7M8f9_uNjbvzKpxHiOEAnunaa8he",
     "shorts_video": "1GK-yImpb09445uXfTUbIl7l6AfNM4BOb",
     "shorts_cover": "1GK-yImpb09445uXfTUbIl7l6AfNM4BOb",
     "long_video": "1GK-yImpb09445uXfTUbIl7l6AfNM4BOb",
@@ -31,10 +31,10 @@
     "cover_fallback_generation": false
   },
   "queue_summary": {
-    "ready_shorts": 12,
+    "ready_shorts": 17,
     "ready_longs": 0,
-    "total_ready": 12,
-    "days_of_stock": 12,
+    "total_ready": 17,
+    "days_of_stock": 17,
     "next_short": "video_191.mp4",
     "next_short_title": "Fatih'in Ressamı: Venedik'ten İstanbul'a Bir Portrenin Hikâyesi 🎨 #bilgidozu #shorts",
     "next_long": null,
@@ -154,6 +154,41 @@
         "mimeType": "video/mp4",
         "size": 7724437,
         "modifiedTime": "2026-12-01T19:33:31.908Z"
+      },
+      {
+        "id": "10IB-49bcOjXudIJAZ92KjB8wI2hS85pm",
+        "name": "video_217.mp4",
+        "mimeType": "video/mp4",
+        "size": 3804896,
+        "modifiedTime": "2026-12-02T10:30:04.112Z"
+      },
+      {
+        "id": "1Nn0OaQYFoXwxXqjRx-bN49x3Qbsqlb5G",
+        "name": "video_218.mp4",
+        "mimeType": "video/mp4",
+        "size": 2870818,
+        "modifiedTime": "2026-12-02T10:30:04.161Z"
+      },
+      {
+        "id": "11mwynMJDNHubtVvWhZ9KDWpdhdHARsr5",
+        "name": "video_219.mp4",
+        "mimeType": "video/mp4",
+        "size": 2296230,
+        "modifiedTime": "2026-12-02T10:30:03.338Z"
+      },
+      {
+        "id": "1eixPzVYwoZJSsw2vNSkqmn4aKmczZnj3",
+        "name": "video_220.mp4",
+        "mimeType": "video/mp4",
+        "size": 2722659,
+        "modifiedTime": "2026-12-02T10:30:03.965Z"
+      },
+      {
+        "id": "1IatdtuDi3VTKM0I0OJWXZImnA4nOq0TA",
+        "name": "video_221.mp4",
+        "mimeType": "video/mp4",
+        "size": 2194972,
+        "modifiedTime": "2026-12-02T10:30:03.974Z"
       }
     ],
     "shorts_covers": [
@@ -268,6 +303,41 @@
         "mimeType": "image/jpeg",
         "size": 130231,
         "modifiedTime": "2026-12-01T19:33:30.269Z"
+      },
+      {
+        "id": "1EeYOY_crDAPwQ9deUtR4JYvAoQIiIgH9",
+        "name": "kapak_217.jpg",
+        "mimeType": "image/jpeg",
+        "size": 422655,
+        "modifiedTime": "2026-12-02T10:30:03.724Z"
+      },
+      {
+        "id": "1vSr1J0dA_FOcS3s7mbM6GgYraIO1CTe3",
+        "name": "kapak_218.jpg",
+        "mimeType": "image/jpeg",
+        "size": 321404,
+        "modifiedTime": "2026-12-02T10:30:02.170Z"
+      },
+      {
+        "id": "1nHiu4lSGnBRhkvLGJ3iN0oZ_VJ4EM5ZL",
+        "name": "kapak_219.jpg",
+        "mimeType": "image/jpeg",
+        "size": 301353,
+        "modifiedTime": "2026-12-02T10:30:02.884Z"
+      },
+      {
+        "id": "1CkHI8lrQcO7K7sdD7N9gUURWgWiUbRsm",
+        "name": "kapak_220.jpg",
+        "mimeType": "image/jpeg",
+        "size": 413488,
+        "modifiedTime": "2026-12-02T10:30:02.478Z"
+      },
+      {
+        "id": "1Q_0jpjx6cjSeYdsDWEizzfSC1JjUCfsZ",
+        "name": "kapak_221.jpg",
+        "mimeType": "image/jpeg",
+        "size": 211103,
+        "modifiedTime": "2026-12-02T10:30:02.392Z"
       }
     ],
     "long_videos": [],
@@ -281,18 +351,18 @@
         "modifiedTime": "2026-11-29T15:01:06.211Z"
       },
       {
-        "id": "1DIHHCA1qFkgvoR890fLIWRhzMXzJxxxF",
+        "id": "1S93X7M8f9_uNjbvzKpxHiOEAnunaa8he",
         "name": "baslik.xlsx",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "size": 42694,
-        "modifiedTime": "2026-12-01T16:10:35.342Z"
+        "size": 47872,
+        "modifiedTime": "2026-12-02T13:11:09.718Z"
       },
       {
         "id": "10B7l4_Mwkas54wBgI_Z_43N7_ImFPk0AwMWgUqqUOco",
         "name": "Bilgi Dozu - Ortak Konu Kaydı",
         "mimeType": "application/vnd.google-apps.spreadsheet",
         "size": 77147,
-        "modifiedTime": "2026-12-01T19:00:23.155Z"
+        "modifiedTime": "2026-12-02T13:11:46.491Z"
       },
       {
         "id": "1FLYFfGtwQIpCa-zj9lXTkBorNQ8OTpLw",
@@ -363,6 +433,20 @@
         "mimeType": "text/markdown",
         "size": 4647,
         "modifiedTime": "2026-11-16T23:31:48.183Z"
+      },
+      {
+        "id": "1DIHHCA1qFkgvoR890fLIWRhzMXzJxxxF",
+        "name": "YEDEK_baslik_212_221_oncesi.xlsx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "size": 42694,
+        "modifiedTime": "2026-12-02T13:11:03.109Z"
+      },
+      {
+        "id": "1sWmSaTsRvaQzN6kBNH8fEAB0QmcFabfH",
+        "name": "YENI_BES_VIDEO_BASLIKLAR_217_221.xlsx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "size": 8165,
+        "modifiedTime": "2026-12-02T10:30:01.757Z"
       }
     ]
   },
@@ -808,18 +892,26 @@
       "drive_cover_id": "1-RvkqZnBFbEl1scXXEuMuT4_NZ6kDlYg"
     },
     {
-      "row": null,
+      "row": 16,
       "file_name": "video_212.mp4",
       "number": 212,
       "type": "short",
-      "status": "TABLO DIŞI",
+      "status": "BEKLEMEDE",
       "is_ready": true,
       "is_published": false,
-      "title": "",
-      "description": "",
-      "tags": [],
-      "category_name": "",
-      "pinned_comment": "",
+      "title": "Sibirya'da Ormanı Yıkan Patlama: Tunguska Gizemi #shorts",
+      "description": "💬 Tunguska olayının hikâyesini daha önce duymuş muydun?\n\n1908’de Sibirya’daki Tunguska olayında geniş bir orman alanı zarar gördü. Bu videoda patlamaya dair öne çıkan açıklamayı ve olayın gizemini anlatıyoruz.\n\nBilgi kaynağı: NASA NTRS · Tunguska Event\nhttps://ntrs.nasa.gov/api/citations/20190002844/downloads/20190002844.pdf\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #tunguska #tarih #uzay\n\n📚 Kaynak: NASA NTRS · Tunguska Event — https://ntrs.nasa.gov/api/citations/20190002844/downloads/20190002844.pdf",
+      "tags": [
+        "Tunguska",
+        "Sibirya",
+        "1908",
+        "hava patlaması",
+        "göktaşı",
+        "tarih",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "Tunguska olayının hikâyesini daha önce duymuş muydun?",
       "youtube_url": "",
       "has_drive_video": true,
       "drive_video_id": "1ywCtAhzizhE8t-IY9ofYE_MWAsKaCTNi",
@@ -829,18 +921,25 @@
       "drive_cover_id": "1axPlZhbyqRMWAtA-OQ_EZDIk1ize8Vgx"
     },
     {
-      "row": null,
+      "row": 17,
       "file_name": "video_213.mp4",
       "number": 213,
       "type": "short",
-      "status": "TABLO DIŞI",
+      "status": "BEKLEMEDE",
       "is_ready": true,
       "is_published": false,
-      "title": "",
-      "description": "",
-      "tags": [],
-      "category_name": "",
-      "pinned_comment": "",
+      "title": "Bir Gölün Görünmez Gazı: Nyos Felaketi #shorts",
+      "description": "💬 Nyos Gölü felaketini daha önce duymuş muydun?\n\n1986’da Kamerun’daki Nyos Gölü’nden ani gaz salımı çevrede büyük bir felakete yol açtı. Bu videoda olayın nasıl gerçekleştiğini ve alınan önlemleri anlatıyoruz.\n\nBilgi kaynağı: Science · The 1986 Lake Nyos Gas Disaster\nhttps://www.science.org/doi/abs/10.1126/science.236.4798.169\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #nyos #bilim #tarih\n\n📚 Kaynak: Science · The 1986 Lake Nyos Gas Disaster — https://www.science.org/doi/abs/10.1126/science.236.4798.169",
+      "tags": [
+        "Nyos Gölü",
+        "Kamerun",
+        "karbondioksit",
+        "limnik patlama",
+        "1986",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "Nyos Gölü felaketini daha önce duymuş muydun?",
       "youtube_url": "",
       "has_drive_video": true,
       "drive_video_id": "1NTSwLXLq7yeLRZa_-yWUYxtbMlKaWK09",
@@ -850,18 +949,25 @@
       "drive_cover_id": "1franrijh7E_XAR86-ncIvNSJfZOHMMei"
     },
     {
-      "row": null,
+      "row": 18,
       "file_name": "video_214.mp4",
       "number": 214,
       "type": "short",
-      "status": "TABLO DIŞI",
+      "status": "BEKLEMEDE",
       "is_ready": true,
       "is_published": false,
-      "title": "",
-      "description": "",
-      "tags": [],
-      "category_name": "",
-      "pinned_comment": "",
+      "title": "Apollo 11 Ay’a İnerken Neden 1202 Alarmı Verdi? #shorts",
+      "description": "💬 Apollo 11 inişindeki bu alarmı biliyor muydun?\n\nApollo 11’in Ay’a inişi sırasında rehberlik bilgisayarı 1202 alarmı verdi. Bu videoda alarmı ve görev kontrolünün devam kararını anlatıyoruz.\n\nBilgi kaynağı: NASA · 50 Years Ago: One Small Step, One Giant Leap\nhttps://www.nasa.gov/history/50-years-ago-one-small-step-one-giant-leap/\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #apollo11 #uzay #tarih\n\n📚 Kaynak: NASA · 50 Years Ago: One Small Step, One Giant Leap — https://www.nasa.gov/history/50-years-ago-one-small-step-one-giant-leap/",
+      "tags": [
+        "Apollo 11",
+        "1202 alarmı",
+        "Ay inişi",
+        "rehberlik bilgisayarı",
+        "NASA",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "Apollo 11 inişindeki bu alarmı biliyor muydun?",
       "youtube_url": "",
       "has_drive_video": true,
       "drive_video_id": "1afolyVooumAY_oeMX5o0EztJaAXmpgTU",
@@ -871,18 +977,26 @@
       "drive_cover_id": "1Dt5WrsPkTf4t1WJh6zsWVoKmShg3blBD"
     },
     {
-      "row": null,
+      "row": 19,
       "file_name": "video_215.mp4",
       "number": 215,
       "type": "short",
-      "status": "TABLO DIŞI",
+      "status": "BEKLEMEDE",
       "is_ready": true,
       "is_published": false,
-      "title": "",
-      "description": "",
-      "tags": [],
-      "category_name": "",
-      "pinned_comment": "",
+      "title": "İnternetin İlk Mesajı Neden Sadece LO Oldu? #shorts",
+      "description": "💬 İlk mesajın sadece iki harften oluştuğunu biliyor muydun?\n\n1969’da ARPANET üzerinden gönderilmek istenen LOGIN mesajı tamamlanmadan sistem durdu. İlk iletilen iki harfin hikâyesi.\n\nBilgi kaynağı: This Day in Tech History · First Message on the Internet\nhttps://thisdayintechhistory.com/10/29/first-message-on-the-internet/\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #internet #teknoloji #tarih\n\n📚 Kaynak: This Day in Tech History · First Message on the Internet — https://thisdayintechhistory.com/10/29/first-message-on-the-internet/",
+      "tags": [
+        "ARPANET",
+        "ilk internet mesajı",
+        "LO",
+        "LOGIN",
+        "UCLA",
+        "internet tarihi",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "İlk mesajın sadece iki harften oluştuğunu biliyor muydun?",
       "youtube_url": "",
       "has_drive_video": true,
       "drive_video_id": "1XxqUPGts2lJ8mRX2zdIFZT4l2ap03-iV",
@@ -892,18 +1006,24 @@
       "drive_cover_id": "1nItIHl0EFf8GWbUiFlRud6SHVXhfePTH"
     },
     {
-      "row": null,
+      "row": 20,
       "file_name": "video_216.mp4",
       "number": 216,
       "type": "short",
-      "status": "TABLO DIŞI",
+      "status": "BEKLEMEDE",
       "is_ready": true,
       "is_published": false,
-      "title": "",
-      "description": "",
-      "tags": [],
-      "category_name": "",
-      "pinned_comment": "",
+      "title": "Telefon Titreşmediği Hâlde Neden Titredi Sanıyorsun? #shorts",
+      "description": "💬 Sen de telefonun titremediği hâlde titreştiğini sandın mı?\n\nTelefonunun titreştiğini sanıp baktığında bildirim görmedin mi? Bu videoda hayalet titreşim hissi ve araştırmalardaki bulguları ele alıyoruz.\n\nBilgi kaynağı: Rothberg ve ark. · Phantom vibration syndrome, BMJ 2010\nhttps://www.bmj.com/content/341/bmj.c6914\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #telefon #psikoloji #bilim\n\n📚 Kaynak: Rothberg ve ark. · Phantom vibration syndrome, BMJ 2010 — https://www.bmj.com/content/341/bmj.c6914",
+      "tags": [
+        "hayalet titreşim",
+        "phantom vibration",
+        "telefon",
+        "bildirim",
+        "psikoloji"
+      ],
+      "category_name": "Beyin ve Psikoloji",
+      "pinned_comment": "Sen de telefonun titremediği hâlde titreştiğini sandın mı?",
       "youtube_url": "",
       "has_drive_video": true,
       "drive_video_id": "11DzDOQDczEPKENMCTWn8fxj5A_plVNkg",
@@ -911,6 +1031,150 @@
       "expected_cover": "kapak_216.jpg",
       "has_drive_cover": true,
       "drive_cover_id": "1zUli2AeZdPwcgMt6ea8wmAKaywGPyrOD"
+    },
+    {
+      "row": 21,
+      "file_name": "video_217.mp4",
+      "number": 217,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Mürettebatı Kaybolan Hayalet Gemi: Carroll A. Deering #shorts",
+      "description": "💬 Bu gizemin çözülebileceğini düşünüyor musun? Kaynak: https://www.nps.gov/caha/learn/historyculture/theghostship.htm\n\n1921’de Amerika kıyılarında karaya oturmuş Carroll A. Deering’in mürettebatı ve filikaları yoktu. Soruşturma kesin bir sonuca ulaşamadı.\n\nGörseller yapay zekâ ile hazırlanmış temsili canlandırmalardır; tarihsel arşiv görüntüsü değildir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nBilgi kaynağı: NPS · The Ghost Ship of the Outer Banks\nhttps://www.nps.gov/caha/learn/historyculture/theghostship.htm\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #tarih #gizem #hayaletgemi",
+      "tags": [
+        "bilgi dozu",
+        "Carroll A. Deering",
+        "hayalet gemi",
+        "denizcilik tarihi",
+        "1921",
+        "doz dışı"
+      ],
+      "category_name": "Tarih ve Arkeoloji",
+      "pinned_comment": "Bu gizemin çözülebileceğini düşünüyor musun? Kaynak: https://www.nps.gov/caha/learn/historyculture/theghostship.htm",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "10IB-49bcOjXudIJAZ92KjB8wI2hS85pm",
+      "drive_video_size_mb": 3.63,
+      "expected_cover": "kapak_217.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1EeYOY_crDAPwQ9deUtR4JYvAoQIiIgH9"
+    },
+    {
+      "row": 22,
+      "file_name": "video_218.mp4",
+      "number": 218,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Işığa Göre Renk Değiştiren 1600 Yıllık Roma Kupası #shorts",
+      "description": "💬 Sence bu renk değişimi ilk görüldüğünde nasıl karşılanmıştır? Kaynak: https://www.britishmuseum.org/collection/object/H_1958-1202-1\n\nRoma döneminden Lycurgus Kupası, yansıyan ışıkta yeşil, içinden geçen ışıkta kırmızı görünür. Etkide camdaki çok küçük metal parçacıkları rol oynar.\n\nGörseller yapay zekâ ile hazırlanmış temsili canlandırmalardır; tarihsel arşiv görüntüsü değildir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nBilgi kaynağı: British Museum · Lycurgus Cup\nhttps://www.britishmuseum.org/collection/object/H_1958-1202-1\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #tarih #arkeoloji #bilim",
+      "tags": [
+        "bilgi dozu",
+        "Lycurgus kupası",
+        "Likurgos",
+        "Roma camı",
+        "nanoteknoloji",
+        "British Museum",
+        "doz dışı"
+      ],
+      "category_name": "Tarih ve Arkeoloji",
+      "pinned_comment": "Sence bu renk değişimi ilk görüldüğünde nasıl karşılanmıştır? Kaynak: https://www.britishmuseum.org/collection/object/H_1958-1202-1",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1Nn0OaQYFoXwxXqjRx-bN49x3Qbsqlb5G",
+      "drive_video_size_mb": 2.74,
+      "expected_cover": "kapak_218.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1vSr1J0dA_FOcS3s7mbM6GgYraIO1CTe3"
+    },
+    {
+      "row": 23,
+      "file_name": "video_219.mp4",
+      "number": 219,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Güneş Fırtınası Telgraf Hatlarını Nasıl Etkiledi? #shorts",
+      "description": "💬 Böyle bir fırtınanın günümüz teknolojilerini nasıl etkileyeceğini merak ediyor musun? Kaynak: https://www.otegroupmuseum.gr/en/discover/mt-stories/the-carrington-magnetic-storm-of-1859-when-the-sun-shut-down-telecommunications/\n\n1859 Carrington Olayı’nda olağanüstü kutup ışıkları ve telgraf ağında sorunlar görüldü. Günümüzde güçlü bir fırtınanın sonuçları koşullara bağlıdır.\n\nİlk iki görsel yapay zekâ ile hazırlanmış temsili canlandırmadır. Diğer görseller arşiv veya temsili fotoğraflardır; Carrington olayına ait çekimler değildir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nBilgi kaynağı: OTE Museum · Carrington Magnetic Storm of 1859\nhttps://www.otegroupmuseum.gr/en/discover/mt-stories/the-carrington-magnetic-storm-of-1859-when-the-sun-shut-down-telecommunications/\n\nGörsel kaynakları ve lisanslar:\nFile:Barclay telegraph instrument. Stamping machine with woman operator LCCN2013647214.jpg — Schmidt, John Robert, copyright claimant — Public domain  — https://commons.wikimedia.org/wiki/File:Barclay_telegraph_instrument._Stamping_machine_with_woman_operator_LCCN2013647214.jpg\nFile:Aurora borealis over Eielson Air Force Base, Alaska.jpg — United States Air Force photo by Senior Airman Joshua Strang — Public domain  — https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #güneş #bilim #tarih",
+      "tags": [
+        "bilgi dozu",
+        "Carrington olayı",
+        "güneş fırtınası",
+        "kutup ışıkları",
+        "telgraf",
+        "uzay havası",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "Böyle bir fırtınanın günümüz teknolojilerini nasıl etkileyeceğini merak ediyor musun? Kaynak: https://www.otegroupmuseum.gr/en/discover/mt-stories/the-carrington-magnetic-storm-of-1859-when-the-sun-shut-down-telecommunications/",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "11mwynMJDNHubtVvWhZ9KDWpdhdHARsr5",
+      "drive_video_size_mb": 2.19,
+      "expected_cover": "kapak_219.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1nHiu4lSGnBRhkvLGJ3iN0oZ_VJ4EM5ZL"
+    },
+    {
+      "row": 24,
+      "file_name": "video_220.mp4",
+      "number": 220,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Elektrikli Isıtıcıyı Uzatma Kablosuna Takma! #shorts",
+      "description": "💬 Bu güvenlik bilgisini sevdiklerinle paylaşabilirsin. Kaynak: https://www.nfpa.org/-/media/project/storefront/catalog/files/home-fire-safety/emac/educationalmessagesdeskreference.pdf\n\nTaşınabilir ısıtıcılar doğrudan duvar prizine takılmalı; yanıcı eşyalardan en az bir metre uzakta tutulmalı. Uyurken ve odadan çıkarken cihazı kapat. Kendi cihazının talimatları önceliklidir.\n\nGörseller temsili fotoğraflardır; özel bir cihaz veya olay gösterilmemektedir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nBilgi kaynağı: NFPA · Educational Messages Desk Reference\nhttps://www.nfpa.org/-/media/project/storefront/catalog/files/home-fire-safety/emac/educationalmessagesdeskreference.pdf\n\nGörsel kaynakları ve lisanslar:\nFile:Space heater.jpg — Hardyplants — CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Space_heater.jpg\nFile:Electric Ceramic Space Heater (32569563908).jpg — Tony Webster from Minneapolis, Minnesota, United States — CC BY 2.0 https://creativecommons.org/licenses/by/2.0 — https://commons.wikimedia.org/wiki/File:Electric_Ceramic_Space_Heater_(32569563908).jpg\nFile:Yellow extension cord.jpg — Punker1999 — CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Yellow_extension_cord.jpg\nFile:European electric socket (9649876).jpg — U.S. Army USAGA by [null Courtesy] — Public domain  — https://commons.wikimedia.org/wiki/File:European_electric_socket_(9649876).jpg\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #pratikbilgi #yangıngüvenliği #ısıtıcı",
+      "tags": [
+        "bilgi dozu",
+        "ısıtıcı",
+        "uzatma kablosu",
+        "elektrik güvenliği",
+        "yangın önlemi",
+        "pratik bilgi",
+        "doz dışı"
+      ],
+      "category_name": "Pratik Bilgi",
+      "pinned_comment": "Bu güvenlik bilgisini sevdiklerinle paylaşabilirsin. Kaynak: https://www.nfpa.org/-/media/project/storefront/catalog/files/home-fire-safety/emac/educationalmessagesdeskreference.pdf",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1eixPzVYwoZJSsw2vNSkqmn4aKmczZnj3",
+      "drive_video_size_mb": 2.6,
+      "expected_cover": "kapak_220.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1CkHI8lrQcO7K7sdD7N9gUURWgWiUbRsm"
+    },
+    {
+      "row": 25,
+      "file_name": "video_221.mp4",
+      "number": 221,
+      "type": "short",
+      "status": "BEKLEMEDE",
+      "is_ready": true,
+      "is_published": false,
+      "title": "Sahte Kargo Mesajını Nasıl Kontrol Edersin? #shorts",
+      "description": "💬 Şüpheli bir mesaj geldiğinde bilgiyi bağımsız bir kanaldan doğrula. Kaynak: https://www.cisa.gov/audiences/small-and-medium-businesses/secure-your-business/teach-employees-avoid-phishing\n\nBeklenmeyen kargo mesajındaki bağlantıya basmak yerine siparişini şirketin uygulamasından veya kendi yazdığın resmî adresten kontrol et. Şüpheli mesajdaki numarayı kullanma.\n\nGörseller temsili fotoğraflardır; özel bir cihaz veya olay gösterilmemektedir. Seslendirme yapay zekâ ile oluşturulmuştur.\n\nBilgi kaynağı: CISA · Teach Employees to Avoid Phishing\nhttps://www.cisa.gov/audiences/small-and-medium-businesses/secure-your-business/teach-employees-avoid-phishing\n\nGörsel kaynakları ve lisanslar:\nFile:Signing for a parcel delivery on a phone.jpg — Meanwell Packaging — CC BY 2.0 https://creativecommons.org/licenses/by/2.0 — https://commons.wikimedia.org/wiki/File:Signing_for_a_parcel_delivery_on_a_phone.jpg\nFile:Black smartphone in hand (Unsplash).jpg — Dennis Cortés cortes — CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Black_smartphone_in_hand_(Unsplash).jpg\nFile:Smartphone in Hand (Unsplash).jpg — NeONBRAND neonbrand — CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Smartphone_in_Hand_(Unsplash).jpg\nFile:Man with smartphone and laptop (Unsplash).jpg — Alejandro Escamilla alejandroescamilla — CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Man_with_smartphone_and_laptop_(Unsplash).jpg\n\nMerakını besle, Bilgi Dozu’nu takip et!\n#bilgidozu #shorts #pratikbilgi #dolandırıcılık #oltalama",
+      "tags": [
+        "bilgi dozu",
+        "sahte kargo",
+        "oltalama",
+        "phishing",
+        "mesaj dolandırıcılığı",
+        "dijital güvenlik",
+        "doz dışı"
+      ],
+      "category_name": "Bilim ve Teknoloji",
+      "pinned_comment": "Şüpheli bir mesaj geldiğinde bilgiyi bağımsız bir kanaldan doğrula. Kaynak: https://www.cisa.gov/audiences/small-and-medium-businesses/secure-your-business/teach-employees-avoid-phishing",
+      "youtube_url": "",
+      "has_drive_video": true,
+      "drive_video_id": "1IatdtuDi3VTKM0I0OJWXZImnA4nOq0TA",
+      "drive_video_size_mb": 2.09,
+      "expected_cover": "kapak_221.jpg",
+      "has_drive_cover": true,
+      "drive_cover_id": "1Q_0jpjx6cjSeYdsDWEizzfSC1JjUCfsZ"
     }
   ],
   "isciler": [
