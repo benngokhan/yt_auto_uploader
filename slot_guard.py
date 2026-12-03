@@ -9,7 +9,12 @@ import sys
 UTC = timezone.utc
 # 12 Kasım 2026 itibarıyla uzun video üretimi/yayını sonlandırıldı; her gün Shorts yayınlanır.
 SHORTS_ONLY_CUTOVER = datetime(2026, 11, 12, 0, 0, tzinfo=UTC)
+EARLY_SCHEDULES = {"0 13 * * *", "0 14 * * *", "0 15 * * *"}
+ACTIVE_SCHEDULES = EARLY_SCHEDULES | {"42 15 * * *", "0 16 * * *", "2 16 * * *"}
 SCHEDULES = {
+    "0 13 * * *": (16, 0, None, "auto_evening"),
+    "0 14 * * *": (16, 0, None, "auto_evening"),
+    "0 15 * * *": (16, 0, None, "auto_evening"),
     # Eski kayıt/test uyumluluğu; iş akışında artık bu cronlar yoktur.
     "12 9 * * *": (9, 30, None, "auto_legacy_noon"),
     "30 9 * * *": (9, 30, None, "auto_legacy_noon"),
@@ -56,7 +61,8 @@ def scheduled_slot(schedule, now=None):
     candidate = current.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if weekday is not None:
         candidate -= timedelta(days=(candidate.weekday() - weekday) % 7)
-    if candidate > current + timedelta(minutes=25):
+    early_limit = timedelta(hours=4) if schedule in EARLY_SCHEDULES else timedelta(minutes=25)
+    if candidate > current + early_limit:
         candidate -= timedelta(days=7 if weekday is not None else 1)
     kind = _slot_kind_for_stamp(candidate) if raw_kind in ("auto_evening", "auto_legacy_noon") else raw_kind
     return candidate.strftime("%Y-%m-%dT%H:%MZ"), kind
@@ -176,10 +182,16 @@ def main():
     rescue = os.environ.get("RECOVERY_SLOT", "").strip()
     key = kind = ""
     if event == "schedule":
-        if schedule not in {"42 15 * * *", "0 16 * * *", "2 16 * * *"}:
+        if schedule not in ACTIVE_SCHEDULES:
             raise ValueError("Eski veya tanımsız yayın tetikleyicisi reddedildi")
         key, kind = scheduled_slot(schedule)
-        parse_slot(key, recovery=True)
+        if schedule in EARLY_SCHEDULES:
+            stamp, _ = parse_slot(key)
+            age = _utc(None) - stamp
+            if age < -timedelta(hours=4) or age > timedelta(hours=14):
+                raise ValueError("Erken yayın tetikleyicisi güvenli zaman aralığı dışında")
+        else:
+            parse_slot(key, recovery=True)
     elif event == "workflow_dispatch" and rescue:
         _, kind = parse_slot(rescue, recovery=True)
         key = rescue

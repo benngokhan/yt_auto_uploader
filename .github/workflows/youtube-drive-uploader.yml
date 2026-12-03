@@ -62,6 +62,11 @@ on:
   schedule:
     # Türkiye (UTC+03): Günde tek yayın, 19:00.
     # Her gün tek Shorts; ön planlama yapılmamışsa yedek yayın yolu.
+    # Gecikmeli GitHub tetiklemelerine karşı birkaç saat önceden uyan,
+    # 19:00 öncesi kesinlikle yükleme yapmadan bekle.
+    - cron: "0 13 * * *"   # 16:00 TR erken bekleme
+    - cron: "0 14 * * *"   # 17:00 TR yedek erken bekleme
+    - cron: "0 15 * * *"   # 18:00 TR yedek erken bekleme
     - cron: "42 15 * * *"  # 18:42 Türkiye erken ısınma
     - cron: "0 16 * * *"   # 19:00 Türkiye ana slot
     - cron: "2 16 * * *"   # 19:02 gecikmeye karşı yedek tetikleme
@@ -77,7 +82,7 @@ concurrency:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 300
     env:
       # TikTok/Instagram projeden kaldırıldı; yalnız YouTube yayın akışı aktif.
       CROSSPOST_ENABLED: 'false'
@@ -230,9 +235,37 @@ jobs:
               f.write(f"should_run={should}\n")
           PY
 
+      - name: Wait until the daily publication window and refresh duplicate guards
+        id: window
+        if: ${{ github.event_name == 'schedule' && steps.guard.outputs.should_run != 'false' }}
+        env:
+          SLOT_KEY: ${{ steps.slot.outputs.key }}
+        run: |
+          python - <<'PY'
+          import os, time
+          from datetime import datetime, timezone
+          from slot_guard import parse_slot
+          slot, _ = parse_slot(os.environ['SLOT_KEY'])
+          wait = slot.timestamp() - datetime.now(timezone.utc).timestamp() - 5
+          if 0 < wait <= 4 * 60 * 60:
+              print(f'19.00 yayını için {int(wait)} saniye bekleniyor; önceden yükleme yapılmaz.', flush=True)
+              time.sleep(wait)
+          age = (datetime.now(timezone.utc) - slot).total_seconds()
+          should = -25 * 60 <= age <= 10 * 60
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              f.write('should_run=' + ('true' if should else 'false') + '\n')
+          if not should:
+              print('Planlı yayın penceresi kaçırıldı; bekçi uyarısı dışında yeni yayın denenmeyecek.', flush=True)
+          PY
+          if [ "$(tail -n 1 "$GITHUB_OUTPUT")" = 'should_run=true' ]; then
+            git fetch --quiet origin main
+            git show FETCH_HEAD:uploaded.txt > uploaded.txt
+            git show FETCH_HEAD:slot_claims.txt > slot_claims.txt
+          fi
+
       - name: Reserve the publication slot before contacting YouTube
         id: reserve
-        if: ${{ (github.event_name == 'schedule' && steps.guard.outputs.should_run != 'false') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) }}
+        if: ${{ (github.event_name == 'schedule' && steps.guard.outputs.should_run != 'false' && steps.window.outputs.should_run == 'true') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) }}
         env:
           SLOT_KEY: ${{ steps.slot.outputs.key }}
         run: |

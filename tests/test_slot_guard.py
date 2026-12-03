@@ -21,6 +21,23 @@ class SlotGuardTests(unittest.TestCase):
         self.assertEqual(g.watchdog_slot('7 16 * * *',datetime(2026,12,2,16,7,tzinfo=UTC)),('2026-12-02T16:00Z','short','tescil'))
         self.assertEqual(g.watchdog_slot('20 16 * * *',datetime(2026,12,2,16,20,tzinfo=UTC)),('2026-12-02T16:00Z','short','tescil'))
 
+    def test_early_crons_target_same_day_and_never_expand_publish_window(self):
+        for cron, hour in [('0 13 * * *',13), ('0 14 * * *',14), ('0 15 * * *',15)]:
+            now=datetime(2026,12,4,hour,2,tzinfo=UTC)
+            self.assertEqual(g.scheduled_slot(cron,now),('2026-12-04T16:00Z','short'))
+        self.assertEqual(g.scheduled_slot('0 13 * * *',datetime(2026,12,4,0,30,tzinfo=UTC)),('2026-12-03T16:00Z','short'))
+        with self.assertRaises(RuntimeError):
+            g.require_publication_window('2026-12-04T16:00Z',datetime(2026,12,4,13,5,tzinfo=UTC))
+        with self.assertRaises(RuntimeError):
+            g.require_publication_window('2026-12-04T16:00Z',datetime(2026,12,4,17,30,tzinfo=UTC))
+
+    def test_early_wait_precedes_reservation_and_refreshes_claims(self):
+        text=(Path(__file__).resolve().parent.parent/'.github/workflows/youtube-drive-uploader.yml').read_text()
+        self.assertLess(text.index('Wait until the daily publication window'),text.index('Reserve the publication slot'))
+        self.assertIn('git show FETCH_HEAD:slot_claims.txt > slot_claims.txt',text)
+        self.assertIn('steps.window.outputs.should_run',text)
+        self.assertIn('timeout-minutes: 300',text)
+
     def test_new_slot_never_duplicates_legacy_evening_claim_or_record(self):
         with tempfile.TemporaryDirectory() as tmp:
             claims=Path(tmp)/'claims'; log=Path(tmp)/'uploaded'; key='2026-12-02T16:00Z'; other='2026-12-02T16:30Z'
