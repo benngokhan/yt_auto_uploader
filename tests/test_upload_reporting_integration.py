@@ -43,6 +43,7 @@ class UploadReportingIntegration(unittest.TestCase):
             }
             stack.enter_context(patch('youtube_guvenlik.yayin_guvenlik_kontrolu', return_value=None))
             stack.enter_context(patch('quality_guard.require_quality_cleared', return_value=None))  # unrelated reporting test uses synthetic video_999
+            stack.enter_context(patch('quality_guard.verify_replacement_bytes', return_value=None))
             for name, value in replacements.items():
                 stack.enter_context(patch.object(uploader, name, value))
             stack.enter_context(patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'workflow_dispatch'}, clear=True))

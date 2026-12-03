@@ -184,8 +184,10 @@ jobs:
           except Exception as sync_err:
               print("Drive tablo senkron uyarısı:", sync_err)
           print(validate_metadata_workbook(drive, cfg["drive_queue_folder_id"]))
-          done = load_uploaded_ids(Path(cfg.get("uploaded_list", "uploaded.txt")))
-          next_short = get_next_scheduled_video(drive, cfg["drive_queue_folder_id"], skip_ids=done, video_type="short")
+          from quality_guard import held_names, require_quality_cleared
+          done = load_uploaded_ids(Path(cfg.get("uploaded_list", "uploaded.txt"))) | held_names()
+          next_short = get_next_scheduled_video(drive, cfg["drive_queue_folder_id"], skip_ids=done, video_type="short", require_cover=True)
+          if next_short: require_quality_cleared(next_short['name'], next_short['id'])
           next_long = get_next_scheduled_video(drive, cfg["drive_queue_folder_id"], skip_ids=done, video_type="long")
           print(f"SIRADAKI SHORT: {next_short['name'] if next_short else 'BEKLIYOR'}")
           print(f"SIRADAKI UZUN: {next_long['name'] if next_long else 'BEKLIYOR'}")

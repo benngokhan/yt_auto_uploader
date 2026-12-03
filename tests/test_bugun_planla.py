@@ -109,8 +109,15 @@ class PreScheduleTests(unittest.TestCase):
     def test_reported_faulty_videos_are_held(self):
         from quality_guard import require_quality_cleared
         require_quality_cleared('video_191.mp4')
-        for name in ('video_192.mp4', 'video_217.mp4'):
+        for name in ('video_192.mp4', 'video_212.mp4', 'video_222.mp4', 'video_217.mp4'):
             with self.assertRaisesRegex(RuntimeError, 'kalite'): require_quality_cleared(name)
+        require_quality_cleared('video_217.mp4','10IB-49bcOjXudIJAZ92KjB8wI2hS85pm')
+        from quality_guard import held_names, verify_replacement_bytes
+        self.assertIn('video_192.mp4',held_names())
+        self.assertNotIn('video_217.mp4',held_names())
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/'changed.mp4';p.write_bytes(b'wrong')
+            with self.assertRaisesRegex(RuntimeError,'SHA256'): verify_replacement_bytes('video_217.mp4','10IB-49bcOjXudIJAZ92KjB8wI2hS85pm',p)
 
     def test_automatic_schedule_requires_publication_from_immediately_previous_day(self):
         with tempfile.TemporaryDirectory() as td:

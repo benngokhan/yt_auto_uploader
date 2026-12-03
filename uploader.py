@@ -1435,7 +1435,8 @@ def upload_job(
         iscilers_heartbeat(drive, queue_folder)
     except Exception as _hb_err:
         log.warning(f"İŞÇİLER heartbeat atlandı (zararsız): {_hb_err}")
-    skip_ids = load_uploaded_ids(list_path)
+    from quality_guard import held_names
+    skip_ids = load_uploaded_ids(list_path) | held_names()
     log.info(f"Atlanan/Tamamlanan kayıt sayısı: {len(skip_ids)} (+ video_1..30 kilidi)")
 
     # Otomatik cron (schedule) çalışmasında son 25 dk içinde zaten yükleme yapıldıysa üst üste 2. videoyu atma
@@ -1498,7 +1499,7 @@ def upload_job(
         return {"dry_run": True, "file_name": file_name, "title": meta["title"], "metadata": meta}
 
     from quality_guard import require_quality_cleared
-    require_quality_cleared(file_name)
+    require_quality_cleared(file_name, file_id)
 
     # YouTube Studio'da elle planlanan videolar ve eski yükleme kayıtları da
     # kontrol edilir; eksik veya şüpheli sonuçta hiçbir yeni video yüklenmez.
@@ -1529,6 +1530,8 @@ def upload_job(
         if is_skipped_by_floor(file_name):
             raise RuntimeError(f"GÜVENLİK KİLİDİ: Eski stok videosu yayına alınamaz ({file_name}).")
         download_drive_file(drive, file_id, tmp_path)
+        from quality_guard import verify_replacement_bytes
+        verify_replacement_bytes(file_name, file_id, tmp_path)
 
         # Senaryo süre kuralı (senaryo_kurallari.md): uyarı üretir, yayını engellemez
         sure_bilgi = senaryo_sure_kontrol(tmp_path, file_name)

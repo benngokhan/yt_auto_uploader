@@ -7,6 +7,7 @@ from uploader import (get_google_clients, load_config, load_uploaded_ids,
                       download_drive_file, upload_to_youtube, mark_as_uploaded,
                       upload_thumbnail_if_exists, sanitize_public_description, _extract_yt_vid_id)
 from sheets_metadata import get_next_scheduled_video
+from quality_guard import held_names, require_quality_cleared, verify_replacement_bytes
 from youtube_guvenlik import yayin_guvenlik_kontrolu
 
 STATE = Path(os.getenv('SCHEDULE_STATE_DIR', 'state'))
@@ -81,10 +82,9 @@ def inspect():
     youtube, drive = get_google_clients(); config=load_config()
     previous_publication_verified(youtube, slot)
     candidate=get_next_scheduled_video(drive, config['drive_queue_folder_id'],
-        skip_ids=load_uploaded_ids(STATE/'uploaded.txt'), video_type='short', require_cover=True)
+        skip_ids=load_uploaded_ids(STATE/'uploaded.txt') | held_names(), video_type='short', require_cover=True)
     if not candidate: raise RuntimeError('Sıradaki video hazır değil')
-    from quality_guard import require_quality_cleared
-    require_quality_cleared(candidate['name'])
+    require_quality_cleared(candidate['name'], candidate['id'])
     yayin_guvenlik_kontrolu(youtube, candidate['title'], slot_key=key)
     return {'should_plan':'true','slot':key,'name':candidate['name'],'id':candidate['id']}
 
@@ -105,17 +105,17 @@ def upload(key, expected_name, expected_id):
     youtube, drive=get_google_clients(); config=load_config()
     previous_publication_verified(youtube, slot)
     candidate=get_next_scheduled_video(drive,config['drive_queue_folder_id'],
-        skip_ids=load_uploaded_ids(STATE/'uploaded.txt'),video_type='short',require_cover=True)
+        skip_ids=load_uploaded_ids(STATE/'uploaded.txt') | held_names(),video_type='short',require_cover=True)
     if not candidate or candidate['name']!=expected_name or candidate['id']!=expected_id:
         raise RuntimeError('Video sırası değişti; işlem durduruldu')
-    from quality_guard import require_quality_cleared
-    require_quality_cleared(candidate['name'])
+    require_quality_cleared(candidate['name'], candidate['id'])
     yayin_guvenlik_kontrolu(youtube,candidate['title'],slot_key=key)
     meta={'title':candidate['title'],'description':sanitize_public_description(candidate['description']),
           'tags':candidate['tags'],'categoryId':candidate['categoryId'],
           'privacyStatus':'private','publishAt':slot.isoformat(timespec='seconds')}
     with tempfile.TemporaryDirectory(prefix='plan-video-') as temp:
         path=Path(temp)/candidate['name'];download_drive_file(drive,candidate['id'],path)
+        verify_replacement_bytes(candidate['name'],candidate['id'],path)
         ensure_future_target(slot)
         response=upload_to_youtube(youtube,path,meta)
         video_id=response['id'];url='https://youtu.be/'+video_id

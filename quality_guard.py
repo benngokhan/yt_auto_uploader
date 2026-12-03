@@ -1,7 +1,32 @@
-"""Hold the user-reported faulty range until individually reviewed and repaired."""
+"""Hold problematic legacy stock; allow only exact replacement files requested for the queue."""
+import hashlib
 import re
+from pathlib import Path
 
-def require_quality_cleared(name):
-    match = re.fullmatch(r"video_(\d+)\.mp4", str(name), re.IGNORECASE)
-    if match and int(match.group(1)) >= 192:
-        raise RuntimeError("192 ve sonrası video kalite kontrolünden geçmedi; yayın güvenle durduruldu")
+# Replacement videos prepared after the older batch was reported faulty.
+# Identification and digest are both mandatory: never trust a filename alone.
+REPLACEMENTS = {
+    'video_217.mp4': ('10IB-49bcOjXudIJAZ92KjB8wI2hS85pm', 'b5147b0eca06c7b383e6e65080e3ca91c99ad653927d7056ea3463d9085792a6'),
+    'video_218.mp4': ('1Nn0OaQYFoXwxXqjRx-bN49x3Qbsqlb5G', '5e86f749e768d9a8b4064a340b67655ea47824f567ab7d43daa9d19da414d39c'),
+    'video_219.mp4': ('11mwynMJDNHubtVvWhZ9KDWpdhdHARsr5', '2c1036b27ebc213409d6b116420b1a0b26362ac1936e12724acedd555aa9d2de'),
+    'video_220.mp4': ('1eixPzVYwoZJSsw2vNSkqmn4aKmczZnj3', '45ea53279e84c93dbe31a7f61034de2a9957a73def8b6ff0bd72393bedfd6a6c'),
+    'video_221.mp4': ('1IatdtuDi3VTKM0I0OJWXZImnA4nOq0TA', '3338ceb49cfae18df23ce8b2fb4324564c41b13a07808c12213c34875162ed98'),
+}
+
+def held_names():
+    return {f'video_{n}.mp4' for n in range(192, 217)}
+
+def require_quality_cleared(name, file_id=''):
+    name=str(name).casefold()
+    match=re.fullmatch(r'video_(\d+)\.mp4', name)
+    if not match or int(match.group(1)) < 192:
+        return
+    entry=REPLACEMENTS.get(name)
+    if not entry or file_id != entry[0]:
+        raise RuntimeError('Video kalite kontrolünde bekliyor veya Drive dosyası değişmiş; yayın durduruldu')
+
+def verify_replacement_bytes(name, file_id, path):
+    require_quality_cleared(name, file_id)
+    entry=REPLACEMENTS.get(str(name).casefold())
+    if entry and hashlib.sha256(Path(path).read_bytes()).hexdigest() != entry[1]:
+        raise RuntimeError('Video SHA256 uyuşmazlığı; yayın durduruldu')
