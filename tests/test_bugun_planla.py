@@ -9,6 +9,8 @@ CANDIDATE={'name':'video_183.mp4','id':'drive-183','title':'Yeni Başlık','desc
 
 class PreScheduleTests(unittest.TestCase):
     def setUp(self):
+        event=patch.dict('os.environ', {'GITHUB_EVENT_NAME':'workflow_dispatch'})
+        event.start();self.addCleanup(event.stop)
         clock=patch.object(b,'utcnow',return_value=datetime(2026,11,22,14,0,tzinfo=timezone.utc))
         clock.start();self.addCleanup(clock.stop)
 
