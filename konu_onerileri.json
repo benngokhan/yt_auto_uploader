@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-11-30T13:53:58.946099+00:00",
+  "generated_at": "2026-12-03T02:32:51.213763+00:00",
   "used_count": 191,
   "method": "Drive yükleme tablosu + onay bekleyen metadata + Gemini anlamsal tekrar kontrolü + yerel benzerlik kapısı",
   "suggestions": [
     {
-      "title": "Asansörde Düşerken Tam Yere Çarpma Anında Zıplamak Hayat Kurtarır mı? 🛗⚡",
-      "score": 96,
-      "reason": "Halk arasında bilinen en popüler şehir efsanesini net ve bilimsel bir dille çürütür.",
-      "duplicate_check": "Asansörle ilgili fizik kuralı daha önce doğrudan işlenmedi (sadece genel serbest düşüş benzeri temalar vardı)."
-    },
-    {
-      "title": "Neden Yüksek Bir Dağa Çıkınca Çikolata Paketleri Dev Gibi Şişer? 🍫🏔️",
+      "title": "Buzdolabından Çıkan Şişe Su Neden Masaya Koyunca Bir Anda Donar? 🧊💧",
       "score": 95,
-      "reason": "Görsel olarak çok güçlü ve şaşırtıcı bir fizik kuralını günlük bir atıştırmalık üzerinden açıklar.",
-      "duplicate_check": "Everest dağı ve basınç konuları geçti ancak paketlerin şişmesi ve çikolata detayına girilmedi."
+      "reason": "Aşırı soğuma (supercooling) fizik kuralını görsel ve şaşırtıcı bir soru formatıyla ilk saniyede meraka çeviriyor.",
+      "duplicate_check": "Geçmişteki buz kayganlığı ve su damlacığı konularından farklı bir fiziksel süreçtir."
     },
     {
-      "title": "Çay Bardağının Altındaki O İnce Çizgiler Aslında Ne İşe Yarar? 🫖🔍",
+      "title": "Uçak İniş Yaparken Işıklar Neden Tamamen Kapatılır? ✈️🌑",
       "score": 94,
-      "reason": "Milyonlarca insanın her gün gördüğü Türk çay bardağının tasarım sırrını açıklar.",
-      "duplicate_check": "Geçmiş başlıklarda çay bardağı detayına yer verilmedi."
+      "reason": "Sık seyahat edenlerin ve uçak yolcularının sürekli karşılaştığı ama sebebini bilmediği bir güvenlik detayını açığa çıkarıyor.",
+      "duplicate_check": "Geçmişteki uçak pencere deliği ve gövde rengi konularından farklı bir havacılık konusudur."
     },
     {
-      "title": "Buzdolabını Açık Bırakırsan Mutfak Neden Soğumaz, Aksine Isınır? 🧊🔥",
+      "title": "Asansör Aynaları Aslında Makyaj Tazelemek İçin mi Konuldu? 🛗🪞",
       "score": 93,
-      "reason": "Sezgisel olarak mantıklı gelen ama termodinamik yasaları gereği tersi çıkan şaşırtıcı bir ev gerçeğini sorgulatır.",
-      "duplicate_check": "Mikrodalga ve şarj adaptörü işlendi, buzdolabı termodinamiği işlenmedi."
+      "reason": "Toplumun genelinin estetik sandığı bir mimari kararın arkasındaki psikolojik ve güvenlik nedenini gözler önüne seriyor.",
+      "duplicate_check": "Geçmişteki asansör düşme fiziği veya ayna yanılsaması konularından farklıdır."
     },
     {
-      "title": "Kedi Maması Kutularının Ortasındaki O Minik Çentik Neden Var? 🐱🥫",
+      "title": "Kedi Maması Neden İnsanların Yiyebileceği Kadar Kaliteli Üretilir? 🐱🍲",
       "score": 92,
-      "reason": "Günlük hayatta sıkça karşılaşılan ama pek dikkat edilmeyen somut bir objenin gizli işlevini merkeze alır.",
-      "duplicate_check": "Daha önce kedi maması, kedi miyavı veya açacak mekanizmaları işlendi, ancak konserve kutusu detayı işlenmedi."
+      "reason": "Evcil hayvan sahiplerinin günlük hayatta sıkça merak ettiği ancak bilmediği somut bir gıda ve üretim standardını ele alıyor.",
+      "duplicate_check": "Geçmiş başlıklardaki kedi miyavı ve kürk özelliklerinden tamamen farklıdır."
+    },
+    {
+      "title": "Maden Suyu Şişelerinin Dibi Neden Düz Değil İçeri Çökiktir? 🍾⛰️",
+      "score": 92,
+      "reason": "Markketten alınan içeceklerde her gün görülen ancak basınçla ilgili fiziksel detayını kimsenin sorgulamadığı bir konudur.",
+      "duplicate_check": "Geçmişteki şişe donması veya tuzlu su konularından farklı bir ambalaj fiziğidir."
     }
   ]
 }
