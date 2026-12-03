@@ -55,6 +55,8 @@ def previous_publication_verified(youtube, current_slot):
     if len(tags)!=1: raise RuntimeError('Önceki yayın slotu belirsiz')
     previous,_=parse_slot(tags[0])
     if previous >= current_slot: raise RuntimeError('Önceki kayıt hedef slotta veya daha sonrada')
+    if os.getenv('GITHUB_EVENT_NAME') in ('schedule', 'workflow_run') and previous != current_slot - timedelta(days=1):
+        raise RuntimeError('Bugünkü yayın doğrulanmadı; yarın için otomatik plan yapılmadı')
     vid=_extract_yt_vid_id(parts[2])
     if not vid: raise RuntimeError('Önceki YouTube bağlantısı okunamadı')
     found=youtube.videos().list(part='status',id=vid).execute().get('items',[])
@@ -63,6 +65,10 @@ def previous_publication_verified(youtube, current_slot):
 
 
 def inspect():
+    if os.getenv('GITHUB_EVENT_NAME') in ('schedule', 'workflow_run'):
+        local = utcnow().astimezone(TR)
+        if not 19 <= local.hour < 23:
+            return {'should_plan':'false', 'reason':'Yayın sonrası planlama zamanı dışında'}
     try:
         slot = slot_for_today()
     except RuntimeError as exc:
@@ -75,8 +81,10 @@ def inspect():
     youtube, drive = get_google_clients(); config=load_config()
     previous_publication_verified(youtube, slot)
     candidate=get_next_scheduled_video(drive, config['drive_queue_folder_id'],
-        skip_ids=load_uploaded_ids(STATE/'uploaded.txt'), video_type='short')
+        skip_ids=load_uploaded_ids(STATE/'uploaded.txt'), video_type='short', require_cover=True)
     if not candidate: raise RuntimeError('Sıradaki video hazır değil')
+    from quality_guard import require_quality_cleared
+    require_quality_cleared(candidate['name'])
     yayin_guvenlik_kontrolu(youtube, candidate['title'], slot_key=key)
     return {'should_plan':'true','slot':key,'name':candidate['name'],'id':candidate['id']}
 
@@ -97,9 +105,11 @@ def upload(key, expected_name, expected_id):
     youtube, drive=get_google_clients(); config=load_config()
     previous_publication_verified(youtube, slot)
     candidate=get_next_scheduled_video(drive,config['drive_queue_folder_id'],
-        skip_ids=load_uploaded_ids(STATE/'uploaded.txt'),video_type='short')
+        skip_ids=load_uploaded_ids(STATE/'uploaded.txt'),video_type='short',require_cover=True)
     if not candidate or candidate['name']!=expected_name or candidate['id']!=expected_id:
         raise RuntimeError('Video sırası değişti; işlem durduruldu')
+    from quality_guard import require_quality_cleared
+    require_quality_cleared(candidate['name'])
     yayin_guvenlik_kontrolu(youtube,candidate['title'],slot_key=key)
     meta={'title':candidate['title'],'description':sanitize_public_description(candidate['description']),
           'tags':candidate['tags'],'categoryId':candidate['categoryId'],
@@ -124,13 +134,9 @@ def upload(key, expected_name, expected_id):
             raise RuntimeError('Video yüklemesi kaydedildi, fakat YouTube planı doğrulanamadı')
         result['status']='PLANLANDI'
         Path('plan_result.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
-        try:
-            from plan_tablo import mark_scheduled
-            mark_scheduled(drive, candidate['name'], url, slot)
-            result['sheet_ok']=True
-        except Exception as exc:
-            print('Tablo güncellenemedi:', type(exc).__name__)
-            result['sheet_ok']=False
+        # The legacy sheet ID is not the active workbook. Avoid overwriting the wrong file.
+        result['sheet_ok']=False
+        print('Canlı tablo yazımı güvenlik için yapılmadı; YouTube planı ve kayıt korunuyor.')
         cover=upload_thumbnail_if_exists(youtube,drive,config['drive_queue_folder_id'],candidate['name'],video_id,
                                          video_path=path,video_title=candidate['title'])
         result['cover_ok']=bool(cover.api_accepted)

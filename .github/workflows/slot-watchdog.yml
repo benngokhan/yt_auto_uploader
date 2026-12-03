@@ -48,7 +48,10 @@ jobs:
           slot, _ = parse_slot(key)
           now = datetime.now(timezone.utc)
           if slot_completed(os.path.join(os.getcwd(), "uploaded.txt"), key, now=now):
-              print(f"OK: {key} slotu zaten yayınlandı; alarm yok.")
+              print(f"{key} için yükleme/plan kaydı var; gerçek public durumu ayrıca doğrulanacak.")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                  f.write("recorded=true\n")
+                  f.write(f"slot_key={key}\n")
               raise SystemExit(0)
 
           # 2) Run durumu (baglam + kurtarma karari icin)
@@ -137,6 +140,62 @@ jobs:
               f.write(f"rescue={rescue}\n")
           PY
 
+      - name: Prepare recorded-publication verification
+        if: steps.c.outputs.recorded == 'true'
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install verification dependencies
+        if: steps.c.outputs.recorded == 'true'
+        run: pip install -q -r requirements-publication.txt
+      - name: Verify YouTube video is actually public
+        id: actual
+        if: steps.c.outputs.recorded == 'true'
+        env:
+          GOOGLE_CLIENT_SECRETS_JSON: ${{ secrets.GOOGLE_CLIENT_SECRETS_JSON }}
+          GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+          SLOT_KEY: ${{ steps.c.outputs.slot_key }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.publication_verify import clients, channel, slot_row, get_video
+          result = 'unknown'
+          try:
+              for key,name in [('GOOGLE_CLIENT_SECRETS_JSON','client_secrets.json'),('GOOGLE_TOKEN_JSON','token.json')]:
+                  if not os.environ.get(key, '').strip(): raise RuntimeError('Missing credentials')
+                  Path(name).write_text(os.environ[key],encoding='utf8')
+              row = slot_row(os.environ['SLOT_KEY'])
+              if not row: raise RuntimeError('No exact slot record')
+              youtube,_ = clients()
+              status = get_video(youtube, row, channel(youtube)).get('status',{}).get('privacyStatus')
+              result = 'true' if status == 'public' else 'false'
+          except Exception as exc:
+              print('Public durumu doğrulanamadı:', type(exc).__name__)
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as f: f.write('public='+result+'\n')
+          print('Gerçek public durumu:', result)
+          PY
+      - name: Alert if a scheduled video is not verified public
+        if: steps.c.outputs.recorded == 'true' && steps.actual.outputs.public != 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
+          PUBLIC_STATUS: ${{ steps.actual.outputs.public }}
+          SLOT_KEY: ${{ steps.c.outputs.slot_key }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          token=os.getenv('TELEGRAM_BOT_TOKEN','').strip(); chat=os.getenv('TELEGRAM_CHAT_ID','').strip()
+          if not token or not chat: raise SystemExit('Telegram ayarı eksik')
+          reason='YouTube videosu henüz herkese açık değil.' if os.environ['PUBLIC_STATUS']=='false' else 'YouTube yayın durumu doğrulanamadı.'
+          text='🚨 Planlı yayın uyarısı: '+reason+' Çift yayını önlemek için tekrar yükleme yapılmadı. Slot: '+os.environ['SLOT_KEY']
+          req=urllib.request.Request('https://api.telegram.org/bot'+token+'/sendMessage',data=json.dumps({'chat_id':chat,'text':text}).encode(),headers={'Content-Type':'application/json'})
+          try:
+              with urllib.request.urlopen(req,timeout=20) as response: result=json.load(response)
+              if not result.get('ok'): raise RuntimeError('Telegram failed')
+              print('Telegram uyarısı kabul edildi.')
+          except Exception: raise SystemExit('Telegram uyarısı doğrulanamadı') from None
+          PY
       - name: Telegram alarmi
         if: steps.c.outputs.alert == 'true'
         env:

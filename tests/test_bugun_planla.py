@@ -104,6 +104,27 @@ class PreScheduleTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError,'doğrulanamadı'): b.upload(SLOT,CANDIDATE['name'],CANDIDATE['id'])
                 self.assertIn('video_183.mp4',(root/'uploaded.txt').read_text())
 
+    def test_reported_faulty_videos_are_held(self):
+        from quality_guard import require_quality_cleared
+        require_quality_cleared('video_191.mp4')
+        for name in ('video_192.mp4', 'video_217.mp4'):
+            with self.assertRaisesRegex(RuntimeError, 'kalite'): require_quality_cleared(name)
+
+    def test_automatic_schedule_requires_publication_from_immediately_previous_day(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            (root/'uploaded.txt').write_text('id | video_182.mp4 | https://youtu.be/_J95OOCW488 | 2026-11-18 17:09 | title | SLOT=2026-11-18T16:00Z\n')
+            yt=MagicMock()
+            yt.videos().list().execute.return_value={'items':[{'status':{'privacyStatus':'public'}}]}
+            with patch.object(b,'STATE',root),patch.dict('os.environ',{'GITHUB_EVENT_NAME':'schedule'}):
+                with self.assertRaisesRegex(RuntimeError,'Bugünkü'): b.previous_publication_verified(yt,datetime(2026,11,22,16,0,tzinfo=timezone.utc))
+                b.previous_publication_verified(yt,datetime(2026,11,19,16,0,tzinfo=timezone.utc))
+
+    def test_automatic_outside_evening_is_noop(self):
+        with patch.dict('os.environ',{'GITHUB_EVENT_NAME':'schedule'}),patch.object(b,'get_google_clients') as clients:
+            self.assertEqual(b.inspect()['should_plan'],'false')
+            clients.assert_not_called()
+
     def test_previous_planned_video_must_be_public(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td)

@@ -1497,6 +1497,9 @@ def upload_job(
         log.info("DRY-RUN TAMAMLANDI: Video YouTube'a yüklenmedi, tablo eşleşmesi doğrulandı.")
         return {"dry_run": True, "file_name": file_name, "title": meta["title"], "metadata": meta}
 
+    from quality_guard import require_quality_cleared
+    require_quality_cleared(file_name)
+
     # YouTube Studio'da elle planlanan videolar ve eski yükleme kayıtları da
     # kontrol edilir; eksik veya şüpheli sonuçta hiçbir yeni video yüklenmez.
     from youtube_guvenlik import yayin_guvenlik_kontrolu

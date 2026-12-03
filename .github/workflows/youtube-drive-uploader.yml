@@ -7,6 +7,7 @@ on:
       - 'uploader.py'
       - 'sheets_metadata.py'
       - 'slot_guard.py'
+      - 'quality_guard.py'
       - 'bugun_planla.py'
       - 'youtube_guvenlik.py'
       - 'plan_tablo.py'
@@ -244,8 +245,12 @@ jobs:
           python - <<'PY'
           import os, time
           from datetime import datetime, timezone
-          from slot_guard import parse_slot
+          from slot_guard import parse_slot, slot_completed, slot_claimed
           slot, _ = parse_slot(os.environ['SLOT_KEY'])
+          if slot_completed('uploaded.txt', os.environ['SLOT_KEY']) or slot_claimed('slot_claims.txt', os.environ['SLOT_KEY']):
+              print('Bu slot zaten planlanmış veya ayrılmış; gereksiz bekleme ve yükleme yok.')
+              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f: f.write('should_run=false\n')
+              raise SystemExit(0)
           wait = slot.timestamp() - datetime.now(timezone.utc).timestamp() - 5
           if 0 < wait <= 4 * 60 * 60:
               print(f'19.00 yayını için {int(wait)} saniye bekleniyor; önceden yükleme yapılmaz.', flush=True)

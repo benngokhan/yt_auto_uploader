@@ -1,7 +1,11 @@
 name: Gunluk YouTube erken planlama
 
 on:
-  # Otomatik ön planlama kapalı: saatinde doğrudan yayın yolu kullanılır.
+  schedule:
+    - cron: '10,30,50 16 * * *' # 19:10, 19:30, 19:50 TR; yayın doğrulandıktan sonra
+  workflow_run:
+    workflows: ['Verified YouTube publication and Telegram card']
+    types: [completed]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -38,7 +42,7 @@ jobs:
       - name: Test queue and duplicate safeguards
         run: python scripts/publication_tests.py
       - name: Configure Google credentials
-        if: ${{ github.event_name == 'schedule' || !inputs.dry_run }}
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_run' || !inputs.dry_run }}
         env:
           GOOGLE_CLIENT_SECRETS_JSON: ${{ secrets.GOOGLE_CLIENT_SECRETS_JSON }}
           GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
@@ -52,10 +56,10 @@ jobs:
           PY
       - name: Read-only safety preflight
         id: inspect
-        if: ${{ github.event_name == 'schedule' || !inputs.dry_run }}
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_run' || !inputs.dry_run }}
         run: python bugun_planla.py inspect
       - name: Reserve and persist the exact slot before any upload
-        if: ${{ (github.event_name == 'schedule' || !inputs.dry_run) && steps.inspect.outputs.should_plan == 'true' }}
+        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run' || !inputs.dry_run) && steps.inspect.outputs.should_plan == 'true' }}
         env:
           SLOT: ${{ steps.inspect.outputs.slot }}
         run: |
@@ -70,7 +74,7 @@ jobs:
           git push origin HEAD:main
       - name: Upload once and verify private timed schedule
         id: publish
-        if: ${{ (github.event_name == 'schedule' || !inputs.dry_run) && steps.inspect.outputs.should_plan == 'true' }}
+        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run' || !inputs.dry_run) && steps.inspect.outputs.should_plan == 'true' }}
         env:
           SLOT: ${{ steps.inspect.outputs.slot }}
           FILE: ${{ steps.inspect.outputs.name }}
@@ -89,7 +93,7 @@ jobs:
             git push origin HEAD:main
           fi
       - name: Report scheduled status or failure
-        if: ${{ always() && (github.event_name == 'schedule' || !inputs.dry_run) }}
+        if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_run' || !inputs.dry_run) }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}

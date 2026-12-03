@@ -73,7 +73,8 @@ class WatchdogDispatchTests(unittest.TestCase):
         row=f'f | uzun_video_8.mp4 | https://youtu.be/abc | 2026-10-30 09:35 | title | SLOT={key}\n'
         calls,output=self.run_script(info=(key,'long','tescil'),existing_log=row)
         self.assertEqual(calls,[])
-        self.assertEqual(output,'')
+        self.assertIn('recorded=true',output)
+        self.assertIn('slot_key='+key,output)
 
     def test_claim_without_completion_alerts_without_another_upload(self):
         key='2026-10-30T09:30Z'
