@@ -1,13 +1,13 @@
 {
-  "guncellendi": "2026-12-04T08:09:41.048556+00:00",
+  "guncellendi": "2026-12-04T20:56:21.110131+00:00",
   "not": "Pexels ve Groq kalan kotası doğrudan sağlayıcı başlıklarından, Gemini günlük kullanımı canlı Actions koşularından okunur.",
   "gemini": {
     "durum": "aktif",
     "http": 200,
     "limit": {
       "limit-requests": "1500",
-      "remaining-requests": "1495",
-      "used-requests": "5",
+      "remaining-requests": "1494",
+      "used-requests": "6",
       "birim": "istek/gün"
     },
     "mesaj": ""
@@ -17,9 +17,9 @@
     "http": 200,
     "limit": {
       "limit": "25000",
-      "remaining": "24260",
+      "remaining": "24258",
       "reset": "1797083508",
-      "remaining-requests": "24260",
+      "remaining-requests": "24258",
       "limit-requests": "25000",
       "birim": "istek/ay"
     },
@@ -30,9 +30,13 @@
     "http": 200,
     "limit": {
       "limit-requests": "1000",
-      "remaining-requests": "995",
+      "limit-tokens": "8000",
+      "remaining-requests": "999",
+      "remaining-tokens": "7927",
+      "reset-requests": "1m26.4s",
+      "reset-tokens": "547ms",
       "birim": "istek/gün"
     },
-    "mesaj": "Model: openai/gpt-oss-20b"
+    "mesaj": "Model: openai/gpt-oss-120b"
   }
 }
