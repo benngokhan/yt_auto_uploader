@@ -1,13 +1,13 @@
 {
-  "guncellendi": "2026-12-04T20:56:21.110131+00:00",
+  "guncellendi": "2026-12-04T21:12:17.149251+00:00",
   "not": "Pexels ve Groq kalan kotası doğrudan sağlayıcı başlıklarından, Gemini günlük kullanımı canlı Actions koşularından okunur.",
   "gemini": {
     "durum": "aktif",
     "http": 200,
     "limit": {
       "limit-requests": "1500",
-      "remaining-requests": "1494",
-      "used-requests": "6",
+      "remaining-requests": "1493",
+      "used-requests": "7",
       "birim": "istek/gün"
     },
     "mesaj": ""
@@ -17,9 +17,9 @@
     "http": 200,
     "limit": {
       "limit": "25000",
-      "remaining": "24258",
+      "remaining": "24257",
       "reset": "1797083508",
-      "remaining-requests": "24258",
+      "remaining-requests": "24257",
       "limit-requests": "25000",
       "birim": "istek/ay"
     },
