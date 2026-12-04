@@ -48,9 +48,11 @@
     "sent_at": "2026-12-01T16:02:46.007080+00:00"
   },
   "2026-12-04T16:00Z": {
-    "state": "pending",
+    "state": "sent",
     "video_id": "kV84BCq3uQs",
     "run_id": "47427004092",
-    "payload_sha256": "79882a6ac2bf4b2cc9af5ffd4051a1cc8d91ab6a120caecfdd5b6b4c93ecff0b"
+    "payload_sha256": "79882a6ac2bf4b2cc9af5ffd4051a1cc8d91ab6a120caecfdd5b6b4c93ecff0b",
+    "message_id": 162,
+    "sent_at": "2026-12-04T21:17:05.977349+00:00"
   }
 }
