@@ -1,12 +1,12 @@
 {
-  "zaman": "2026-12-03T07:36:24+00:00",
+  "zaman": "2026-12-04T07:59:37+00:00",
   "servisler": [
     {
       "ad": "Pexels",
       "durum": "ok",
-      "kalan": 24265,
+      "kalan": 24262,
       "limit": 25000,
-      "kullanilan": 735,
+      "kullanilan": 738,
       "birim": "istek/ay",
       "reset_iso": "2026-12-12T13:51:48+00:00",
       "yenilenme": "aylık kota · saatlik 200 istek penceresi",
@@ -27,11 +27,11 @@
       "ad": "Groq",
       "durum": "ok",
       "limit": 1000,
-      "kalan": 999,
-      "kullanilan": 1,
+      "kalan": 995,
+      "kullanilan": 5,
       "birim": "istek/gün",
       "yenilenme": "günlük kota · her gece 00:00 UTC sıfırlanır",
-      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-120b"
+      "not_": "Hızlı senaryo ve başlık motoru (Model: openai/gpt-oss-20b"
     },
     {
       "ad": "Pixabay (Yedek)",
@@ -46,9 +46,9 @@
     {
       "ad": "Google Drive",
       "durum": "ok",
-      "kalan": 4725336787,
+      "kalan": 4725345620,
       "limit": 16106127360,
-      "kullanilan": 11380790573,
+      "kullanilan": 11380781740,
       "birim": "bayt",
       "kirilim": [
         {
@@ -77,29 +77,29 @@
     {
       "ad": "YouTube Data API",
       "durum": "ok",
-      "kalan": 10000,
+      "kalan": 8300,
       "limit": 10000,
-      "kullanilan": 0,
+      "kullanilan": 1700,
       "birim": "birim/gün",
-      "bugun_yukleme": 0,
+      "bugun_yukleme": 1,
       "yenilenme": "günlük · her gün TR 10:00 sıfırlanır",
       "not_": "Her Shorts yüklemesi ≈ 1700 birim (günde ~5 yükleme kapasitesi)"
     },
     {
       "ad": "GitHub Actions",
       "durum": "ok",
-      "kalan": 1983.2,
+      "kalan": 1969.1,
       "limit": 2000,
-      "kullanilan": 16.8,
+      "kullanilan": 30.9,
       "birim": "dk/ay",
-      "actions_dakika": 16.8,
-      "actions_kosu": 39,
+      "actions_dakika": 30.9,
+      "actions_kosu": 68,
       "actions_limit": 2000,
-      "actions_kalan": 1983.2,
+      "actions_kalan": 1969.1,
       "api_kalan": 4999,
       "api_limit": 5000,
       "yenilenme": "aylık 2.000 dk ücretsiz · her ayın 1'inde sıfırlanır",
-      "not_": "Bu ay 39 iş akışı koştu · Saatlik API: 4999/5000"
+      "not_": "Bu ay 68 iş akışı koştu · Saatlik API: 4999/5000"
     },
     {
       "ad": "Telegram Bot",
