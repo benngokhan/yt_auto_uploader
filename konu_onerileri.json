@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-03T02:32:51.213763+00:00",
+  "generated_at": "2026-12-04T04:28:48.862070+00:00",
   "used_count": 191,
   "method": "Drive yükleme tablosu + onay bekleyen metadata + Gemini anlamsal tekrar kontrolü + yerel benzerlik kapısı",
   "suggestions": [
     {
-      "title": "Buzdolabından Çıkan Şişe Su Neden Masaya Koyunca Bir Anda Donar? 🧊💧",
+      "title": "Gökdelenlerin Tepesindeki Bu Dev Sarkaçlar Şehri Nasıl Kurtarıyor? 🏢⚖️ #bilgidozu #shorts",
       "score": 95,
-      "reason": "Aşırı soğuma (supercooling) fizik kuralını görsel ve şaşırtıcı bir soru formatıyla ilk saniyede meraka çeviriyor.",
-      "duplicate_check": "Geçmişteki buz kayganlığı ve su damlacığı konularından farklı bir fiziksel süreçtir."
+      "reason": "Mühendislik harikası somut bir yapıyı ve ilk saniyede deprem/rüzgar direncine karşı merak uyandıran bir soru barındırır. Sağlık tavsiyesi içermez.",
+      "duplicate_check": "Önceki bina ve sarkaç konularından tamamen farklı bir mekanik yapı (Tuned Mass Damper)."
     },
     {
-      "title": "Uçak İniş Yaparken Işıklar Neden Tamamen Kapatılır? ✈️🌑",
+      "title": "Kedi ve Köpekler Suyu İçerken Diliyle Aslında Nasıl Yakalıyor? 🐱🐶💧 #bilgidozu #shorts",
       "score": 94,
-      "reason": "Sık seyahat edenlerin ve uçak yolcularının sürekli karşılaştığı ama sebebini bilmediği bir güvenlik detayını açığa çıkarıyor.",
-      "duplicate_check": "Geçmişteki uçak pencere deliği ve gövde rengi konularından farklı bir havacılık konusudur."
+      "reason": "Yaygın bir evcil hayvan hareketinin fiziksel ve yüksek hızlı kamerayla görülebilen akışkanlar mekaniği sırrını açıklar.",
+      "duplicate_check": "Kedi miyavı veya köpekbalığı koku alma duyusu dışındaki akışkan fiziği ve dil mekaniğidir."
     },
     {
-      "title": "Asansör Aynaları Aslında Makyaj Tazelemek İçin mi Konuldu? 🛗🪞",
+      "title": "Kola Kutularının Altındaki O Kavisli Çukur Neden Var? 🥫⚙️ #bilgidozu #shorts",
       "score": 93,
-      "reason": "Toplumun genelinin estetik sandığı bir mimari kararın arkasındaki psikolojik ve güvenlik nedenini gözler önüne seriyor.",
-      "duplicate_check": "Geçmişteki asansör düşme fiziği veya ayna yanılsaması konularından farklıdır."
+      "reason": "Her gün ellerimize aldığımız metal bir kutunun basınç dayanıklılık mühendisliğini ilk saniyede sorgulatır.",
+      "duplicate_check": "Mikrodalga tel örgü veya tükenmez kalem kapağı gibi günlük eşya detaylarından farklıdır."
     },
     {
-      "title": "Kedi Maması Neden İnsanların Yiyebileceği Kadar Kaliteli Üretilir? 🐱🍲",
+      "title": "Uçakların Kuyruğundaki O Garip Delik Aslında Ne İşe Yarıyor? ✈️🔄 #bilgidozu #shorts",
       "score": 92,
-      "reason": "Evcil hayvan sahiplerinin günlük hayatta sıkça merak ettiği ancak bilmediği somut bir gıda ve üretim standardını ele alıyor.",
-      "duplicate_check": "Geçmiş başlıklardaki kedi miyavı ve kürk özelliklerinden tamamen farklıdır."
+      "reason": "Uçak pencereleri ve tuvaletlerinden farklı olarak APU (Yardımcı Güç Ünitesi) egzoz deliğini ele alır. Güçlü görseli vardır.",
+      "duplicate_check": "Uçak pencereleri veya gövde rengi konularıyla çakışmaz."
     },
     {
-      "title": "Maden Suyu Şişelerinin Dibi Neden Düz Değil İçeri Çökiktir? 🍾⛰️",
+      "title": "Musluk Suyunu İçerken Suların Neden Beyaz Aktığını Biliyor musun? 🚰✨ #bilgidozu #shorts",
       "score": 92,
-      "reason": "Markketten alınan içeceklerde her gün görülen ancak basınçla ilgili fiziksel detayını kimsenin sorgulamadığı bir konudur.",
-      "duplicate_check": "Geçmişteki şişe donması veya tuzlu su konularından farklı bir ambalaj fiziğidir."
+      "reason": "Bardaktaki suyun ilk doldurulduğundaki anlık beyazlık gizemini ve mikro kabarcık fiziğini açıklar.",
+      "duplicate_check": "Su mavidir veya suyun buruşması konularından farklı olarak basınçlı hava kabarcığı fiziğidir."
     }
   ]
 }
