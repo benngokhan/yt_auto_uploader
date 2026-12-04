@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03 08:17:32",
-  "generated_at_iso": "2026-12-03T08:17:32.119313+03:00",
+  "generated_at": "2026-12-04 09:07:58",
+  "generated_at_iso": "2026-12-04T09:07:58.436012+03:00",
   "folders": {
     "youtube_otomasyon": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
     "ceo": "1ttP8K3VHtqaNtdSlWjqIFza8Kzf0wxpC",
@@ -31,12 +31,12 @@
     "cover_fallback_generation": false
   },
   "queue_summary": {
-    "ready_shorts": 17,
+    "ready_shorts": 16,
     "ready_longs": 0,
-    "total_ready": 17,
-    "days_of_stock": 17,
-    "next_short": "video_191.mp4",
-    "next_short_title": "Fatih'in Ressamı: Venedik'ten İstanbul'a Bir Portrenin Hikâyesi 🎨 #bilgidozu #shorts",
+    "total_ready": 16,
+    "days_of_stock": 16,
+    "next_short": "video_192.mp4",
+    "next_short_title": "Londra’daki Köprü Amerika’nın Çölüne Nasıl Taşındı? #shorts",
     "next_long": null,
     "next_long_title": "",
     "missing_covers": []
@@ -585,9 +585,9 @@
       "file_name": "video_191.mp4",
       "number": 191,
       "type": "short",
-      "status": "BEKLEMEDE",
-      "is_ready": true,
-      "is_published": false,
+      "status": "YÜKLENDİ",
+      "is_ready": false,
+      "is_published": true,
       "title": "Fatih'in Ressamı: Venedik'ten İstanbul'a Bir Portrenin Hikâyesi 🎨 #bilgidozu #shorts",
       "description": "💬 Sen bu portrenin hikâyesini biliyor muydun? 👇\n\n1479'da Fatih Sultan Mehmet, Venedik'ten bir ressam istedi. Venedik, Gentile Bellini'yi İstanbul'a gönderdi. Bellini burada yaklaşık bir buçuk yıl kaldı ve Fatih'in portresini yaptı.\n\nBu ziyaret yalnızca sanatla ilgili değildi: iki taraf da siyasi ve ticari ilişkilerini geliştirmek istiyordu. 1480 tarihli portrede işlemeli kumaşlar, inciler ve taçlar hükümdarın ihtişamını vurguluyor. Tablo, bir sanat eserinin aynı zamanda diplomatik bir buluşmanın izi olabileceğini gösteriyor.\n\n🖼️ Görseller tarihsel yorumdur; temsili rekonstrüksiyondur.\n\nMerakını besle, Bilgi Dozu'nu takip et! 🔔\n\n📚 Kaynak: National Gallery • Open University\n#bilgidozu #shorts #tarih #sanat",
       "tags": [
