@@ -43,6 +43,13 @@ def main():
         originals.extend(listing.get('files',[]));token=listing.get('nextPageToken')
         if not token:break
     print('192-194 DRIVE DOSYALARI:',json.dumps(originals,ensure_ascii=False))
+    token=None; matches=[]
+    while True:
+        listing=drive.files().list(q="name contains '194'",fields='nextPageToken,files(id,name,parents,trashed,webViewLink,mimeType)',pageSize=100,pageToken=token).execute()
+        matches.extend(listing.get('files',[]));token=listing.get('nextPageToken')
+        if not token:break
+    print('194 ARAMA SONUÇLARI:',json.dumps(matches,ensure_ascii=False))
+
     candidate=get_next_scheduled_video(drive,load_config()['drive_queue_folder_id'],skip_ids=load_uploaded_ids(Path('uploaded.txt')) | held_names(),video_type='short',require_cover=True)
     if not candidate:
         print('SIRADAKİ: bulunamadı');return
