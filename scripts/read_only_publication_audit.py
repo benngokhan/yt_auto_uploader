@@ -49,6 +49,14 @@ def main():
         matches.extend(listing.get('files',[]));token=listing.get('nextPageToken')
         if not token:break
     print('194 ARAMA SONUÇLARI:',json.dumps(matches,ensure_ascii=False))
+    for number in (195,196):
+        token=None; matches=[]
+        while True:
+            listing=drive.files().list(q=f"name contains '{number}'",fields='nextPageToken,files(id,name,parents,trashed,webViewLink,mimeType)',pageSize=100,pageToken=token).execute()
+            matches.extend(listing.get('files',[]));token=listing.get('nextPageToken')
+            if not token:break
+        print(f'{number} ARAMA SONUÇLARI:',json.dumps(matches,ensure_ascii=False))
+
 
     from sheets_metadata import _download_workbook_bytes_from_drive, parse_drive_sheet, SHORTS_VIDEO_FOLDER_ID
     raw=_download_workbook_bytes_from_drive(drive,load_config()['drive_queue_folder_id'],sheets_id='')
