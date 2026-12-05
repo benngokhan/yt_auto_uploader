@@ -1,12 +1,12 @@
 {
- "gun": "2026-12-04",
+ "gun": "2026-12-05",
  "sayaclar": {
-  "gemini": 2,
-  "groq": 4,
-  "telegram": 2,
-  "pexels": 2,
-  "pixabay": 2
+  "gemini": 1,
+  "groq": 2,
+  "telegram": 1,
+  "pexels": 1,
+  "pixabay": 1
  },
  "gecmis": [],
- "guncelleme": "2026-12-04T20:56:21.035259+00:00"
+ "guncelleme": "2026-12-05T07:56:49.534461+00:00"
 }
