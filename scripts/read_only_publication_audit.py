@@ -60,6 +60,14 @@ def main():
     import re
     files=[x for x in files if re.fullmatch(r'(?:video|kapak|short_kapak)_(?:19[2-9]|20[0-9]|21[0-6])\.(?:mp4|jpg|jpeg|png)',x['name'],re.I)]
     print('192-216 KLASÖR:',json.dumps(files,ensure_ascii=False))
+    import hashlib, tempfile
+    from uploader import download_drive_file
+    for item in files:
+        if item['name'] in ('video_192.mp4','video_193.mp4'):
+            with tempfile.TemporaryDirectory() as temp:
+                path=Path(temp)/item['name']; download_drive_file(drive,item['id'],path)
+                print('ORİJİNAL SHA256:',item['name'],item['id'],hashlib.sha256(path.read_bytes()).hexdigest())
+
     print('192-216 TABLO:',json.dumps({k:{'ready':v.get('is_ready'),'title':v.get('title'),'link':v.get('youtube_url')} for k,v in table.items() if re.fullmatch(r'video_(?:19[2-9]|20[0-9]|21[0-6])\.mp4',k,re.I)},ensure_ascii=False))
     next_nohold=get_next_scheduled_video(drive,load_config()['drive_queue_folder_id'],skip_ids=load_uploaded_ids(Path('uploaded.txt')),video_type='short',require_cover=True)
     print('KORUMASIZ SIRADAKİ:',json.dumps({k:next_nohold[k] for k in ('name','title','id')} if next_nohold else None,ensure_ascii=False))
