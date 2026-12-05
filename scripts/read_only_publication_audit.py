@@ -50,6 +50,20 @@ def main():
         if not token:break
     print('194 ARAMA SONUÇLARI:',json.dumps(matches,ensure_ascii=False))
 
+    from sheets_metadata import _download_workbook_bytes_from_drive, parse_drive_sheet, SHORTS_VIDEO_FOLDER_ID
+    raw=_download_workbook_bytes_from_drive(drive,load_config()['drive_queue_folder_id'],sheets_id='')
+    table=parse_drive_sheet(raw[0]); token=None; files=[]
+    while True:
+        listing=drive.files().list(q=f"'{SHORTS_VIDEO_FOLDER_ID}' in parents and trashed=false",fields='nextPageToken,files(id,name,size,mimeType)',pageSize=1000,pageToken=token).execute()
+        files+=listing.get('files',[]);token=listing.get('nextPageToken')
+        if not token:break
+    import re
+    files=[x for x in files if re.fullmatch(r'(?:video|kapak|short_kapak)_(?:19[2-9]|20[0-9]|21[0-6])\.(?:mp4|jpg|jpeg|png)',x['name'],re.I)]
+    print('192-216 KLASÖR:',json.dumps(files,ensure_ascii=False))
+    print('192-216 TABLO:',json.dumps({k:{'ready':v.get('is_ready'),'title':v.get('title'),'link':v.get('youtube_url')} for k,v in table.items() if re.fullmatch(r'video_(?:19[2-9]|20[0-9]|21[0-6])\.mp4',k,re.I)},ensure_ascii=False))
+    next_nohold=get_next_scheduled_video(drive,load_config()['drive_queue_folder_id'],skip_ids=load_uploaded_ids(Path('uploaded.txt')),video_type='short',require_cover=True)
+    print('KORUMASIZ SIRADAKİ:',json.dumps({k:next_nohold[k] for k in ('name','title','id')} if next_nohold else None,ensure_ascii=False))
+
     candidate=get_next_scheduled_video(drive,load_config()['drive_queue_folder_id'],skip_ids=load_uploaded_ids(Path('uploaded.txt')) | held_names(),video_type='short',require_cover=True)
     if not candidate:
         print('SIRADAKİ: bulunamadı');return
