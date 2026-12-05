@@ -1,0 +1,30 @@
+name: Salt okunur YouTube yayın kontrolü
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Bağımlılıkları yükle
+        run: pip install -q -r requirements-publication.txt
+      - name: Sadece oku ve raporla
+        env:
+          GOOGLE_CLIENT_SECRETS_JSON: ${{ secrets.GOOGLE_CLIENT_SECRETS_JSON }}
+          GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          for name,filename in [('GOOGLE_CLIENT_SECRETS_JSON','client_secrets.json'),('GOOGLE_TOKEN_JSON','token.json')]:
+              value=os.environ.get(name,'')
+              if not value: raise SystemExit('Google yetkilendirmesi eksik')
+              Path(filename).write_text(value,encoding='utf8')
+          PY
+          PYTHONPATH=. python scripts/read_only_publication_audit.py
