@@ -89,10 +89,13 @@ jobs:
               if unavailable:
                   coverage += f"Veri alınamayan: {unavailable} video\n"
               table_note = "Test: tabloya yazılmadı" if s.get("dry_run") else f"GitHub tablosu: {s.get('updated', 0)} satır güncellendi"
+              compared = s.get("compared_count", 0)
+              change_line = (f"Kıyaslanabilen {compared} videoda net değişim: <b>{s['day_gain']:+,}</b>\n"
+                             if compared else "Net değişim: <b>karşılaştırma yok</b>\n")
               text = (
                   "📊 <b>Bilgi Dozu — Görüntülenme Raporu</b>\n\n"
-                  f"Toplam: <b>{s['total']:,}</b>\n"
-                  f"Kıyaslanabilenlerde net değişim: <b>{s['day_gain']:+,}</b>\n"
+                  f"Tablodaki linkli videoların toplamı: <b>{s['total']:,}</b>\n"
+                  f"{change_line}"
                   f"{coverage}\n"
                   "En çok yükselen (kıyaslanabilen):\n"
                   f"{top}\n\n"
