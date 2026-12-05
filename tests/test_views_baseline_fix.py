@@ -76,7 +76,7 @@ class ViewBaselineTests(unittest.TestCase):
         self.assertEqual(len(calls),1);self.assertIn('id000000049',calls[0])
         self.assertEqual(s['day_gain'],5);self.assertEqual(s['updated'],1);self.assertEqual(s['unavailable_count'],0)
     def test_telegram_message_is_escaped_and_dry_run_is_labeled(self):
-        s={'total':50,'day_gain':-5,'updated':0,'baseline_count':1,'unavailable_count':2,'dry_run':True,'top':[{'delta':3,'title':'A & B <örnek>'}]}
+        s={'total':50,'day_gain':-5,'compared_count':1,'updated':0,'baseline_count':1,'unavailable_count':2,'dry_run':True,'top':[{'delta':3,'title':'A & B <örnek>'}]}
         (self.work/'stats_summary.json').write_text(json.dumps(s,ensure_ascii=False),encoding='utf8')
         text=(ROOT/'.github/workflows/goruntulenme-raporu.yml').read_text(encoding='utf8')
         source=textwrap.dedent(text.split("          python - <<'PY'\n",1)[1].split('\n          PY',1)[0]);payload=[]
