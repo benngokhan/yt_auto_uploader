@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-04T04:28:48.862070+00:00",
+  "generated_at": "2026-12-05T12:09:37.699722+00:00",
   "used_count": 191,
   "method": "Drive yükleme tablosu + onay bekleyen metadata + Gemini anlamsal tekrar kontrolü + yerel benzerlik kapısı",
   "suggestions": [
     {
-      "title": "Gökdelenlerin Tepesindeki Bu Dev Sarkaçlar Şehri Nasıl Kurtarıyor? 🏢⚖️ #bilgidozu #shorts",
+      "title": "Kahve İçtikten Sonra Neden Tuvalete Çıkma İsteği Gelir? ☕🚽 #bilgidozu #shorts",
+      "score": 96,
+      "reason": "Milyonlarca insanın günlük hayatta deneyimlediği ama biyolojik tetikleyicisini pek bilmediği popüler bir merak konusu.",
+      "duplicate_check": "Kahvenin sindirim sistemi üzerindeki spesifik tetikleyici etkisi daha önce işlenmedi."
+    },
+    {
+      "title": "Sakız Yutunca Midede 7 Yıl Kalır mı? İşte Sindirimin Gerçek Yüzü! 🍬 #bilgidozu #shorts",
       "score": 95,
-      "reason": "Mühendislik harikası somut bir yapıyı ve ilk saniyede deprem/rüzgar direncine karşı merak uyandıran bir soru barındırır. Sağlık tavsiyesi içermez.",
-      "duplicate_check": "Önceki bina ve sarkaç konularından tamamen farklı bir mekanik yapı (Tuned Mass Damper)."
+      "reason": "Toplumda yaygın bir şehir efsanesini somut biyolojik gerçeklerle çürüten, ilk saniyede soru kancası kullanan ve görseli güçlü bir konu.",
+      "duplicate_check": "Sindirim, mide asidi ve şehir efsaneleri geçmiş konularda işlenmedi."
     },
     {
-      "title": "Kedi ve Köpekler Suyu İçerken Diliyle Aslında Nasıl Yakalıyor? 🐱🐶💧 #bilgidozu #shorts",
+      "title": "Fırtınadan Önce Gelen O Keskin Toprak Kokusu Aslında Nedir? 🌧️🌱 #bilgidozu #shorts",
       "score": 94,
-      "reason": "Yaygın bir evcil hayvan hareketinin fiziksel ve yüksek hızlı kamerayla görülebilen akışkanlar mekaniği sırrını açıklar.",
-      "duplicate_check": "Kedi miyavı veya köpekbalığı koku alma duyusu dışındaki akışkan fiziği ve dil mekaniğidir."
+      "reason": "Petrichor kokusunun kaynağını ve bitkiler/bakteriler arasındaki kimyasal etkileşimi anlatan, herkesin aşina olduğu ancak sebebini bilmediği bir olay.",
+      "duplicate_check": "Petrichor ve yağmur kokusu bileşenleri daha önce işlenmedi."
     },
     {
-      "title": "Kola Kutularının Altındaki O Kavisli Çukur Neden Var? 🥫⚙️ #bilgidozu #shorts",
+      "title": "Bilgisayar Klavyesindeki F ve J Tuşlarında Neden Küçük Çıkıntılar Var? ⌨️ #bilgidozu #shorts",
       "score": 93,
-      "reason": "Her gün ellerimize aldığımız metal bir kutunun basınç dayanıklılık mühendisliğini ilk saniyede sorgulatır.",
-      "duplicate_check": "Mikrodalga tel örgü veya tükenmez kalem kapağı gibi günlük eşya detaylarından farklıdır."
+      "reason": "Her gün milyonlarca insanın parmaklarının altında olan ama amacını pek az kişinin bildığı ergonomik bir tasarım detayı.",
+      "duplicate_check": "Klavye tuşları ve ergonomik tasarım özellikleri daha önce işlenmedi."
     },
     {
-      "title": "Uçakların Kuyruğundaki O Garip Delik Aslında Ne İşe Yarıyor? ✈️🔄 #bilgidozu #shorts",
+      "title": "İmzasız Kağıt Paralar Neden Kâğıttan Değil Pamuktan Yapılır? 💵 #bilgidozu #shorts",
       "score": 92,
-      "reason": "Uçak pencereleri ve tuvaletlerinden farklı olarak APU (Yardımcı Güç Ünitesi) egzoz deliğini ele alır. Güçlü görseli vardır.",
-      "duplicate_check": "Uçak pencereleri veya gövde rengi konularıyla çakışmaz."
-    },
-    {
-      "title": "Musluk Suyunu İçerken Suların Neden Beyaz Aktığını Biliyor musun? 🚰✨ #bilgidozu #shorts",
-      "score": 92,
-      "reason": "Bardaktaki suyun ilk doldurulduğundaki anlık beyazlık gizemini ve mikro kabarcık fiziğini açıklar.",
-      "duplicate_check": "Su mavidir veya suyun buruşması konularından farklı olarak basınçlı hava kabarcığı fiziğidir."
+      "reason": "Her gün kullanılan paraların aslında pamuk liflerinden oluştuğunu ve yırtılmama sırrını anlatan şaşırtıcı ve doğrulanabilir bir bilgi.",
+      "duplicate_check": "Para, madeni para veya banknot üretimi ve materyalleri daha önce işlenmedi."
     }
   ]
 }
